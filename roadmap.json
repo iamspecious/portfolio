@@ -1,0 +1,88 @@
+{
+  "_howTo": "The 'Now & next' board on the About tab reads this file. Each column is a list of items. An item needs a title; note, link and date are optional. Set \"notPublic\": true for something that isn't on the site yet: it shows a 'Not public yet' tag and no link. Links can be a page (pregvoice.html) or a card on this site (#proj-sql-90). Change 'updated' whenever you edit the board.",
+  "updated": "2026-12-08",
+  "columns": [
+    {
+      "id": "now",
+      "label": "Now building",
+      "items": [
+        {
+          "title": "SQL 90: learning Postgres in public",
+          "note": "90-day SQL challenge, running to 3 January 2027. One session file and one devlog entry a week.",
+          "link": "#proj-sql-90"
+        },
+        {
+          "title": "Tarot Machine",
+          "note": "Draws, meanings and card art are done. Sound effects are next, then voice and shake-to-draw.",
+          "link": "#proj-tarot-machine"
+        },
+        {
+          "title": "People Practice Playbook, Vol. 6",
+          "note": "Hand spot-checks of what the audit flagged, full texts where only abstracts were used, and peer review.",
+          "link": "#doc-people-practice-playbook-vol-6"
+        },
+        {
+          "title": "PostHog CSM Copilot",
+          "note": "Next build is a batch signal queue: paste the morning's inbox, get it back in priority order.",
+          "link": "#proj-posthog-csm-copilot"
+        }
+      ]
+    },
+    {
+      "id": "next",
+      "label": "Up next",
+      "items": [
+        {
+          "title": "Date Proposal Website: email invites",
+          "note": "Send the calendar invite by email instead of only as a download.",
+          "link": "#proj-date-proposal-website"
+        },
+        {
+          "title": "PregVoice",
+          "note": "Still in research and planning: a way for blind and visually impaired people to read a pregnancy test on their own.",
+          "link": "#proj-pregvoice"
+        }
+      ]
+    },
+    {
+      "id": "requested",
+      "label": "Requested",
+      "empty": "Nothing requested right now. Want something added, built or written up? Suggest it below.",
+      "items": []
+    },
+    {
+      "id": "shipped",
+      "label": "Recently shipped",
+      "items": [
+        {
+          "title": "People Practice Playbook, Vol. 6",
+          "note": "Pregnancy, Pregnancy Loss and Fertility at Work, v0.1.1.",
+          "link": "#doc-people-practice-playbook-vol-6",
+          "date": "2026-11-24"
+        },
+        {
+          "title": "People Practice Playbook, Vol. 5",
+          "note": "Menstruation and Menopause at Work, v0.1.1.",
+          "link": "#doc-people-practice-playbook-vol-5",
+          "date": "2026-11-20"
+        },
+        {
+          "title": "People Practice Playbook, Vol. 4",
+          "note": "Safety Plans, v0.3.1: pregnancy, fertility and loss added, with fixes from the integrity audit.",
+          "link": "#doc-people-practice-playbook-vol-4",
+          "date": "2026-11-20"
+        },
+        {
+          "title": "People Practice Playbook, Vol. 1",
+          "note": "v0.2: job descriptions and ladders.",
+          "link": "#doc-people-practice-playbook",
+          "date": "2026-11-16"
+        }
+      ]
+    }
+  ],
+  "suggest": {
+    "label": "Suggest something",
+    "link": "https://github.com/iamspecious/portfolio/issues/new?title=Roadmap%20request%3A%20"
+  }
+}

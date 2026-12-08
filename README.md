@@ -6,6 +6,10 @@ Operations professional with over a decade across people operations, strategic H
 
 ---
 
+## Now & next board
+
+The About tab has a "Now & next" board with four columns: Now building, Up next, Requested, and Recently shipped. It's filled from `roadmap.json` by `roadmap.js`, so updating it means editing that one file, not the HTML. Each item takes a `title`, and optionally a `note`, a `link` (a page, or a card on this site such as `#proj-sql-90`) and a `date`. Mark something that isn't on the site yet with `"notPublic": true`: it shows a "Not public yet" tag and no link. Change `updated` when you edit it. The "Suggest something" link opens a GitHub issue.
+
 ## Projects
 
 The live site organises projects by category (AI Tools, Engineering, Hardware, Research, Writing & Docs, Operations, Strategy, Consulting) with filter buttons in the Projects tab; a project can sit in more than one. Projects are listed newest first, with a toggle to flip to oldest first. Sorting uses each project's start date, never its latest dev log entry: every `project-block` in `index.html` carries a `data-date="YYYY-MM-DD"` for when the project began, and the page sorts by it (a block without one counts as newest). Give every new project a `data-date`, and don't change it when the project gets new work.

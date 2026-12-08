@@ -790,3 +790,69 @@ hr {
 
 /* Inline code: Bootstrap's default pink is under 4.5:1 on the dark cards */
 code { color: #f383b5; }
+
+/* ── Now & next board (About tab, filled by roadmap.js from roadmap.json) ── */
+.roadmap-board { margin-top: 36px; }
+.roadmap-board[hidden] { display: none; }
+.roadmap-board .rm-intro { color: #8b949e; font-size: 0.9rem; margin-bottom: 16px; }
+
+.rm-columns {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 12px;
+}
+
+.rm-column {
+    background: #161b22;
+    border: 1px solid #30363d;
+    border-top: 3px solid #7b5ea7;
+    border-radius: 6px;
+    padding: 14px 16px;
+}
+.rm-now       { border-top-color: #e3b341; }
+.rm-next      { border-top-color: #b392f0; }
+.rm-requested { border-top-color: #58a6ff; }
+.rm-shipped   { border-top-color: #56d364; }
+
+.rm-column-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #e6edf3;
+    margin: 0 0 10px;
+}
+.rm-count {
+    background: #21262d;
+    border: 1px solid #30363d;
+    border-radius: 10px;
+    padding: 0 7px;
+    font-size: 0.7rem;
+    color: #8b949e;
+    letter-spacing: 0;
+}
+
+.rm-list { list-style: none; margin: 0; padding: 0; }
+.rm-item { padding: 9px 0; border-top: 1px solid #21262d; }
+.rm-item:first-child { border-top: 0; padding-top: 0; }
+.rm-title { font-size: 0.86rem; font-weight: 700; color: #e6edf3; }
+a.rm-title { color: #b392f0; text-decoration: none; }
+a.rm-title:hover { color: #d2b3ff; text-decoration: underline; }
+.rm-tag {
+    display: inline-block;
+    margin-left: 6px;
+    padding: 1px 6px;
+    border-radius: 4px;
+    background: #3d2c00;
+    color: #e3b341;
+    font-size: 0.65rem;
+    font-weight: 700;
+    vertical-align: middle;
+}
+.rm-note { font-size: 0.78rem; color: #8b949e; line-height: 1.5; margin: 3px 0 0; }
+.rm-date { display: block; font-size: 0.7rem; color: #6e7681; margin-top: 3px; }
+.rm-empty { font-size: 0.8rem; color: #8b949e; font-style: italic; margin: 0; }
+.rm-foot { font-size: 0.78rem; color: #6e7681; margin-top: 10px; }
