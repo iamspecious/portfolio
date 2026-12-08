@@ -1,0 +1,110 @@
+{
+  "_howTo": "The board at the top of the Playbooks tab reads this file. Columns show in the order listed. An item needs a title; note, link and date are optional. Set \"notPublic\": true for something that isn't on the site yet: it shows a 'Not public yet' tag and no link. Links can be a page or a card in the tab (#doc-people-practice-playbook-vol-6). Change 'updated' whenever you edit the board. Same format as roadmap.json, which drives the About tab board.",
+  "updated": "2026-12-08",
+  "columns": [
+    {
+      "id": "now",
+      "label": "Working on now",
+      "items": [
+        {
+          "title": "Accessibility guide",
+          "note": "In progress.",
+          "notPublic": true
+        },
+        {
+          "title": "Vol. 6 follow-ups",
+          "note": "Hand spot-checks of what the audit flagged, full texts where only abstracts were used, and peer review.",
+          "link": "#doc-people-practice-playbook-vol-6"
+        }
+      ]
+    },
+    {
+      "id": "requested",
+      "label": "Requested",
+      "empty": "Nothing requested right now. Want a topic covered? Suggest it below.",
+      "items": [
+        {
+          "title": "Talent and sourcing",
+          "note": "A playbook on finding and sourcing candidates. Maisha Cannon, ACC, has offered to collaborate on it."
+        },
+        {
+          "title": "Social crisis management",
+          "note": "Companion to the crisis playbook. Asked for by a company working in 20+ countries: how to change social media and communications when an event in one market (war, unrest, political instability, a national emergency) calls for it. Governance, escalation, who decides, content, and keeping a global brand consistent while respecting each market. To cover crises in the world as well as online ones."
+        }
+      ]
+    },
+    {
+      "id": "pipeline",
+      "label": "In the pipeline",
+      "items": [
+        {
+          "title": "Vol. 1: wider bias research",
+          "note": "Levelling and LGBTQ+ people, neurodivergent people, and people working across countries and cultures.",
+          "link": "#doc-people-practice-playbook"
+        },
+        {
+          "title": "Vol. 2: source checks",
+          "note": "Read the Brandon Hall brief and Saks et al. (2007) and Liu et al. (2024) in full.",
+          "link": "#doc-people-practice-playbook-vol-2"
+        },
+        {
+          "title": "Crisis playbook: print-ready one-pager",
+          "note": "A PDF of the one-page reference, so it works without a browser.",
+          "link": "#doc-crisis-playbook"
+        }
+      ]
+    },
+    {
+      "id": "shipped",
+      "label": "Shipped",
+      "items": [
+        {
+          "title": "Vol. 6: Pregnancy, Pregnancy Loss and Fertility at Work",
+          "note": "v0.1.1",
+          "link": "#doc-people-practice-playbook-vol-6",
+          "date": "2026-11-24"
+        },
+        {
+          "title": "Vol. 5: Menstruation and Menopause at Work",
+          "note": "v0.1.1",
+          "link": "#doc-people-practice-playbook-vol-5",
+          "date": "2026-11-20"
+        },
+        {
+          "title": "Vol. 4: Safety Plans",
+          "note": "v0.3.1: pregnancy, fertility and loss added",
+          "link": "#doc-people-practice-playbook-vol-4",
+          "date": "2026-11-20"
+        },
+        {
+          "title": "Vol. 1: Job Architecture and Levelling",
+          "note": "v0.2: job descriptions and ladders",
+          "link": "#doc-people-practice-playbook",
+          "date": "2026-11-16"
+        },
+        {
+          "title": "Vol. 3: Building HR Tools with AI",
+          "note": "v0.1.1",
+          "link": "#doc-people-practice-playbook-vol-3",
+          "date": "2026-11-12"
+        },
+        {
+          "title": "Surviving Cancellation: A Crisis Playbook",
+          "note": "v1.0",
+          "link": "#doc-crisis-playbook",
+          "date": "2026-11-12"
+        },
+        {
+          "title": "Vol. 2: Onboarding New Hires",
+          "note": "v0.1.1",
+          "link": "#doc-people-practice-playbook-vol-2",
+          "date": "2026-11-09"
+        }
+      ]
+    }
+  ],
+  "suggest": {
+    "label": "Request a playbook topic",
+    "link": "https://github.com/iamspecious/portfolio/issues/new?title=Playbook%20request%3A%20"
+  }
+}
