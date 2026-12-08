@@ -1,10 +1,8 @@
-// "Now & next" board on the About tab. Reads roadmap.json and fills
-// #roadmap-root. If the file can't be loaded, the whole section stays hidden
-// rather than showing an empty frame.
+// Roadmap boards. Each .roadmap-board names its data file in data-src
+// (roadmap.json on the About tab, playbooks-roadmap.json on the Playbooks
+// tab) and gets one column per entry in that file. If a file can't be
+// loaded, its board stays hidden rather than showing an empty frame.
 (function () {
-  var root = document.getElementById('roadmap-root');
-  if (!root) return;
-  var section = root.closest('.roadmap-board');
 
   function el(tag, cls, text) {
     var node = document.createElement(tag);
@@ -40,7 +38,9 @@
     return li;
   }
 
-  fetch('roadmap.json')
+  function renderBoard(section) {
+  var root = section.querySelector('.rm-columns');
+  fetch(section.dataset.src)
     .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
     .then(function (data) {
       data.columns.forEach(function (col) {
@@ -68,7 +68,10 @@
         foot.appendChild(a);
       }
       root.after(foot);
-      if (section) section.hidden = false;
+      section.hidden = false;
     })
-    .catch(function () { /* leave the section hidden */ });
+    .catch(function () { /* leave the board hidden */ });
+  }
+
+  document.querySelectorAll('.roadmap-board[data-src]').forEach(renderBoard);
 })();

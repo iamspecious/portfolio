@@ -799,6 +799,7 @@ code { color: #f383b5; }
 .rm-columns {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    align-items: start;
     gap: 12px;
 }
 
@@ -856,3 +857,5 @@ a.rm-title:hover { color: #d2b3ff; text-decoration: underline; }
 .rm-date { display: block; font-size: 0.7rem; color: #6e7681; margin-top: 3px; }
 .rm-empty { font-size: 0.8rem; color: #8b949e; font-style: italic; margin: 0; }
 .rm-foot { font-size: 0.78rem; color: #6e7681; margin-top: 10px; }
+.roadmap-board.rm-in-tab { margin: 8px 0 28px; }
+.rm-pipeline { border-top-color: #b392f0; }

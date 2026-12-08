@@ -6,9 +6,11 @@ Operations professional with over a decade across people operations, strategic H
 
 ---
 
-## Now & next board
+## Roadmap boards
 
 The About tab has a "Now & next" board with four columns: Now building, Up next, Requested, and Recently shipped. It's filled from `roadmap.json` by `roadmap.js`, so updating it means editing that one file, not the HTML. Each item takes a `title`, and optionally a `note`, a `link` (a page, or a card on this site such as `#proj-sql-90`) and a `date`. Mark something that isn't on the site yet with `"notPublic": true`: it shows a "Not public yet" tag and no link. Change `updated` when you edit it. The "Suggest something" link opens a GitHub issue.
+
+The Playbooks tab has its own board in the same format, read from `playbooks-roadmap.json`: Working on now, Requested, In the pipeline, and Shipped. `roadmap.js` draws any `.roadmap-board` element from the file named in its `data-src`, so another tab can get a board by adding that element and a JSON file.
 
 ## Projects
 
