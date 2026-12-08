@@ -22,7 +22,16 @@
       "id": "requested",
       "label": "Requested",
       "empty": "Nothing requested right now. Want a topic covered? Suggest it below.",
-      "items": []
+      "items": [
+        {
+          "title": "Talent and sourcing",
+          "note": "A playbook on finding and sourcing candidates. Maisha Cannon, ACC, has offered to collaborate on it."
+        },
+        {
+          "title": "Social crisis management",
+          "note": "Companion to the crisis playbook. Asked for by a company working in 20+ countries: how to change social media and communications when an event in one market (war, unrest, political instability, a national emergency) calls for it. Governance, escalation, who decides, content, and keeping a global brand consistent while respecting each market. To cover crises in the world as well as online ones."
+        }
+      ]
     },
     {
       "id": "pipeline",
