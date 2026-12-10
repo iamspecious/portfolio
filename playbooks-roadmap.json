@@ -1,13 +1,18 @@
 {
   "_howTo": "The board at the top of the Playbooks tab reads this file. Columns show in the order listed. An item needs a title; note, link and date are optional. Set \"notPublic\": true for something that isn't on the site yet: it shows a 'Not public yet' tag and no link. Links can be a page or a card in the tab (#doc-people-practice-playbook-vol-6). Change 'updated' whenever you edit the board. Same format as roadmap.json, which drives the About tab board.",
-  "updated": "2026-12-08",
+  "updated": "2026-12-10",
   "columns": [
     {
       "id": "now",
       "label": "Working on now",
       "items": [
         {
-          "title": "Accessibility guide",
+          "title": "Vol. 7: Accessibility guide",
+          "note": "In progress.",
+          "notPublic": true
+        },
+        {
+          "title": "Vol. 8: Mediation",
           "note": "In progress.",
           "notPublic": true
         },
