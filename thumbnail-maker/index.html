@@ -133,9 +133,10 @@
   }
   .seg button.on { background: var(--gold); color: #1a1406; font-weight: 700; }
 
-  .swatches { display: flex; gap: 10px; flex-wrap: wrap; }
+  /* Swatches are sized so the halo row (AUTO plus 6 colours) still fits on one line. */
+  .swatches { display: flex; gap: 8px; flex-wrap: wrap; }
   .swatch {
-    width: 46px; height: 46px;
+    width: 44px; height: 44px;
     border-radius: 10px;
     border: 3px solid transparent;
     cursor: pointer;
@@ -149,7 +150,39 @@
   }
 
   .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 18px; }
-  input[type=range] { width: 100%; accent-color: #2f7cf6; }
+  /* A slider left alone on the last row runs the full width, like "Image horizontal" in v1. */
+  .grid2 .wide { grid-column: 1 / -1; }
+  /* Sliders styled to match the v1 screenshot: a thin rounded track, blue to the left of
+     the handle, light grey to the right, and a white pill-shaped handle.
+     We draw them ourselves instead of using the browser's own slider, because Chrome and
+     Safari draw default sliders differently. This way they look the same everywhere.
+     The blue part is a gradient that stops at --fill, and the script updates --fill as you drag. */
+  input[type=range] {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 10px;
+    border-radius: 999px;
+    margin: 8px 0;
+    background: linear-gradient(to right, #1f6feb 0, #1f6feb var(--fill, 50%), #e6e8ee var(--fill, 50%), #e6e8ee 100%);
+    outline: none;
+    cursor: pointer;
+  }
+  input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 34px; height: 24px;
+    border-radius: 999px;
+    background: #fff;
+    border: 0;
+    box-shadow: 0 1px 4px rgba(0,0,0,.35);
+  }
+  input[type=range]::-moz-range-thumb {
+    width: 34px; height: 24px;
+    border-radius: 999px;
+    background: #fff;
+    border: 0;
+    box-shadow: 0 1px 4px rgba(0,0,0,.35);
+  }
   .check { display: flex; align-items: center; gap: 8px; margin-top: 14px; cursor: pointer; }
 
   .download {
@@ -216,6 +249,8 @@
 
     <hr>
 
+    <!-- Section 3 matches v1 exactly: the same controls in the same order, in the same
+         two-column grid. That way it still feels like the tool you already know. -->
     <h2>3 · Look</h2>
     <label class="title">Layout</label>
     <div class="seg" id="layoutSeg">
@@ -225,20 +260,11 @@
       <button data-v="split">Split view</button>
     </div>
 
-    <label class="title">Font <span class="val">(new)</span></label>
-    <div class="seg" id="fontSeg">
-      <button data-v="condensed">Condensed (v1)</button>
-      <button data-v="block">Block (sample)</button>
-    </div>
-
     <label class="title">Saga / accent colour</label>
     <div class="swatches" id="accentSwatches"></div>
 
     <label class="title">Background darkness <span class="val" id="darkVal"></span></label>
     <input type="range" id="darkness" min="0" max="90">
-
-    <label class="title">Background blur <span class="val" id="blurVal"></span></label>
-    <input type="range" id="bgBlur" min="0" max="30">
 
     <div class="grid2">
       <div>
@@ -254,33 +280,42 @@
         <input type="range" id="textY" min="-260" max="260">
       </div>
       <div>
-        <label class="title">Text outline</label>
-        <input type="range" id="outline" min="0" max="100">
+        <label class="title">Image vertical</label>
+        <input type="range" id="imgY" min="-300" max="300">
       </div>
-    </div>
-    <label class="check"><input type="checkbox" id="underline"> Underline bar</label>
-
-    <hr>
-
-    <h2>4 · Character &amp; halo <span class="new">2.0</span></h2>
-    <div class="grid2">
-      <div>
+      <div class="wide">
         <label class="title">Image horizontal</label>
         <input type="range" id="imgX" min="-500" max="500">
       </div>
+    </div>
+    <p class="hint">With a cut-out, the image sliders move the character. Without one, they slide the background.</p>
+
+    <hr>
+
+    <!-- Section 4 holds everything new in 2.0, laid out in the same grid style as section 3. -->
+    <h2>4 · Extras <span class="new">2.0</span></h2>
+    <label class="title">Font</label>
+    <div class="seg" id="fontSeg">
+      <button data-v="condensed">Condensed (v1)</button>
+      <button data-v="block">Block</button>
+    </div>
+
+    <label class="title">Background blur <span class="val" id="blurVal"></span></label>
+    <input type="range" id="bgBlur" min="0" max="30">
+
+    <div class="grid2">
       <div>
-        <label class="title">Image vertical</label>
-        <input type="range" id="imgY" min="-300" max="300">
+        <label class="title">Text outline</label>
+        <input type="range" id="outline" min="0" max="100">
       </div>
       <div>
         <label class="title">Character size</label>
         <input type="range" id="charSize" min="40" max="180">
       </div>
     </div>
-    <p class="hint">With a cut-out, these move the character. Without one, they slide the background screenshot around.</p>
+    <label class="check"><input type="checkbox" id="underline"> Underline bar</label>
 
     <label class="check"><input type="checkbox" id="haloOn"> Halo around the character</label>
-
     <label class="title">Halo colour</label>
     <div class="swatches" id="haloSwatches"></div>
 
@@ -293,14 +328,13 @@
         <label class="title">Glow strength</label>
         <input type="range" id="haloStrength" min="0" max="100">
       </div>
-      <div>
+      <div class="wide">
         <label class="title">Edge rim</label>
         <input type="range" id="haloRim" min="0" max="12">
       </div>
     </div>
-
     <button class="download" id="download">Download PNG</button>
-    <p class="foot">Your look settings are saved in this browser, so the next thumbnail starts where you left off. Just swap the images and words.
+    <p class="foot">Pick a look once and reuse it, so every thumbnail matches. Your look settings are saved in this browser, so next time you just swap the images and words.
       <button class="link-btn" id="resetLook">Reset look to defaults</button></p>
   </div>
 </div>
@@ -844,8 +878,15 @@ function redraw() {
 const RANGES = ["darkness", "bgBlur", "textSize", "textX", "textY", "outline", "imgX", "imgY", "charSize", "haloSize", "haloStrength", "haloRim"];
 const CHECKS = ["underline", "haloOn"];
 
+// Colour the slider track blue up to the handle. CSS can't work out where the handle is,
+// so we work out the percentage here and hand it to the CSS as --fill.
+function paintFill(el) {
+  const pct = ((el.value - el.min) / (el.max - el.min)) * 100;
+  el.style.setProperty("--fill", pct + "%");
+}
+
 function syncControls() {
-  RANGES.forEach(id => { document.getElementById(id).value = look[id]; });
+  RANGES.forEach(id => { const el = document.getElementById(id); el.value = look[id]; paintFill(el); });
   CHECKS.forEach(id => { document.getElementById(id).checked = look[id]; });
   document.getElementById("darkVal").textContent = look.darkness + "%";
   document.getElementById("blurVal").textContent = look.bgBlur ? look.bgBlur + "px" : "off";
@@ -858,6 +899,7 @@ function syncControls() {
 
 RANGES.forEach(id => document.getElementById(id).addEventListener("input", e => {
   look[id] = Number(e.target.value);
+  paintFill(e.target);
   if (id === "darkness") document.getElementById("darkVal").textContent = look.darkness + "%";
   if (id === "bgBlur") document.getElementById("blurVal").textContent = look.bgBlur ? look.bgBlur + "px" : "off";
   saveLook(); redraw();
