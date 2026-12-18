@@ -207,7 +207,7 @@
   <!-- LEFT: the live preview -->
   <div class="preview-wrap">
     <canvas id="thumb" width="1280" height="720"></canvas>
-    <p class="tip">Tip: shrink this preview in your mind to phone size. If the words don't read instantly, cut a word. You can also drag images straight onto the preview. The download is the full 1280×720.</p>
+    <p class="tip" id="tip">Tip: shrink this preview in your mind to phone size. If the words don't read instantly, cut a word. You can also drag images straight onto the preview. The download is the full 1280×720.</p>
   </div>
 
   <!-- RIGHT: the controls -->
@@ -215,19 +215,19 @@
 
     <h2>1 · Images</h2>
     <label class="upload">Upload background screenshot
-      <input type="file" id="bgFile" accept="image/*">
+      <input type="file" id="bgFile" accept="image/*,.avif">
     </label>
     <p class="hint" id="bgHint">No background yet, so a navy brand backdrop is used until you add one.</p>
 
     <label class="upload">Upload character cut-out (optional, transparent PNG)
-      <input type="file" id="charFile" accept="image/png,image/webp,image/*">
+      <input type="file" id="charFile" accept="image/*,.avif">
     </label>
     <p class="hint" id="charHint">Optional. Skip it and the screenshot itself is your image. The halo only works on a cut-out.</p>
 
     <!-- Only shown in split view: the picture for the right-hand side. -->
     <div id="splitUpload" hidden>
       <label class="upload">Upload right-side image (split view)
-        <input type="file" id="bg2File" accept="image/*">
+        <input type="file" id="bg2File" accept="image/*,.avif">
       </label>
       <p class="hint" id="bg2Hint">In split view, the first screenshot goes on the left behind the words, and this one goes on the right. A cut-out stands on the right side.</p>
     </div>
@@ -522,7 +522,8 @@ function getBackground() {
   // With no cut-out, the image sliders pan the screenshot instead.
   const panX = charImg ? 0 : look.imgX;
   const panY = charImg ? 0 : look.imgY;
-  const id = (img) => img ? img.src.length + "x" + img.width : "none";
+  // Tell pictures apart by the number readImage gave them (or by their address, if they have none).
+  const id = (img) => img ? (img._id || img.src) : "none";
   const key = [id(bgImg), id(bg2Img), look.layout === "split", look.bgBlur, panX, panY].join("|");
   if (bgCache.key === key) return bgCache.canvas;
 
@@ -965,15 +966,44 @@ function checkWords() {
 ["headline", "accentLine"].forEach(id => document.getElementById(id).addEventListener("input", () => { checkWords(); redraw(); }));
 
 /* ---- Image uploads ---- */
+// Every picture gets its own number. The background cache uses it to tell pictures apart.
+let imageCount = 0;
+
+// Image types we accept: anything the browser calls "image/...", plus files whose name
+// ends in an image extension.
+// Why the name check: on some Macs, an .avif file arrives with an EMPTY file type.
+// If we only checked the type, AVIF files would be ignored with no message at all.
+const IMAGE_NAME = /\.(avif|png|jpe?g|webp|gif|heic|heif)$/i;
+
 function readImage(file, done) {
-  if (!file || !file.type.startsWith("image/")) return;
-  const reader = new FileReader();
-  reader.onload = () => {
-    const img = new Image();
-    img.onload = () => done(img);
-    img.src = reader.result;
+  if (!file) return;
+  if (!file.type.startsWith("image/") && !IMAGE_NAME.test(file.name)) {
+    return showProblem(`"${file.name}" isn't an image file, so it was skipped.`);
+  }
+  // We hand the browser the file directly (a "blob URL") instead of turning it into text first.
+  // It's quicker for big screenshots. If the file type was missing but the name says .avif,
+  // we label it as AVIF ourselves, so the browser knows how to read it.
+  const blob = file.type ? file : new Blob([file], { type: /\.avif$/i.test(file.name) ? "image/avif" : "" });
+  const url = URL.createObjectURL(blob);
+  const img = new Image();
+  img.onload = () => { img._id = ++imageCount; done(img); };
+  // If the browser can't read the picture (for example, AVIF on an old Safari before
+  // version 16), tell the user instead of quietly doing nothing.
+  img.onerror = () => {
+    URL.revokeObjectURL(url);
+    showProblem(`Couldn't open "${file.name}". This browser may not read that format. Try saving it as PNG or JPG.`);
   };
-  reader.readAsDataURL(file);
+  img.src = url;
+}
+
+// Show a problem in orange under the preview for a few seconds, then put the normal tip back.
+const TIP_TEXT = document.getElementById("tip").textContent;
+function showProblem(msg) {
+  const tip = document.getElementById("tip");
+  tip.textContent = msg;
+  tip.style.color = "var(--warn)";
+  clearTimeout(showProblem.t);
+  showProblem.t = setTimeout(() => { tip.textContent = TIP_TEXT; tip.style.color = ""; }, 6000);
 }
 function setBackground(img) {
   bgImg = img;
