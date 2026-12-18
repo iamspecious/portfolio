@@ -1,0 +1,1031 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lore by Spec — Thumbnail Maker 2.0</title>
+<!--
+  Fonts come from Google Fonts.
+  Why: the thumbnail is drawn on a <canvas>, and a canvas can only use fonts
+  the page has already loaded. Anton is the tall, narrow "condensed" look from v1.
+  Montserrat Black is the chunky, wide look from the "HE NEVER WAITED" sample.
+  If you're offline, the page falls back to Impact / Arial Black, so it still works.
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Montserrat:wght@600;800;900&display=swap" rel="stylesheet">
+<style>
+  /* Page colours copied from the v1 screenshots so 2.0 feels like the same tool. */
+  :root {
+    --page: #0a1020;
+    --panel: #111a2e;
+    --field: #17223a;
+    --line: #22304d;
+    --text: #e6eaf3;
+    --muted: #9aa6bf;
+    --gold: #d4a72c;
+    --warn: #f0a030;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--page);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, sans-serif;
+    font-size: 15px;
+  }
+  .app {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 420px;
+    gap: 24px;
+    padding: 24px;
+    align-items: start;
+  }
+  /* On a narrow window the controls drop under the preview instead of squashing it. */
+  @media (max-width: 1000px) { .app { grid-template-columns: 1fr; } }
+
+  .preview-wrap { position: sticky; top: 24px; }
+  /* The canvas is always 1280x720 inside. CSS only shrinks how big it looks on screen. */
+  canvas {
+    width: 100%;
+    height: auto;
+    display: block;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: #0b1222;
+  }
+  canvas.drag { outline: 3px dashed var(--gold); outline-offset: 4px; }
+  .tip { color: var(--muted); margin: 12px 2px 0; }
+
+  .panel {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 20px 24px 24px;
+  }
+  h2 {
+    font-size: 17px;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: #c9d1e3;
+    margin: 6px 0 12px;
+  }
+  h2 .new {
+    font-size: 11px;
+    letter-spacing: .08em;
+    background: var(--gold);
+    color: #1a1406;
+    border-radius: 6px;
+    padding: 2px 6px;
+    margin-left: 6px;
+    vertical-align: 2px;
+  }
+  hr { border: 0; border-top: 1px solid var(--line); margin: 20px 0; }
+  label.title { display: block; margin: 14px 0 8px; color: #d5dbe8; }
+  label.title .val { color: var(--muted); font-size: 13px; margin-left: 4px; }
+  .hint { color: var(--muted); font-size: 13px; margin: 6px 0 0; }
+  .hint.warn { color: var(--warn); }
+
+  input[type=text] {
+    width: 100%;
+    background: var(--field);
+    border: 1px solid var(--line);
+    color: var(--text);
+    font-size: 17px;
+    padding: 12px 14px;
+    border-radius: 10px;
+    text-transform: uppercase;
+  }
+  .upload {
+    display: block;
+    text-align: center;
+    background: var(--field);
+    border: 1px dashed #34466b;
+    border-radius: 10px;
+    padding: 12px;
+    cursor: pointer;
+    margin-top: 10px;
+  }
+  .upload:hover { border-color: var(--gold); }
+  .upload input { display: none; }
+  .row-btns { display: flex; gap: 8px; margin-top: 6px; }
+  .link-btn {
+    background: none; border: 0; color: var(--muted);
+    text-decoration: underline; cursor: pointer; padding: 0; font-size: 13px;
+  }
+
+  /* Segmented buttons, like v1's "Text left / Text right / Bottom band". */
+  .seg {
+    display: flex;
+    background: var(--field);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  .seg button {
+    flex: 1;
+    background: none;
+    border: 0;
+    color: #c9d1e3;
+    padding: 11px 6px;
+    font-size: 15px;
+    cursor: pointer;
+  }
+  .seg button.on { background: var(--gold); color: #1a1406; font-weight: 700; }
+
+  .swatches { display: flex; gap: 10px; flex-wrap: wrap; }
+  .swatch {
+    width: 46px; height: 46px;
+    border-radius: 10px;
+    border: 3px solid transparent;
+    cursor: pointer;
+  }
+  .swatch.on { border-color: #fff; }
+  /* The "match accent" chip shows a split colour so it reads as "same as above". */
+  .swatch.auto {
+    background: linear-gradient(135deg, var(--accent-now, #e8b13a) 50%, #2a3655 50%);
+    font-size: 10px; color: #fff; font-weight: 700;
+    display: flex; align-items: flex-end; justify-content: center; padding-bottom: 3px;
+  }
+
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 18px; }
+  input[type=range] { width: 100%; accent-color: #2f7cf6; }
+  .check { display: flex; align-items: center; gap: 8px; margin-top: 14px; cursor: pointer; }
+
+  .download {
+    width: 100%;
+    margin-top: 24px;
+    background: var(--gold);
+    color: #1a1406;
+    border: 0;
+    border-radius: 12px;
+    padding: 16px;
+    font-size: 19px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .download:hover { filter: brightness(1.07); }
+  .foot { color: var(--muted); margin-top: 14px; line-height: 1.5; }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- LEFT: the live preview -->
+  <div class="preview-wrap">
+    <canvas id="thumb" width="1280" height="720"></canvas>
+    <p class="tip">Tip: shrink this preview in your mind to phone size. If the words don't read instantly, cut a word. You can also drag images straight onto the preview. The download is the full 1280×720.</p>
+  </div>
+
+  <!-- RIGHT: the controls -->
+  <div class="panel">
+
+    <h2>1 · Images</h2>
+    <label class="upload">Upload background screenshot
+      <input type="file" id="bgFile" accept="image/*">
+    </label>
+    <p class="hint" id="bgHint">No background yet, so a navy brand backdrop is used until you add one.</p>
+
+    <label class="upload">Upload character cut-out (optional, transparent PNG)
+      <input type="file" id="charFile" accept="image/png,image/webp,image/*">
+    </label>
+    <p class="hint" id="charHint">Optional. Skip it and the screenshot itself is your image. The halo only works on a cut-out.</p>
+
+    <!-- Only shown in split view: the picture for the right-hand side. -->
+    <div id="splitUpload" hidden>
+      <label class="upload">Upload right-side image (split view)
+        <input type="file" id="bg2File" accept="image/*">
+      </label>
+      <p class="hint" id="bg2Hint">In split view, the first screenshot goes on the left behind the words, and this one goes on the right. A cut-out stands on the right side.</p>
+    </div>
+
+    <hr>
+
+    <h2>2 · Text</h2>
+    <label class="title" for="headline">Headline (white, keep it short)</label>
+    <input type="text" id="headline" value="HE NEVER">
+    <label class="title" for="accentLine">Accent line (saga colour, the punch)</label>
+    <input type="text" id="accentLine" value="WAITED">
+    <p class="hint" id="wordHint">2–4 words total across both lines. Leave one blank if you only need one.</p>
+
+    <label class="title">Line breaks</label>
+    <div class="seg" id="breakSeg">
+      <button data-v="split">Accent on its own line</button>
+      <button data-v="flow">Flow words together</button>
+    </div>
+
+    <hr>
+
+    <h2>3 · Look</h2>
+    <label class="title">Layout</label>
+    <div class="seg" id="layoutSeg">
+      <button data-v="left">Text left</button>
+      <button data-v="right">Text right</button>
+      <button data-v="band">Bottom band</button>
+      <button data-v="split">Split view</button>
+    </div>
+
+    <label class="title">Font <span class="val">(new)</span></label>
+    <div class="seg" id="fontSeg">
+      <button data-v="condensed">Condensed (v1)</button>
+      <button data-v="block">Block (sample)</button>
+    </div>
+
+    <label class="title">Saga / accent colour</label>
+    <div class="swatches" id="accentSwatches"></div>
+
+    <label class="title">Background darkness <span class="val" id="darkVal"></span></label>
+    <input type="range" id="darkness" min="0" max="90">
+
+    <label class="title">Background blur <span class="val" id="blurVal"></span></label>
+    <input type="range" id="bgBlur" min="0" max="30">
+
+    <div class="grid2">
+      <div>
+        <label class="title">Text size</label>
+        <input type="range" id="textSize" min="60" max="150">
+      </div>
+      <div>
+        <label class="title">Text horizontal</label>
+        <input type="range" id="textX" min="-300" max="300">
+      </div>
+      <div>
+        <label class="title">Text vertical</label>
+        <input type="range" id="textY" min="-260" max="260">
+      </div>
+      <div>
+        <label class="title">Text outline</label>
+        <input type="range" id="outline" min="0" max="100">
+      </div>
+    </div>
+    <label class="check"><input type="checkbox" id="underline"> Underline bar</label>
+
+    <hr>
+
+    <h2>4 · Character &amp; halo <span class="new">2.0</span></h2>
+    <div class="grid2">
+      <div>
+        <label class="title">Image horizontal</label>
+        <input type="range" id="imgX" min="-500" max="500">
+      </div>
+      <div>
+        <label class="title">Image vertical</label>
+        <input type="range" id="imgY" min="-300" max="300">
+      </div>
+      <div>
+        <label class="title">Character size</label>
+        <input type="range" id="charSize" min="40" max="180">
+      </div>
+    </div>
+    <p class="hint">With a cut-out, these move the character. Without one, they slide the background screenshot around.</p>
+
+    <label class="check"><input type="checkbox" id="haloOn"> Halo around the character</label>
+
+    <label class="title">Halo colour</label>
+    <div class="swatches" id="haloSwatches"></div>
+
+    <div class="grid2">
+      <div>
+        <label class="title">Glow size</label>
+        <input type="range" id="haloSize" min="0" max="80">
+      </div>
+      <div>
+        <label class="title">Glow strength</label>
+        <input type="range" id="haloStrength" min="0" max="100">
+      </div>
+      <div>
+        <label class="title">Edge rim</label>
+        <input type="range" id="haloRim" min="0" max="12">
+      </div>
+    </div>
+
+    <button class="download" id="download">Download PNG</button>
+    <p class="foot">Your look settings are saved in this browser, so the next thumbnail starts where you left off. Just swap the images and words.
+      <button class="link-btn" id="resetLook">Reset look to defaults</button></p>
+  </div>
+</div>
+
+<script>
+/* =====================================================================
+   SETTINGS
+   ===================================================================== */
+
+// These are the saga colours from v1, in the same order as the v1 swatches.
+const SAGA_COLOURS = ["#e8b13a", "#2ec4a6", "#8b5cf6", "#f0a030", "#e5484d", "#f1f5f9"];
+
+// The brand gold. The wordmark uses the saga colour (gold in one sample, red in the other),
+// but white would make "LORE by SPEC" all one colour. So for white, the wordmark falls back to gold.
+const BRAND_GOLD = "#f2b42a";
+function wordmarkColour() { return look.accent === "#f1f5f9" ? BRAND_GOLD : look.accent; }
+
+// Starting values for every look control.
+// The defaults lean toward the "HE NEVER WAITED" sample: block font, thick outline,
+// blurred background and a gold halo.
+const DEFAULTS = {
+  layout: "left",
+  font: "block",
+  breakMode: "flow",
+  accent: SAGA_COLOURS[0],
+  darkness: 42,
+  bgBlur: 10,
+  textSize: 100,
+  textX: 0,
+  textY: 0,
+  outline: 55,
+  underline: true,
+  imgX: 0,
+  imgY: 0,
+  charSize: 100,
+  haloOn: true,
+  haloColour: "auto",   // "auto" means "use the accent colour".
+  haloSize: 34,
+  haloStrength: 70,
+  haloRim: 4,
+};
+
+// Saved settings live in localStorage, so they survive closing the tab.
+// Only the look is saved. The images and words change every video, so they are not.
+const STORE_KEY = "lbs-thumb-2-look";
+let look = loadLook();
+
+function loadLook() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORE_KEY) || "{}");
+    // Merge onto the defaults. That way, a setting added in a later version
+    // still gets a value even if the saved copy is older.
+    return { ...DEFAULTS, ...saved };
+  } catch (e) {
+    // Some browsers block storage for files opened from disk. Then we just use the defaults.
+    return { ...DEFAULTS };
+  }
+}
+function saveLook() {
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(look)); } catch (e) { /* storage blocked: fine */ }
+}
+
+// The two font choices. Each needs slightly different numbers to look right,
+// because Anton is tall and thin and Montserrat Black is short and wide.
+const FONTS = {
+  condensed: { family: "Anton, Impact, 'Arial Narrow', sans-serif", weight: "400", base: 168, lineGap: 1.02 },
+  block:     { family: "Montserrat, 'Arial Black', sans-serif",   weight: "900", base: 128, lineGap: 1.04 },
+};
+
+/* =====================================================================
+   CANVAS BASICS
+   ===================================================================== */
+const W = 1280, H = 720;
+const canvas = document.getElementById("thumb");
+const ctx = canvas.getContext("2d");
+
+let bgImg = null;    // the uploaded background screenshot
+let charImg = null;  // the uploaded transparent character cut-out
+let bg2Img = null;   // split view only: the picture for the right half
+
+// In split view the frame is cut down the middle. These are the two halves.
+const SPLIT_X = W / 2;   // where the divider sits
+const DIVIDER = 10;      // how thick the black divider line is (the sample uses a solid dark bar)
+
+// Check whether this browser can blur on a canvas with ctx.filter.
+// Why this matters: Safari has not always supported ctx.filter. Without this check,
+// the blur slider would silently do nothing in Safari. So we test first, and if it
+// isn't there we use a shrink-then-grow trick that gives the same soft look anywhere.
+const CAN_FILTER = (() => {
+  const t = document.createElement("canvas").getContext("2d");
+  if (typeof t.filter !== "string") return false;
+  t.filter = "blur(2px)";
+  return t.filter === "blur(2px)";
+})();
+
+function makeCanvas(w, h) {
+  const c = document.createElement("canvas");
+  c.width = Math.max(1, Math.round(w));
+  c.height = Math.max(1, Math.round(h));
+  return c;
+}
+
+/* Blur a whole canvas and return a blurred copy.
+   The fallback works like this: shrink the picture down small, then stretch it back up.
+   Stretching a tiny picture smears it, and the smear looks like blur. We shrink and grow
+   in halves, because one big jump looks blocky. */
+function blurCanvas(src, amount) {
+  if (amount <= 0) return src;
+  const out = makeCanvas(src.width, src.height);
+  const o = out.getContext("2d");
+  if (CAN_FILTER) {
+    o.filter = `blur(${amount}px)`;
+    // Draw a bit bigger than the frame. A blur pulls in see-through pixels from
+    // past the edge, which would leave a dark rim. Overscanning hides it.
+    const pad = amount * 2;
+    o.drawImage(src, -pad, -pad, src.width + pad * 2, src.height + pad * 2);
+    return out;
+  }
+  const target = Math.max(8, src.width / (1 + amount * 0.9));
+  let cur = src;
+  while (cur.width / 2 > target) {
+    const next = makeCanvas(cur.width / 2, cur.height / 2);
+    const n = next.getContext("2d");
+    n.imageSmoothingQuality = "high";
+    n.drawImage(cur, 0, 0, next.width, next.height);
+    cur = next;
+  }
+  while (cur.width * 2 < src.width) {
+    const next = makeCanvas(cur.width * 2, cur.height * 2);
+    const n = next.getContext("2d");
+    n.imageSmoothingQuality = "high";
+    n.drawImage(cur, 0, 0, next.width, next.height);
+    cur = next;
+  }
+  o.imageSmoothingQuality = "high";
+  o.drawImage(cur, 0, 0, src.width, src.height);
+  return out;
+}
+
+// Draw a rectangle with rounded corners. We build the path by hand because
+// ctx.roundRect is missing in older Safari versions.
+function roundRectPath(c, x, y, w, h, r) {
+  c.beginPath();
+  c.moveTo(x + r, y);
+  c.arcTo(x + w, y, x + w, y + h, r);
+  c.arcTo(x + w, y + h, x, y + h, r);
+  c.arcTo(x, y + h, x, y, r);
+  c.arcTo(x, y, x + w, y, r);
+  c.closePath();
+}
+
+/* =====================================================================
+   BACKGROUND
+   ===================================================================== */
+
+// Cache the blurred background. Blurring is the slowest step, so we only redo it
+// when the image, blur, or position actually changes, not on every text keystroke.
+let bgCache = { key: "", canvas: null };
+
+// Draw a picture so it fills a box with no empty bars ("cover" fit), then slide it by panX/panY.
+// We zoom in 10% extra so sliding has some room before an edge shows, and we clamp the
+// slide so you can never drag far enough to reveal a gap.
+function coverInto(c, img, x, y, w, h, panX, panY) {
+  const scale = Math.max(w / img.width, h / img.height) * 1.1;
+  const dw = img.width * scale, dh = img.height * scale;
+  const maxX = (dw - w) / 2, maxY = (dh - h) / 2;
+  const ox = Math.max(-maxX, Math.min(maxX, panX));
+  const oy = Math.max(-maxY, Math.min(maxY, panY));
+  c.save();
+  c.beginPath(); c.rect(x, y, w, h); c.clip();   // keep the picture inside its own box
+  c.drawImage(img, x + (w - dw) / 2 + ox, y + (h - dh) / 2 + oy, dw, dh);
+  c.restore();
+}
+
+// The navy backdrop from v1, used anywhere there's no picture yet.
+function navyInto(c, x, y, w, h) {
+  const g = c.createRadialGradient(x + w * 0.62, y + h * 0.42, 40, x + w * 0.55, y + h * 0.5, Math.max(w, h) * 0.75);
+  g.addColorStop(0, "#1a2440");
+  g.addColorStop(1, "#070b16");
+  c.fillStyle = g;
+  c.fillRect(x, y, w, h);
+}
+
+function getBackground() {
+  // With no cut-out, the image sliders pan the screenshot instead.
+  const panX = charImg ? 0 : look.imgX;
+  const panY = charImg ? 0 : look.imgY;
+  const id = (img) => img ? img.src.length + "x" + img.width : "none";
+  const key = [id(bgImg), id(bg2Img), look.layout === "split", look.bgBlur, panX, panY].join("|");
+  if (bgCache.key === key) return bgCache.canvas;
+
+  const out = makeCanvas(W, H);
+  const o = out.getContext("2d");
+
+  if (look.layout === "split") {
+    // LEFT HALF: the first screenshot, kept sharp. The words sit on it, and their
+    // thick outline already makes them readable, like the "BROKEN VOW" sample.
+    if (bgImg) coverInto(o, bgImg, 0, 0, SPLIT_X, H, panX, panY);
+    else navyInto(o, 0, 0, SPLIT_X, H);
+
+    // RIGHT HALF: the second picture, blurred by the blur slider. In the sample the sea
+    // behind Sora and Kairi is soft, so the haloed characters stand out from it.
+    // We build the half on its own canvas and blur it there, so the blur never leaks
+    // across the divider onto the left picture.
+    const rw = W - SPLIT_X;
+    const right = makeCanvas(rw, H);
+    const r = right.getContext("2d");
+    if (bg2Img) coverInto(r, bg2Img, 0, 0, rw, H, panX, panY);
+    else navyInto(r, 0, 0, rw, H);
+    o.drawImage(bg2Img ? blurCanvas(right, look.bgBlur) : right, SPLIT_X, 0);
+  } else {
+    if (bgImg) coverInto(o, bgImg, 0, 0, W, H, panX, panY);
+    else navyInto(o, 0, 0, W, H);
+  }
+
+  // Only blur the full frame when it's a real picture. Blurring the plain navy changes nothing
+  // and wastes time. (Split view already blurred its right half above.)
+  const result = (look.layout !== "split" && bgImg) ? blurCanvas(out, look.bgBlur) : out;
+  bgCache = { key, canvas: result };
+  return result;
+}
+
+/* =====================================================================
+   CHARACTER + HALO
+   ===================================================================== */
+
+// Work out where the character sits. By default it stands on the side away from the text,
+// so the words and the face never fight for the same space.
+function characterBox() {
+  const h = H * 0.98 * (look.charSize / 100);
+  const w = charImg.width * (h / charImg.height);
+  // Split view puts the character in the middle of the right half.
+  const centreX = { left: W * 0.74, right: W * 0.26, band: W * 0.5, split: W * 0.75 }[look.layout];
+  const x = centreX - w / 2 + look.imgX;
+  const y = H - h + H * 0.04 + look.imgY;  // feet sit a little below the frame, like the sample
+  return { x, y, w, h };
+}
+
+// Make a flat, one-colour copy of the character's shape: its silhouette.
+// We need this for the halo. The glow should follow the outline of the character,
+// not be a square box around the picture.
+function silhouette(img, w, h, colour) {
+  const c = makeCanvas(w, h);
+  const s = c.getContext("2d");
+  s.drawImage(img, 0, 0, w, h);
+  // "source-in" keeps only the pixels where the character already is,
+  // and paints them in the halo colour.
+  s.globalCompositeOperation = "source-in";
+  s.fillStyle = colour;
+  s.fillRect(0, 0, w, h);
+  return c;
+}
+
+function drawCharacter() {
+  if (!charImg) return;
+  const { x, y, w, h } = characterBox();
+  const colour = look.haloColour === "auto" ? look.accent : look.haloColour;
+
+  // In split view, the character and its glow stay inside the right half.
+  // Without this, the halo would spill over the divider onto the left picture.
+  ctx.save();
+  if (look.layout === "split") {
+    ctx.beginPath(); ctx.rect(SPLIT_X, 0, W - SPLIT_X, H); ctx.clip();
+  }
+
+  if (look.haloOn) {
+    const sil = silhouette(charImg, w, h, colour);
+
+    // 1) THE SOFT GLOW.
+    // Trick: canvas "shadows" blur in every browser, Safari included. So we draw the
+    // silhouette far off-screen and push its shadow back into place. We only see the
+    // blurry shadow, and that is our glow. Several passes stack up to make it stronger.
+    if (look.haloSize > 0 && look.haloStrength > 0) {
+      const FAR = 5000;
+      const passes = 1 + Math.floor(look.haloStrength / 34);   // 1 to 3 layers
+      ctx.save();
+      ctx.shadowColor = colour;
+      ctx.shadowBlur = look.haloSize;
+      ctx.shadowOffsetX = FAR;
+      ctx.globalAlpha = Math.min(1, look.haloStrength / 100 + 0.15);
+      for (let i = 0; i < passes; i++) ctx.drawImage(sil, x - FAR, y, w, h);
+      ctx.restore();
+    }
+
+    // 2) THE BRIGHT EDGE RIM.
+    // In the sample there is a thin, crisp gold line hugging the armour.
+    // We fake it by stamping the silhouette in a small ring around the character
+    // (16 tiny nudges in a circle). The character drawn on top covers the middle,
+    // so only a thin coloured edge peeks out.
+    if (look.haloRim > 0) {
+      ctx.save();
+      const steps = 16;
+      for (let i = 0; i < steps; i++) {
+        const a = (i / steps) * Math.PI * 2;
+        ctx.drawImage(sil, x + Math.cos(a) * look.haloRim, y + Math.sin(a) * look.haloRim, w, h);
+      }
+      ctx.restore();
+    }
+  }
+
+  // 3) The character itself, on top of the halo.
+  ctx.drawImage(charImg, x, y, w, h);
+  ctx.restore();   // undo the split-view clip
+}
+
+/* =====================================================================
+   TEXT
+   ===================================================================== */
+
+// Turn the two text boxes into a list of words, each with its colour.
+// In "split" mode, the first accent word is marked to start a new line,
+// which is the v1 behaviour (HE WAS / NEVER REAL?).
+function wordList() {
+  const head = document.getElementById("headline").value.trim().toUpperCase();
+  const acc = document.getElementById("accentLine").value.trim().toUpperCase();
+  const words = [];
+  head.split(/\s+/).filter(Boolean).forEach(t => words.push({ t, c: "#ffffff", br: false }));
+  acc.split(/\s+/).filter(Boolean).forEach((t, i) =>
+    words.push({ t, c: look.accent, br: i === 0 && look.breakMode === "split" && words.length > 0 }));
+  return words;
+}
+
+// Fill each line with as many words as fit, then move to the next line.
+// This is called "greedy" word wrap.
+function wrap(words, maxW, space) {
+  const lines = [];
+  let line = [], lineW = 0;
+  for (const w of words) {
+    const ww = ctx.measureText(w.t).width;
+    const extra = line.length ? space + ww : ww;
+    if (line.length && (w.br || lineW + extra > maxW)) {
+      lines.push({ words: line, width: lineW });
+      line = []; lineW = 0;
+    }
+    lineW += line.length ? space + ww : ww;
+    line.push({ ...w, width: ww });
+  }
+  if (line.length) lines.push({ words: line, width: lineW });
+  return lines;
+}
+
+function drawText() {
+  const words = wordList();
+  if (!words.length) return;
+
+  const f = FONTS[look.font];
+  // The text can use about 56% of the frame on the side layouts, and nearly all of it in the band.
+  // In split view the words only get the left half, minus a margin each side.
+  const maxW = look.layout === "band" ? W - 160 : look.layout === "split" ? SPLIT_X - 60 : W * 0.56;
+
+  // Start at the chosen size. If any single word is still too wide, shrink until it fits.
+  // That stops one long word, like "MASTER-OF-MASTERS", from running off the edge.
+  // Split view only has half the width, so it starts the words smaller (72%).
+  // That way a two-word headline like "THE BROKEN" fits on one line, like the sample.
+  // The Text size slider still works on top of this.
+  let fs = f.base * (look.textSize / 100) * (look.layout === "split" ? 0.72 : 1);
+  // With "accent on its own line", the plan is exactly one line of white and one line of colour.
+  // So we'd rather shrink the words a bit (down to 65% of the start size) than break
+  // "THE BROKEN" into two lines. Below that floor, the words are allowed to wrap.
+  const head = document.getElementById("headline").value.trim();
+  const acc = document.getElementById("accentLine").value.trim();
+  const wantLines = look.breakMode === "split" ? (head ? 1 : 0) + (acc ? 1 : 0) : 0;
+  const floor = fs * 0.65;
+  let lines;
+  for (let i = 0; i < 40; i++) {
+    ctx.font = `${f.weight} ${fs}px ${f.family}`;
+    const space = ctx.measureText(" ").width;
+    lines = wrap(words, maxW, space);
+    const widest = Math.max(...lines.map(l => l.width));
+    const tooWide = widest > maxW;
+    const wrappedEarly = wantLines && lines.length > wantLines && fs > floor;
+    if (!tooWide && !wrappedEarly) break;
+    fs *= 0.96;
+  }
+  ctx.font = `${f.weight} ${fs}px ${f.family}`;
+  const space = ctx.measureText(" ").width;
+
+  // Measure how tall a capital letter really is, so the spacing is tight like the sample.
+  const capH = ctx.measureText("H").actualBoundingBoxAscent || fs * 0.72;
+  const lh = capH * (1 + 0.28) * f.lineGap;          // distance between lines
+  const strokeW = fs * 0.32 * (look.outline / 100);  // the thick dark outline
+  const barH = Math.max(8, fs * 0.08);
+  const barGap = fs * 0.24;
+  const widest = Math.max(...lines.map(l => l.width));
+  const blockH = capH + (lines.length - 1) * lh + (look.underline ? barGap + barH : 0);
+
+  // Where the block sits. Side layouts are centred up and down.
+  // The band layout sits near the bottom.
+  // In split view the words are centred in the left half and sit near the top,
+  // which leaves the lower half of the left picture visible, like the sample.
+  const split = look.layout === "split";
+  const align = look.layout === "right" ? "right" : (look.layout === "band" || split) ? "center" : "left";
+  let top = look.layout === "band" ? H - 70 - blockH : split ? 60 : H * 0.47 - blockH / 2;
+  top += look.textY;
+  const anchorX = (split ? SPLIT_X / 2 : align === "left" ? 84 : align === "right" ? W - 84 : W / 2) + look.textX;
+
+  // Where a line of a given width starts, based on the alignment.
+  const startX = (lineW) => align === "left" ? anchorX : align === "right" ? anchorX - lineW : anchorX - lineW / 2;
+
+  ctx.lineJoin = "round";   // round corners on the outline: no spiky points on letters like M and W
+  ctx.textBaseline = "alphabetic";
+
+  // We draw in two passes. Pass 1 draws every outline (with a soft drop shadow).
+  // Pass 2 draws every fill. That way, one word's outline never covers the word next to it.
+  for (const pass of ["stroke", "fill"]) {
+    lines.forEach((line, i) => {
+      const baseY = top + capH + i * lh;
+      let x = startX(line.width);
+      for (const w of line.words) {
+        if (pass === "stroke" && strokeW > 0) {
+          ctx.save();
+          ctx.shadowColor = "rgba(0,0,0,.55)";
+          ctx.shadowBlur = 18;
+          ctx.shadowOffsetY = 6;
+          ctx.strokeStyle = "#05070d";
+          ctx.lineWidth = strokeW;
+          ctx.strokeText(w.t, x, baseY);
+          ctx.restore();
+        } else if (pass === "fill") {
+          ctx.fillStyle = w.c;
+          ctx.fillText(w.t, x, baseY);
+        }
+        x += w.width + space;
+      }
+    });
+  }
+
+  // The underline bar: about 85% of the widest line, in the accent colour, with the same dark outline.
+  if (look.underline) {
+    const barW = widest * 0.85;
+    const by = top + capH + (lines.length - 1) * lh + barGap;
+    const bx = startX(barW);
+    ctx.save();
+    if (strokeW > 0) {
+      ctx.strokeStyle = "#05070d";
+      ctx.lineWidth = strokeW * 0.6;
+      ctx.lineJoin = "round";
+      ctx.strokeRect(bx, by, barW, barH);
+    }
+    ctx.fillStyle = look.accent;
+    ctx.fillRect(bx, by, barW, barH);
+    ctx.restore();
+  }
+}
+
+/* =====================================================================
+   WORDMARK ("LORE by SPEC")
+   ===================================================================== */
+function drawWordmark() {
+  const f = FONTS[look.font];
+  const size = look.font === "condensed" ? 40 : 30;
+  ctx.font = `${f.weight} ${size}px ${f.family}`;
+  // "by" is a bit smaller and white, like the real logo.
+  const parts = [
+    { t: "LORE", c: wordmarkColour(), s: size },
+    { t: "by", c: "#ffffff", s: size * 0.9 },
+    { t: "SPEC", c: wordmarkColour(), s: size },
+  ];
+  const gap = size * 0.28;
+  let total = 0;
+  parts.forEach(p => { ctx.font = `${f.weight} ${p.s}px ${f.family}`; p.w = ctx.measureText(p.t).width; total += p.w; });
+  total += gap * 2;
+
+  // Bottom-left normally. In the band layout the bottom is full of text, so it moves top-left.
+  const padX = 16, padY = 12;
+  const x = 40, y = look.layout === "band" ? 36 : H - 40 - size - padY * 2;
+
+  // The dark rounded pill from the sample. It keeps the wordmark readable on any background.
+  ctx.save();
+  ctx.fillStyle = "rgba(8,11,20,.82)";
+  roundRectPath(ctx, x, y, total + padX * 2, size + padY * 2, 14);
+  ctx.fill();
+  ctx.restore();
+
+  let cx = x + padX;
+  const baseY = y + padY + size * 0.86;
+  parts.forEach(p => {
+    ctx.font = `${f.weight} ${p.s}px ${f.family}`;
+    ctx.fillStyle = p.c;
+    ctx.fillText(p.t, cx, baseY);
+    cx += p.w + gap;
+  });
+}
+
+/* =====================================================================
+   PUT IT ALL TOGETHER
+   ===================================================================== */
+function draw() {
+  ctx.clearRect(0, 0, W, H);
+
+  // 1) Background (blurred if asked).
+  ctx.drawImage(getBackground(), 0, 0);
+
+  // 2) Darken the background, so the text and character pop.
+  ctx.fillStyle = `rgba(4,7,15,${look.darkness / 100})`;
+  ctx.fillRect(0, 0, W, H);
+
+  // 3) Vignette: darker corners pull the eye to the middle. It's locked on so every thumbnail matches.
+  const v = ctx.createRadialGradient(W / 2, H / 2, H * 0.35, W / 2, H / 2, W * 0.72);
+  v.addColorStop(0, "rgba(0,0,0,0)");
+  v.addColorStop(1, "rgba(0,0,0,.55)");
+  ctx.fillStyle = v;
+  ctx.fillRect(0, 0, W, H);
+
+  // 4) The band layout gets a dark strip along the bottom for the words to sit on.
+  if (look.layout === "band") {
+    const g = ctx.createLinearGradient(0, H * 0.45, 0, H);
+    g.addColorStop(0, "rgba(5,8,18,0)");
+    g.addColorStop(1, "rgba(5,8,18,.92)");
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, W, H);
+  }
+
+  // Split view: a solid dark bar down the middle. It's drawn before the text,
+  // so nudged words can still sit over it if you want them to.
+  if (look.layout === "split") {
+    ctx.fillStyle = "#05070d";
+    ctx.fillRect(SPLIT_X - DIVIDER / 2, 0, DIVIDER, H);
+  }
+
+  // 5) Character and halo. 6) Text on top. 7) Wordmark last, so nothing covers it.
+  drawCharacter();
+  drawText();
+  drawWordmark();
+}
+
+// Sliders fire many times a second. We bundle those into one redraw per screen frame,
+// so dragging stays smooth.
+let queued = false;
+function redraw() {
+  if (queued) return;
+  queued = true;
+  requestAnimationFrame(() => { queued = false; draw(); });
+}
+
+/* =====================================================================
+   HOOK UP THE CONTROLS
+   ===================================================================== */
+
+// The sliders and tick boxes. Each one is named after its setting in `look`.
+const RANGES = ["darkness", "bgBlur", "textSize", "textX", "textY", "outline", "imgX", "imgY", "charSize", "haloSize", "haloStrength", "haloRim"];
+const CHECKS = ["underline", "haloOn"];
+
+function syncControls() {
+  RANGES.forEach(id => { document.getElementById(id).value = look[id]; });
+  CHECKS.forEach(id => { document.getElementById(id).checked = look[id]; });
+  document.getElementById("darkVal").textContent = look.darkness + "%";
+  document.getElementById("blurVal").textContent = look.bgBlur ? look.bgBlur + "px" : "off";
+  setSeg("layoutSeg", look.layout);
+  showSplitUpload();
+  setSeg("fontSeg", look.font);
+  setSeg("breakSeg", look.breakMode);
+  buildSwatches();
+}
+
+RANGES.forEach(id => document.getElementById(id).addEventListener("input", e => {
+  look[id] = Number(e.target.value);
+  if (id === "darkness") document.getElementById("darkVal").textContent = look.darkness + "%";
+  if (id === "bgBlur") document.getElementById("blurVal").textContent = look.bgBlur ? look.bgBlur + "px" : "off";
+  saveLook(); redraw();
+}));
+CHECKS.forEach(id => document.getElementById(id).addEventListener("change", e => {
+  look[id] = e.target.checked; saveLook(); redraw();
+}));
+
+// The second upload only makes sense in split view, so it hides otherwise.
+// It doesn't throw the picture away, though, so switching back to split keeps it.
+function showSplitUpload() {
+  document.getElementById("splitUpload").hidden = look.layout !== "split";
+}
+
+// Segmented buttons: clicking one turns it on and turns the others off.
+function setSeg(segId, value) {
+  document.querySelectorAll(`#${segId} button`).forEach(b => b.classList.toggle("on", b.dataset.v === value));
+}
+[["layoutSeg", "layout"], ["fontSeg", "font"], ["breakSeg", "breakMode"]].forEach(([segId, key]) => {
+  document.getElementById(segId).addEventListener("click", e => {
+    if (!e.target.dataset.v) return;
+    look[key] = e.target.dataset.v;
+    setSeg(segId, look[key]);
+    showSplitUpload();
+    saveLook(); redraw();
+  });
+});
+
+// Colour swatches for the accent and for the halo.
+// The halo row has an extra first chip, "auto", which follows the accent colour.
+// Most of the time the halo should match the saga, so that's the default.
+function buildSwatches() {
+  document.documentElement.style.setProperty("--accent-now", look.accent);
+  const make = (boxId, colours, key) => {
+    const box = document.getElementById(boxId);
+    box.innerHTML = "";
+    colours.forEach(col => {
+      const s = document.createElement("button");
+      s.className = "swatch" + (col === "auto" ? " auto" : "") + (look[key] === col ? " on" : "");
+      if (col === "auto") { s.textContent = "AUTO"; s.title = "Match the accent colour"; }
+      else { s.style.background = col; s.title = col; }
+      s.addEventListener("click", () => { look[key] = col; saveLook(); buildSwatches(); redraw(); });
+      box.appendChild(s);
+    });
+  };
+  make("accentSwatches", SAGA_COLOURS, "accent");
+  make("haloSwatches", ["auto", ...SAGA_COLOURS], "haloColour");
+}
+
+// Text boxes: redraw as you type, and keep an eye on the word count.
+// v1's rule is 2–4 words total. Past that, the hint turns orange as a nudge, not a block.
+function checkWords() {
+  const n = wordList().length;
+  const hint = document.getElementById("wordHint");
+  if (n > 4) {
+    hint.textContent = `${n} words. That's a lot for phone size, so try cutting to 4 or fewer.`;
+    hint.classList.add("warn");
+  } else {
+    hint.textContent = "2–4 words total across both lines. Leave one blank if you only need one.";
+    hint.classList.remove("warn");
+  }
+}
+["headline", "accentLine"].forEach(id => document.getElementById(id).addEventListener("input", () => { checkWords(); redraw(); }));
+
+/* ---- Image uploads ---- */
+function readImage(file, done) {
+  if (!file || !file.type.startsWith("image/")) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    const img = new Image();
+    img.onload = () => done(img);
+    img.src = reader.result;
+  };
+  reader.readAsDataURL(file);
+}
+function setBackground(img) {
+  bgImg = img;
+  bgCache.key = "";  // force a fresh blur for the new picture
+  document.getElementById("bgHint").innerHTML = 'Background loaded. <button class="link-btn" id="clearBg">Remove</button>';
+  document.getElementById("clearBg").onclick = () => {
+    bgImg = null; bgCache.key = "";
+    document.getElementById("bgHint").textContent = "No background yet, so a navy brand backdrop is used until you add one.";
+    redraw();
+  };
+  redraw();
+}
+function setCharacter(img) {
+  charImg = img;
+  bgCache.key = "";  // the image sliders now move the character, so the background pan resets
+  document.getElementById("charHint").innerHTML = 'Cut-out loaded. <button class="link-btn" id="clearChar">Remove</button>';
+  document.getElementById("clearChar").onclick = () => {
+    charImg = null; bgCache.key = "";
+    document.getElementById("charHint").textContent = "Optional. Skip it and the screenshot itself is your image. The halo only works on a cut-out.";
+    redraw();
+  };
+  redraw();
+}
+document.getElementById("bgFile").addEventListener("change", e => readImage(e.target.files[0], setBackground));
+function setBackground2(img) {
+  bg2Img = img;
+  bgCache.key = "";
+  document.getElementById("bg2Hint").innerHTML = 'Right-side image loaded. <button class="link-btn" id="clearBg2">Remove</button>';
+  document.getElementById("clearBg2").onclick = () => {
+    bg2Img = null; bgCache.key = "";
+    document.getElementById("bg2Hint").textContent = "In split view, the first screenshot goes on the left behind the words, and this one goes on the right. A cut-out stands on the right side.";
+    redraw();
+  };
+  redraw();
+}
+document.getElementById("bg2File").addEventListener("change", e => readImage(e.target.files[0], setBackground2));
+document.getElementById("charFile").addEventListener("change", e => readImage(e.target.files[0], setCharacter));
+
+// Drag and drop onto the preview. A PNG with see-through pixels is treated as the
+// character cut-out. Anything else is treated as the background screenshot.
+// We check the actual pixels, not just the file type, because lots of PNG screenshots
+// have no transparency at all.
+function hasTransparency(img) {
+  const c = makeCanvas(64, 64);
+  const t = c.getContext("2d");
+  t.drawImage(img, 0, 0, 64, 64);
+  const d = t.getImageData(0, 0, 64, 64).data;
+  for (let i = 3; i < d.length; i += 4) if (d[i] < 250) return true;
+  return false;
+}
+canvas.addEventListener("dragover", e => { e.preventDefault(); canvas.classList.add("drag"); });
+canvas.addEventListener("dragleave", () => canvas.classList.remove("drag"));
+canvas.addEventListener("drop", e => {
+  e.preventDefault();
+  canvas.classList.remove("drag");
+  [...e.dataTransfer.files].forEach(file =>
+    readImage(file, img => {
+      if (hasTransparency(img)) return setCharacter(img);
+      // In split view: the first plain picture fills the left, and the next one fills the right.
+      if (look.layout === "split" && bgImg && !bg2Img) return setBackground2(img);
+      setBackground(img);
+    }));
+});
+
+/* ---- Download ---- */
+document.getElementById("download").addEventListener("click", () => {
+  draw();  // make sure the very latest settings are on the canvas
+  // Name the file after the words, e.g. "lorebyspec-he-never-waited.png", so downloads are easy to find.
+  const slug = wordList().map(w => w.t).join("-").toLowerCase().replace(/[^a-z0-9-]/g, "") || "thumbnail";
+  canvas.toBlob(blob => {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `lorebyspec-${slug}.png`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  }, "image/png");
+});
+
+document.getElementById("resetLook").addEventListener("click", () => {
+  look = { ...DEFAULTS }; saveLook(); syncControls(); bgCache.key = ""; redraw();
+});
+
+/* ---- Start up ---- */
+syncControls();
+checkWords();
+draw();
+// Fonts load in the background. If we drew before they arrived, the first preview would
+// use a fallback font. So we redraw once they're ready.
+Promise.all([
+  document.fonts.load(`400 100px Anton`),
+  document.fonts.load(`900 100px Montserrat`),
+]).finally(() => { bgCache.key = ""; draw(); });
+</script>
+</body>
+</html>
