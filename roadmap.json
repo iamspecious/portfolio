@@ -1,6 +1,6 @@
 {
   "_howTo": "The 'Now & next' board on the About tab reads this file. Each column is a list of items. An item needs a title; note, link and date are optional. Set \"notPublic\": true for something that isn't on the site yet: it shows a 'Not public yet' tag and no link. Links can be a page (pregvoice.html) or a card on this site (#proj-sql-90). Change 'updated' whenever you edit the board.",
-  "updated": "2026-12-08",
+  "updated": "2026-12-20",
   "columns": [
     {
       "id": "now",
@@ -54,6 +54,12 @@
       "id": "shipped",
       "label": "Recently shipped",
       "items": [
+        {
+          "title": "LoreBySpec Thumbnail Maker 2.0",
+          "note": "Halo around the character, split view for two-picture thumbnails, and AVIF support.",
+          "link": "#proj-lorebyspec-thumbnail-maker",
+          "date": "2026-12-18"
+        },
         {
           "title": "People Practice Playbook, Vol. 6",
           "note": "Pregnancy, Pregnancy Loss and Fertility at Work, v0.1.1.",
