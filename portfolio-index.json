@@ -2346,7 +2346,8 @@
     "relatedIds": [
       "lorebyspec-creator-tool",
       "kh-description-optimizer",
-      "kh-title-thumbnail-audit"
+      "kh-title-thumbnail-audit",
+      "lorebyspec-thumbnail-maker"
     ],
     "audiencePin": [],
     "audienceExclude": [],
@@ -2389,12 +2390,56 @@
     "anchor": "#proj-kh-title-thumbnail-audit",
     "relatedIds": [
       "kh-ab-testing-tool",
-      "lorebyspec-creator-tool"
+      "lorebyspec-creator-tool",
+      "lorebyspec-thumbnail-maker"
     ],
     "audiencePin": [],
     "audienceExclude": [],
     "lensByAudience": {},
     "notes": ""
+  },
+  {
+    "id": "lorebyspec-thumbnail-maker",
+    "schemaVersion": 1,
+    "type": "project",
+    "title": "LoreBySpec Thumbnail Maker",
+    "dateStart": "2026-12",
+    "dateEnd": "present",
+    "status": "live",
+    "domains": [
+      "frontend-dev",
+      "content-creation"
+    ],
+    "evidence": [
+      "technical-depth",
+      "build-in-public"
+    ],
+    "context": {
+      "stage": "personal-project",
+      "level": "ic",
+      "engagement": "personal"
+    },
+    "keywords": [
+      "youtube",
+      "kingdom hearts",
+      "canvas",
+      "halo",
+      "split view",
+      "avif"
+    ],
+    "tools": [
+      "html-css-js"
+    ],
+    "summary": "One-page browser tool that turns a screenshot, an optional character cut-out and 2–4 words into a 1280×720 thumbnail in the channel's house style, with a halo around the character and a split-view layout.",
+    "anchor": "#proj-lorebyspec-thumbnail-maker",
+    "relatedIds": [
+      "kh-title-thumbnail-audit",
+      "kh-ab-testing-tool"
+    ],
+    "audiencePin": [],
+    "audienceExclude": [],
+    "lensByAudience": {},
+    "notes": "dateStart is the 2.0 rebuild (Dec 2026). v1 was built earlier as a local file; its date wasn't recorded and its code wasn't kept."
   },
   {
     "id": "hr-webhook-integration-layer",

@@ -18,6 +18,7 @@
   "kh-description-optimizer": ["youtube", "seo", "hashtags", "kingdom hearts", "lorebyspec"],
   "kh-ab-testing-tool": ["a/b testing", "ab test", "youtube", "thumbnail", "title", "kingdom hearts"],
   "kh-title-thumbnail-audit": ["thumbnail", "youtube", "audit", "rubric", "lorebyspec"],
+  "lorebyspec-thumbnail-maker": ["thumbnail", "youtube", "kingdom hearts", "lorebyspec", "canvas", "halo", "avif"],
   "hr-webhook-integration-layer": ["webhook", "hibob", "ashby", "remote", "n8n", "integration", "hris", "python", "docker", "idempotency"],
   "sql-90": ["sql", "postgres", "database", "supabase", "learning in public"],
   "by-spec-logs": ["bluesky", "letterboxd", "jekyll", "anime", "books", "github pages", "claude code", "automation", "genres"],

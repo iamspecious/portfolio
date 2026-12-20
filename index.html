@@ -2753,6 +2753,119 @@
 
                     </div><!-- /project-block: KH Title & Thumbnail Audit -->
 
+                    <div class="project-block" data-date="2026-12-18" data-category="engineering">
+
+                    <!-- ====================================================
+                         LOREBYSPEC THUMBNAIL MAKER
+                    ===================================================== -->
+                    <div class="project" id="proj-lorebyspec-thumbnail-maker">
+                        <h3>LoreBySpec Thumbnail Maker <span class="badge bg-success" style="font-size:0.65rem; vertical-align: middle;">Live</span></h3>
+                        <p><strong>December 2026 – Present</strong></p>
+                        <p>A one-page tool that makes LoreBySpec thumbnails in the channel's house style. Drop in a game screenshot and, if you have one, a character cut-out. Type 2–4 words and pick the saga colour (each Kingdom Hearts saga gets its own accent colour), and it draws a 1280×720 PNG ready to upload. The <a href="#proj-kh-title-thumbnail-audit">title and thumbnail audit</a> found the channel's thumbnails drifting across fonts, wordmark and palette. Here the font, outline, wordmark and vignette come from the tool, so each new thumbnail only changes the picture and the words. v1 was an earlier build. Version 2.0 adds a halo around the character and a split-view layout for two-picture thumbnails.</p>
+
+                        <div class="project-wins">
+                            <strong>Wins</strong>
+                            <ul>
+                                <li><strong>Halo that follows the character</strong> — it traces the cut-out's own outline, with a thin bright rim on the edge and a soft light behind it. Glow size, strength, rim width and colour each have a slider, and the colour matches the saga colour unless you pick another.</li>
+                                <li><strong>Split view</strong> — 2 pictures side by side with a dark divider. The words sit on the left picture, the character stands on the right, and the blur only softens the right side so the haloed character pops against its background.</li>
+                                <li><strong>Remembers the last settings</strong> — the look settings are saved in the browser, so the next thumbnail opens with the last one's layout, colours and sliders. The wordmark takes the saga colour and the words are always capitals.</li>
+                                <li><strong>Images stay on your machine</strong> — it's a single HTML file. It runs from a double-click or from this site, and the pictures are only read by your own browser, never uploaded anywhere.</li>
+                                <li><strong>Takes AVIF</strong> — along with PNG, JPG and WebP. A file the browser can't open gets a message under the preview.</li>
+                            </ul>
+                        </div>
+                        <div class="project-constraints">
+                            <strong>Constraints</strong>
+                            <ul>
+                                <li><strong>v1's code is gone</strong> — 2.0 was rebuilt from screenshots of v1, so it matches by eye. Small differences in spacing and size are likely.</li>
+                                <li><strong>Not yet tested in real Safari</strong> — it's tested in Chrome, including a run with Chrome's canvas blur switched off, which is the feature older Safari lacks. AVIF needs Safari 16 or newer.</li>
+                                <li><strong>The halo needs a cut-out</strong> — the tool doesn't cut characters out of screenshots. That step still happens in another app.</li>
+                                <li><strong>Fonts load from Google Fonts</strong> — offline, the tool falls back to Impact or Arial Black and the thumbnails look different.</li>
+                            </ul>
+                        </div>
+
+                        <p style="margin-top: 10px;">
+                            <span class="tech-tag">HTML/CSS/JS</span>
+                            <span class="tech-tag">Canvas 2D</span>
+                            <span class="tech-tag">Client-side only</span>
+                            <span class="tech-tag">GitHub Pages</span>
+                        </p>
+                        <a class="tool-link-badge" href="thumbnail-maker/" target="_blank" rel="noopener">Open Tool →</a>
+
+                        <div class="devlog">
+                            <div class="devlog-header">
+                                <span>// devlog</span>
+                                <small>running build notes — decisions, pivots, wins, and constraints</small>
+                            </div>
+
+                            <div class="devlog-entry">
+                                <span class="timestamp"><time datetime="2026-12-18">18 Dec 2026</time></span>
+                                <p>
+                                    <span class="tag tag-issue">Issue</span>
+                                    <span class="tag tag-done">Fixed</span>
+                                    AVIF uploads could be ignored with no message. On some Macs an <code>.avif</code> file reaches the browser with an empty file type, and the upload check only looked at the type. It now also accepts a file by its <code>.avif</code> extension, sets the type to <code>image/avif</code> before reading it, and shows a message under the preview if the browser still can't open it. Tested with a real AVIF background, a see-through AVIF cut-out, one with its type stripped, and a fake <code>.avif</code>.
+                                </p>
+                            </div>
+
+                            <button class="devlog-toggle" onclick="toggleDevlog(this)">+ show 6 older entries</button>
+
+                            <div class="devlog-overflow">
+                                <div class="devlog-entry">
+                                    <span class="timestamp"><time datetime="2026-12-18">18 Dec 2026</time></span>
+                                    <p>
+                                        <span class="tag tag-issue">Issue</span>
+                                        <span class="tag tag-done">Fixed</span>
+                                        The second v1 screenshot was the reference for the sliders, and Claude (doing the rebuild) read it as a repeat of the first. The first pass had moved the image sliders into a new section and mixed new sliders into v1's grid. Put the Look section back to v1's exact order and two-column grid, moved everything new into its own "Extras" section, and styled the sliders by hand (blue track up to a white pill handle), because each browser draws its default slider differently.
+                                    </p>
+                                </div>
+
+                                <div class="devlog-entry">
+                                    <span class="timestamp"><time datetime="2026-12-18">18 Dec 2026</time></span>
+                                    <p>
+                                        <span class="tag tag-issue">Issue</span>
+                                        <span class="tag tag-done">Fixed</span>
+                                        Split view broke "THE BROKEN" onto two lines. The words only get half the frame, and Montserrat Black is wide. Split view now starts the text at 72% size, and with "accent on its own line" set, the tool shrinks the words down to 65% before it lets a line wrap.
+                                    </p>
+                                </div>
+
+                                <div class="devlog-entry">
+                                    <span class="timestamp"><time datetime="2026-12-18">18 Dec 2026</time></span>
+                                    <p>
+                                        <span class="tag tag-done">Done</span>
+                                        Added split view from the "BROKEN VOW" sample thumbnail: a second upload for the right side, a dark divider, words centred in the left half, and the character in the right half. The character and its halo are clipped to the right half so the glow can't spill over the divider. Blur is applied to the right half on its own canvas for the same reason. The wordmark now takes the saga colour (red in that sample), falling back to gold when the saga colour is white.
+                                    </p>
+                                </div>
+
+                                <div class="devlog-entry">
+                                    <span class="timestamp"><time datetime="2026-12-18">18 Dec 2026</time></span>
+                                    <p>
+                                        <span class="tag tag-decision">Decision</span>
+                                        Built the halo from canvas shadows instead of canvas blur. Canvas blur (<code>ctx.filter</code>) isn't reliable in Safari, and Safari is where the tool gets used. Shadows blur everywhere. The glow is the character's silhouette drawn far off-screen with its shadow pushed back into place, stacked up to 3 times for strength. The rim is the silhouette stamped in a small ring of 16 positions behind the character. Background blur uses <code>ctx.filter</code> where it works and a shrink-then-stretch fallback where it doesn't.
+                                    </p>
+                                </div>
+
+                                <div class="devlog-entry">
+                                    <span class="timestamp"><time datetime="2026-12-18">18 Dec 2026</time></span>
+                                    <p>
+                                        <span class="tag tag-done">Done</span>
+                                        Rebuilt v1 from screenshots as a single HTML file: the 2 uploads, headline and accent line, 3 layouts, 6 saga colours, the sliders, the navy backdrop and Download PNG. There were also 2 finished thumbnails as samples of the 2.0 look ("HE NEVER WAITED" and "THE BROKEN VOW"). Added from the first one: background blur, a thicker outline control, an outlined underline bar, the wordmark in a dark pill, and a choice between the condensed v1 font and a block font.
+                                    </p>
+                                </div>
+
+                                <div class="devlog-entry">
+                                    <span class="timestamp"><time datetime="2026-12-18">18 Dec 2026</time></span>
+                                    <p>
+                                        <span class="tag tag-issue">Issue</span>
+                                        v1's code couldn't be found. It wasn't in this repo (any branch or commit), the other GitHub repos, Google Drive or saved artifacts. It only ever lived in the Claude desktop app's own folder on the laptop, under <code>~/Library/Application Support</code>. The rebuild ran in a remote Claude session, and that folder is one it can't reach. Rebuilding from screenshots was quicker than getting the file out.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <hr>
+
+                    </div><!-- /project-block: LoreBySpec Thumbnail Maker -->
+
                     <div class="project-block" data-date="2026-06-23" data-category="ai-tools engineering operations">
 
                     <!-- ====================================================

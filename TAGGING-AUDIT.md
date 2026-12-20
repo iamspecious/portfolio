@@ -278,6 +278,20 @@ The coverage counts and lane tables at the top of this file are from an earlier 
 
 ---
 
+## Addendum — 2026-12-20: `lorebyspec-thumbnail-maker` added
+
+One new item added to `portfolio-index.json` following the §12 checklist, outside of a full audit re-run:
+
+| id | type | anchor | domains | evidence | tools | status |
+|---|---|---|---|---|---|---|
+| `lorebyspec-thumbnail-maker` | project | `#proj-lorebyspec-thumbnail-maker` | `frontend-dev`, `content-creation` | `technical-depth`, `build-in-public` | `html-css-js` | `live` |
+
+No new tools or domains required. `ai-engineering` deliberately not applied: the tool has no model integration, it draws on a canvas in the browser. Projects tab category is `engineering` for the same reason (the other KH tools are `ai-tools`). `dateStart` is the 2.0 rebuild; v1's date wasn't recorded (see `notes`). `relatedIds` set both ways with `kh-title-thumbnail-audit` and `kh-ab-testing-tool`.
+
+**Lane effect:** `creator-lore` caps projects at 5. The new item takes a slot, and `kh-title-thumbnail-audit` (dateEnd 2026-06, sorts last) is now capped out of that lane, so it's reachable through the Projects tab, Portfolio Search and the new card's link to it. Left as is pending a decision; the alternatives are raising that lane's project cap or adding an `audienceExclude` to one of the two items. In `builder-technical` the new item is capped, like the other KH tools. `anchor` verified present in `index.html` as `id="proj-lorebyspec-thumbnail-maker"`.
+
+---
+
 ## Idempotency Contract
 
 Re-running this audit must:
