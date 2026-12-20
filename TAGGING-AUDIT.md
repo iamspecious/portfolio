@@ -258,6 +258,20 @@ Status `in-progress` at setup stage (hardware ordered, environment set up, no co
 
 ---
 
+## Addendum — 2026-12-20: `by-spec-logs` added
+
+One new item added to `portfolio-index.json` following the §12 checklist, outside of a full audit re-run:
+
+| id | type | anchor | domains | evidence | tools | status |
+|---|---|---|---|---|---|---|
+| `by-spec-logs` | project | `#proj-by-spec-logs` | `frontend-dev` | `technical-depth`, `diagnostic-reasoning`, `judgment-restraint`, `build-in-public` | `jekyll`, `html-css-js`, `python`, `github-actions`, `bluesky-api`, `anilist-api`, `wikidata-sparql`, `claude-code` | `live` |
+
+**New tools added:** `jekyll`, `bluesky-api`, `anilist-api`, `wikidata-sparql`, `claude-code` (TAXONOMY.md §6). Letterboxd (RSS), Open Library, Steam and Wikipedia are also used but are named on the card and in `keywords` rather than added as tools.
+
+`ai-engineering` deliberately not applied: nothing calls a model at runtime. Claude Code writes the code, which the card says plainly; that is how it was built, not what it does. `content-creation` not applied: the card is about the build. Matches `builder-technical` through `frontend-dev`, but that lane is full (12 items, 10 projects) and this item ranks just below the cap, so Digital Spec doesn't show it; reachable through the Projects tab and Portfolio Search, like `sql-90` and `tarot-machine`. Making room means choosing which project leaves the lane, which is Spec's call. `anchor` verified present in `index.html` as `id="proj-by-spec-logs"`. The project lives in its own public repo, iamspecious/reads, like `sql-90`.
+
+---
+
 ## Addendum — 2026-10-16: full audit re-run
 
 The coverage counts and lane tables at the top of this file are from an earlier snapshot. The current index has 49 items (13 work, 9 case studies, 20 projects, 7 documents). Coverage, vocabulary, anti-rule and lane checks now run as `python3 tools/audit.py`, and the full results and open decisions are in [`audits/2026-10-16.md`](./audits/2026-10-16.md). Tag changes from that audit: none applied. `notes` rationale was added to the two `audiencePin` overrides on `portfolio-search` and `proj-digital-spec-front-door`.
