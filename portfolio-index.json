@@ -2526,7 +2526,7 @@
     "audiencePin": [],
     "audienceExclude": [],
     "lensByAudience": {},
-    "notes": "New tools added to vocabulary: jekyll, bluesky-api, anilist-api, wikidata-sparql, claude-code. Domain frontend-dev only: the site is shipped templates, CSS and JS, and nothing calls a model at runtime, so ai-engineering is not applied even though Claude Code writes the code (said plainly on the card). content-creation not applied: the posts are the site's content, but the card is about the build. Level ic, matching the other personal builds. Links to the external public repo iamspecious/reads and the live site."
+    "notes": "New tools added to vocabulary: jekyll, bluesky-api, anilist-api, wikidata-sparql, claude-code. Domain frontend-dev only: the site is shipped templates, CSS and JS, and nothing calls a model at runtime, so ai-engineering is not applied even though Claude Code writes the code (said plainly on the card). content-creation not applied: the posts are the site's content, but the card is about the build. Level ic, matching the other personal builds. Links to the external public repo iamspecious/reads and the live site. Not shown in any Digital Spec lane yet (builder-technical is full): Spec plans to revamp and restructure Digital Spec, and lane placement is part of that."
   },
   {
     "id": "tarot-machine",
