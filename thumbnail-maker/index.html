@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lore by Spec — Thumbnail Maker 2.0</title>
+<title>Thumbnail Maker — LoreBySpec</title>
 <!--
   Fonts come from Google Fonts.
   Why: the thumbnail is drawn on a <canvas>, and a canvas can only use fonts
@@ -34,6 +34,18 @@
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, sans-serif;
     font-size: 15px;
   }
+  /* Top bar, like the other tool pages on the portfolio: the tool's name on the left
+     and a "← portfolio" link back to its card on the right. */
+  .topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    padding: 18px 24px 0;
+  }
+  .topbar h1 { margin: 0; font-size: 22px; }
+  .topbar .subtitle { color: var(--muted); font-size: 14px; margin-top: 2px; }
+  .topbar a { color: var(--muted); text-decoration: none; }
+  .topbar a:hover { color: var(--gold); }
   .app {
     display: grid;
     grid-template-columns: minmax(0, 1fr) 420px;
@@ -202,6 +214,15 @@
 </style>
 </head>
 <body>
+<!-- Every tool page on the portfolio links back to its own card, so this one does too.
+     The tool lives in a folder, so the link has to go up one level ("../"). -->
+<header class="topbar">
+  <div>
+    <h1>Thumbnail Maker</h1>
+    <div class="subtitle">LoreBySpec · thumbnails in the house style</div>
+  </div>
+  <a href="../index.html#proj-lorebyspec-thumbnail-maker">← portfolio</a>
+</header>
 <div class="app">
 
   <!-- LEFT: the live preview -->
