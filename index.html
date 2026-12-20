@@ -1497,6 +1497,172 @@
                         <button class="filter-btn" data-sort="oldest" aria-pressed="false">Oldest first</button>
                     </div>
 
+                    <div class="project-block" data-date="2026-11-11" data-category="engineering">
+
+                    <!-- ====================================================
+                         BOOKS, TECH, FILMS AND ANIME BY SPEC (the reads site)
+                    ===================================================== -->
+                    <div class="project" id="proj-by-spec-logs">
+                        <h3>Books, Tech, Films and Anime by Spec <span class="badge bg-success" style="font-size:0.65rem; vertical-align: middle;">Live</span></h3>
+                        <p><strong>November 2026 – Present</strong></p>
+                        <p>A live site for what I read, play and watch. I post my thoughts on Bluesky as I go, with an account each for books, games, films and anime, and log the films I watch on Letterboxd. The site files each post under the right book, game, film or show by itself, adds a cover and genres, and keeps a board of what's next on each tab. On 20 December it held 318 logs (one per title) and 428 posts.</p>
+                        <p style="margin-top: 10px;">Claude Code writes the code. I decide what gets built and set the house rules it works to. Bigger changes get a trial run on a copy of the site against my real posts, and I approve every change before it goes live: 56 pull requests so far. The code is commented in plain English, so I can read what each part does and why.</p>
+
+                        <div class="layer-grid">
+                            <div class="layer-card">
+                                <span class="layer-label">Design decision</span>
+                                <span class="layer-title">No key on the posting page</span>
+                                <p>The <code>/new</code> page lets me post from my phone. One version saved straight to GitHub with an access key kept in the browser. I decided against it: every page on iamspecious.github.io shares that browser storage, this portfolio and its analytics script included. Now the page writes the post and opens GitHub's own commit screen, where only I can save it. It costs one extra tap per post.</p>
+                            </div>
+                            <div class="layer-card">
+                                <span class="layer-label">Design decision</span>
+                                <span class="layer-title">Free sources, nothing hotlinked</span>
+                                <p>Every outside source is free and needs no key: Bluesky's public API, Letterboxd's RSS feed, AniList, Wikidata, Open Library, Steam and Wikipedia. Pictures, GIFs and videos are downloaded into the repo, so the page loads nothing from other sites and has no tracking.</p>
+                            </div>
+                            <div class="layer-card">
+                                <span class="layer-label">Design decision</span>
+                                <span class="layer-title">House rules for the AI</span>
+                                <p>The repo's <code>CLAUDE.md</code> holds the rules Claude works to. Among them: my words go on the site exactly as I wrote them, files are named for what they do, and every script explains in plain comments why each part exists. Wherever something broke, the code keeps a "Tripped me up" note at that spot: 96 so far.</p>
+                            </div>
+                        </div>
+
+                        <div class="project-wins">
+                            <strong>Wins</strong>
+                            <ul>
+                                <li><strong>Posts file themselves</strong> — a thread that opens "My thoughts as I go through <em>title</em> by <em>author</em>" starts a book, and a post with a score like "3/5" finishes it with that rating. Anime reviews, watch-list posts and game posts move their cards on the board the same way.</li>
+                                <li><strong>Films from Letterboxd</strong> — each film I log comes in with my review, rating and poster from Letterboxd's public RSS feed. A film already on my watch list moves to Watched.</li>
+                                <li><strong>Small typos forgiven</strong> — one shared title check for every lookup: at least 90% alike with the same numbers, Roman numerals read as numbers, and Wikipedia's "did you mean" when a search finds nothing. "Danganrompa 2x2" still finds Danganronpa 2×2.</li>
+                                <li><strong>Genres beside nearly every title</strong> — from AniList for anime, Wikidata for films and games, and Open Library for books. They sit on their own line, so my own tags are never changed.</li>
+                                <li><strong>Deleted posts come off the site</strong> — each sync checks recent posts against Bluesky. If more than half of one account's posts look missing at once, it removes nothing, because that's more likely Bluesky having a bad moment.</li>
+                                <li><strong>Automated tests</strong> — 103 of them run on every push.</li>
+                            </ul>
+                        </div>
+
+                        <div class="project-constraints">
+                            <strong>Constraints</strong>
+                            <ul>
+                                <li><strong>GitHub's timer is unreliable</strong> — the sync is set to run twice an hour, but GitHub delays or skips timed runs when it's busy, sometimes for hours. A Sync link starts one by hand.</li>
+                                <li><strong>No server</strong> — the site is static files on GitHub Pages, so every post is a commit to the repo.</li>
+                                <li><strong>Free sources have gaps</strong> — about 50 small indie books have no cover anywhere it can find, so they show as text cards. Wikipedia and AniList limit how often they can be asked.</li>
+                                <li><strong>Deletions are checked for 30 days</strong> — an older deleted post is only caught if it was the first post of a log.</li>
+                            </ul>
+                        </div>
+
+                        <p style="margin-top: 10px;">
+                            <span class="tech-tag">Jekyll</span>
+                            <span class="tech-tag">GitHub Pages</span>
+                            <span class="tech-tag">GitHub Actions</span>
+                            <span class="tech-tag">Python</span>
+                            <span class="tech-tag">Bluesky API</span>
+                            <span class="tech-tag">AniList (GraphQL)</span>
+                            <span class="tech-tag">Wikidata (SPARQL)</span>
+                            <span class="tech-tag">Claude Code</span>
+                        </p>
+                        <a class="tool-link-badge" href="https://iamspecious.github.io/reads/" target="_blank">View the site →</a>
+                        <a class="tool-link-badge" href="https://github.com/iamspecious/reads" target="_blank">View on GitHub →</a>
+
+                        <div class="devlog">
+                            <div class="devlog-header">
+                                <span>// devlog</span>
+                                <small>build notes from the pull requests: what changed, what broke, what I decided</small>
+                            </div>
+
+                            <div class="devlog-entry">
+                                <span class="timestamp"><time datetime="2026-12-20">20 Dec 2026</time> — deleted posts come off the site</span>
+                                <p>
+                                    <span class="tag tag-issue">Issue</span>
+                                    I posted a review under Ghost in the Shell: Stand Alone Complex that was meant for the 1995 film, and deleted it. The site only ever added posts, so the review stayed, and its log stopped my new watch-list post for that show from making a card. Each sync now asks Bluesky whether recent posts and every log's first post still exist, and takes deleted ones off with their pictures. The same change sends watch-list posts from the films account to the Films board.
+                                </p>
+                            </div>
+
+                            <button class="devlog-toggle" onclick="toggleDevlog(this)">+ show 10 older entries</button>
+
+                            <div class="devlog-overflow">
+                                <div class="devlog-entry">
+                                    <span class="timestamp"><time datetime="2026-12-20">20 Dec 2026</time> — one typo check for everything</span>
+                                    <p>
+                                        <span class="tag tag-decision">Decision</span>
+                                        Anime lookups forgave typos and game lookups didn't, so a one-letter slip in a game's name got a cover and no genres. Title matching now lives in one file that every lookup uses. It reads Roman numerals as numbers, which stopped "Final Fantasy Online", my name for FFXIV, from matching Final Fantasy XI Online. The file started out as <code>fuzzy.py</code> and is now <code>title_match.py</code>, and names that say what a file does became a house rule.
+                                    </p>
+                                </div>
+
+                                <div class="devlog-entry">
+                                    <span class="timestamp"><time datetime="2026-12-19">19 Dec 2026</time> — a board for each tab, and covers by themselves</span>
+                                    <p>
+                                        <span class="tag tag-done">Done</span>
+                                        Each tab got a board: want to read, play or watch, then in progress, then done, then did not finish. My reading list came over from a spreadsheet, and posts on Tech by Spec, my games account, start or move games. Covers come from Open Library, Steam and Wikipedia. A covers job and a sync once ran together and the sync's save failed, so every job that edits the site now waits its turn in one queue.
+                                    </p>
+                                </div>
+
+                                <div class="devlog-entry">
+                                    <span class="timestamp"><time datetime="2026-12-18">18 Dec 2026</time> — anime reviews, and AniList's strict search</span>
+                                    <p>
+                                        <span class="tag tag-issue">Issue</span>
+                                        Anime reviews come from Bluesky with cover art from AniList, whose search takes a title exactly as typed. "The 100 Girlfriend's" with a stray apostrophe found nothing, "You're lie in April" found nothing, and my 2011 HunterXHunter landed on the 1999 show. Each fix is a second try: a tidied title, the last few words of the title, Wikipedia's spelling, and a preference for the year I posted. Season numbers are checked too, so a Season 2 review lands on Season 2.
+                                    </p>
+                                </div>
+
+                                <div class="devlog-entry">
+                                    <span class="timestamp"><time datetime="2026-12-17">17 Dec 2026</time> — Films by Spec, from Letterboxd</span>
+                                    <p>
+                                        <span class="tag tag-done">Done</span>
+                                        A third tab filled from my Letterboxd diary through its public RSS feed: one log per film, one post per watch, the review word for word. The feed carries each film's number on The Movie Database (TMDB), which later let genres match each film exactly.
+                                    </p>
+                                </div>
+
+                                <div class="devlog-entry">
+                                    <span class="timestamp"><time datetime="2026-12-14">14 Dec 2026</time> — only "x/5" finishes a book</span>
+                                    <p>
+                                        <span class="tag tag-decision">Decision</span>
+                                        A book now finishes itself when a post in its thread has a score written as "x/5", with that post's date and the rating as written. I chose the score as the only trigger. Words like "finished" don't count, so a passing comment can't close a book early. A plain search for "3/5" also matched inside dates and longer numbers, so it only counts on its own.
+                                    </p>
+                                </div>
+
+                                <div class="devlog-entry">
+                                    <span class="timestamp"><time datetime="2026-11-17">17 Nov 2026</time> — books start themselves</span>
+                                    <p>
+                                        <span class="tag tag-done">Done</span>
+                                        A reading thread's opening post now starts that book's log. The first real one said "as I read through", so any short phrase before "through" works. An author name close to one already on the site uses the site's spelling, so "Sarah J Mass" becomes Sarah J. Maas. The same week the back catalogue from my reading app came in, notes word for word.
+                                    </p>
+                                </div>
+
+                                <div class="devlog-entry">
+                                    <span class="timestamp"><time datetime="2026-11-16">16 Nov 2026</time> — Tech by Spec and Wild Rift seasons</span>
+                                    <p>
+                                        <span class="tag tag-done">Done</span>
+                                        The site split into Books by Spec and Tech by Spec. Wild Rift got a log per season with my rank and the champions I play most, a session log built from my match-history screenshots, and a player card. A command file in the repo holds the exact format, so each session is logged the same way.
+                                    </p>
+                                </div>
+
+                                <div class="devlog-entry">
+                                    <span class="timestamp"><time datetime="2026-11-13">13 Nov 2026</time> — GIFs, and syncs that found nothing</span>
+                                    <p>
+                                        <span class="tag tag-issue">Issue</span>
+                                        Bluesky's GIF button now uses Klipy, so the first GIF support missed them. The site saves Klipy's small MP4 copy, which plays like a GIF, and its address comes from a code in the link, which took checking each possible address against Klipy to find. Separately, syncs kept succeeding while finding nothing new. I'd replied to an older post, which started a second branch, and the importer only followed the first. It now collects every reply of mine to a post of mine and sorts them by time.
+                                    </p>
+                                </div>
+
+                                <div class="devlog-entry">
+                                    <span class="timestamp"><time datetime="2026-11-12">12 Nov 2026</time> — the timer that never fired</span>
+                                    <p>
+                                        <span class="tag tag-issue">Issue</span>
+                                        The sync was set for every 30 minutes and didn't run once in the first 4 hours. On the hour and half past are the busiest minutes on GitHub, and timed runs get delayed or dropped when it's busy. Moving it to :17 and :47 still didn't start it. Renaming the workflow's file got it running. Timed runs still lag, so a one-tap Sync link went on the posting page.
+                                    </p>
+                                </div>
+
+                                <div class="devlog-entry">
+                                    <span class="timestamp"><time datetime="2026-11-11">11 Nov 2026</time> — first version</span>
+                                    <p>
+                                        <span class="tag tag-decision">Decision</span>
+                                        Built as a microblog: one text file per post, one per book, Jekyll on GitHub Pages. The same day it got a one-page posting screen, the Books by Spec design, and a Bluesky sync so my reading threads come in without copying them over. A version of the posting screen that saved with a GitHub key kept in the phone's browser was built and removed before it reached the live site (see the design decision above).
+                                    </p>
+                                </div>
+                            </div>
+                        </div><!-- /devlog -->
+
+                    </div><!-- /project -->
+                    </div><!-- /project-block: Books, Tech, Films and Anime by Spec -->
+
                     <div class="project-block" data-date="2026-10-06" data-category="engineering hardware">
 
                     <!-- ====================================================

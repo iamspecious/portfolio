@@ -2479,6 +2479,56 @@
     "notes": "Not routed by Digital Spec yet: data-analysis matches no lane, and queryLane() only admits items by domain (audiencePin reorders within a lane, it does not pull items in). customer-support/support-ops deliberately not applied because no support work is demonstrated yet; revisit when the 'Debugging like support' phase (week 11) lands, which would route it to cs-support naturally. Evidence limited to build-in-public for now; technical-depth to be considered once the later phases are committed. Reachable through the Projects tab and Portfolio Search (postgres/postgresql/database/db synonyms map to the sql tool). Links to the external public repo iamspecious/sql-90."
   },
   {
+    "id": "by-spec-logs",
+    "schemaVersion": 1,
+    "type": "project",
+    "title": "Books, Tech, Films and Anime by Spec",
+    "dateStart": "2026-11",
+    "dateEnd": "present",
+    "status": "live",
+    "domains": [
+      "frontend-dev"
+    ],
+    "evidence": [
+      "technical-depth",
+      "diagnostic-reasoning",
+      "judgment-restraint",
+      "build-in-public"
+    ],
+    "context": {
+      "stage": "personal-project",
+      "level": "ic",
+      "engagement": "personal"
+    },
+    "keywords": [
+      "github pages",
+      "open library",
+      "microblog",
+      "tbr",
+      "watch list",
+      "automation"
+    ],
+    "tools": [
+      "jekyll",
+      "html-css-js",
+      "python",
+      "github-actions",
+      "bluesky-api",
+      "anilist-api",
+      "wikidata-sparql",
+      "claude-code"
+    ],
+    "summary": "A live Jekyll site where Python jobs on GitHub Actions file my Bluesky posts and Letterboxd diary into logs for each book, game, film and show, adding covers and genres from free public sources; Claude Code writes the code to house rules I set.",
+    "anchor": "#proj-by-spec-logs",
+    "relatedIds": [
+      "people-practice-playbook-vol-3"
+    ],
+    "audiencePin": [],
+    "audienceExclude": [],
+    "lensByAudience": {},
+    "notes": "New tools added to vocabulary: jekyll, bluesky-api, anilist-api, wikidata-sparql, claude-code. Domain frontend-dev only: the site is shipped templates, CSS and JS, and nothing calls a model at runtime, so ai-engineering is not applied even though Claude Code writes the code (said plainly on the card). content-creation not applied: the posts are the site's content, but the card is about the build. Level ic, matching the other personal builds. Links to the external public repo iamspecious/reads and the live site. Not shown in any Digital Spec lane yet (builder-technical is full): Spec plans to revamp and restructure Digital Spec, and lane placement is part of that."
+  },
+  {
     "id": "tarot-machine",
     "schemaVersion": 1,
     "type": "project",
