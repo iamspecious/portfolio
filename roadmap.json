@@ -55,6 +55,12 @@
       "label": "Recently shipped",
       "items": [
         {
+          "title": "Books, Tech, Films and Anime by Spec",
+          "note": "A live site for what I read, play and watch: my Bluesky posts and Letterboxd logs, filed under each title with covers and genres.",
+          "link": "#proj-by-spec-logs",
+          "date": "2026-12-20"
+        },
+        {
           "title": "LoreBySpec Thumbnail Maker 2.0",
           "note": "Halo around the character, split view for two-picture thumbnails, and AVIF support.",
           "link": "#proj-lorebyspec-thumbnail-maker",
