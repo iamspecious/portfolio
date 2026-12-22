@@ -1506,7 +1506,7 @@
                         <h3>Books, Tech, Films and Anime by Spec <span class="badge bg-success" style="font-size:0.65rem; vertical-align: middle;">Live</span></h3>
                         <p><strong>November 2026 – Present</strong></p>
                         <p>A live site for what I read, play and watch. I post my thoughts on Bluesky as I go, with an account each for books, games, films and anime, and log the films I watch on Letterboxd. The site files each post under the right book, game, film or show by itself, adds a cover and genres, and keeps a board of what's next on each tab. On 20 December it held 318 logs (one per title) and 428 posts.</p>
-                        <p style="margin-top: 10px;">Claude Code writes the code. I decide what gets built and set the house rules it works to. Bigger changes get a trial run on a copy of the site against my real posts, and I approve every change before it goes live: 56 pull requests so far. The code is commented in plain English, so I can read what each part does and why.</p>
+                        <p style="margin-top: 10px;">Claude Code writes the code. I decide what gets built and set the house rules it works to. Bigger changes get a trial run on a copy of the site against my real posts, and I approve every change to the code before it goes live. That's 58 pull requests so far. The code is commented in plain English, so I can read what each part does and why.</p>
 
                         <div class="layer-grid">
                             <div class="layer-card">
@@ -1522,7 +1522,7 @@
                             <div class="layer-card">
                                 <span class="layer-label">Design decision</span>
                                 <span class="layer-title">House rules for the AI</span>
-                                <p>The repo's <code>CLAUDE.md</code> holds the rules Claude works to. Among them: my words go on the site exactly as I wrote them, files are named for what they do, and every script explains in plain comments why each part exists. Wherever something broke, the code keeps a "Tripped me up" note at that spot: 96 so far.</p>
+                                <p>The repo's <code>CLAUDE.md</code> holds the rules Claude works to. Among them: my words go on the site exactly as I wrote them, files are named for what they do, and every script explains in plain comments why each part exists. Where something broke, the code keeps a "Tripped me up" note at that spot, 88 of them.</p>
                             </div>
                         </div>
 
@@ -1534,7 +1534,7 @@
                                 <li><strong>Small typos forgiven</strong> — one shared title check for every lookup: at least 90% alike with the same numbers, Roman numerals read as numbers, and Wikipedia's "did you mean" when a search finds nothing. "Danganrompa 2x2" still finds Danganronpa 2×2.</li>
                                 <li><strong>Genres beside nearly every title</strong> — from AniList for anime, Wikidata for films and games, and Open Library for books. They sit on their own line, so my own tags are never changed.</li>
                                 <li><strong>Deleted posts come off the site</strong> — each sync checks recent posts against Bluesky. If more than half of one account's posts look missing at once, it removes nothing, because that's more likely Bluesky having a bad moment.</li>
-                                <li><strong>Automated tests</strong> — 103 of them run on every push.</li>
+                                <li><strong>Automated tests</strong> — 110 of them run on every push.</li>
                             </ul>
                         </div>
 
@@ -1568,16 +1568,32 @@
                             </div>
 
                             <div class="devlog-entry">
-                                <span class="timestamp"><time datetime="2026-12-20">20 Dec 2026</time> — deleted posts come off the site</span>
+                                <span class="timestamp"><time datetime="2026-12-22">22 Dec 2026</time> — the wrong Food Wars</span>
                                 <p>
                                     <span class="tag tag-issue">Issue</span>
-                                    I posted a review under Ghost in the Shell: Stand Alone Complex that was meant for the 1995 film, and deleted it. The site only ever added posts, so the review stayed, and its log stopped my new watch-list post for that show from making a card. Each sync now asks Bluesky whether recent posts and every log's first post still exist, and takes deleted ones off with their pictures. The same change sends watch-list posts from the films account to the Films board.
+                                    My Food Wars review said "Food Wars!: Shokugeki no Soma" and 2015, and the site showed the name, year and art of a 2016 OVA. AniList calls the series just "Food Wars!", so a search for my title only found the OVA, and the OVA's name was close enough to pass the typo check. A special or film with a near-match name now only gets picked when no series turns up. A check of all 51 anime logs found one more: my JoJo's Bizarre Adventure card was on a 1993 OVA. Both now show the series.
                                 </p>
                             </div>
 
-                            <button class="devlog-toggle" onclick="toggleDevlog(this)">+ show 10 older entries</button>
+                            <button class="devlog-toggle" onclick="toggleDevlog(this)">+ show 12 older entries</button>
 
                             <div class="devlog-overflow">
+                                <div class="devlog-entry">
+                                    <span class="timestamp"><time datetime="2026-12-22">22 Dec 2026</time> — book samples</span>
+                                    <p>
+                                        <span class="tag tag-done">Done</span>
+                                        A book can now start as a sample. A Bluesky thread that opens "Thoughts as I read through a sample of" a book starts that book's log with a Sample label. If I go on to read the whole book, the same log carries on, and only a score in the new thread finishes it.
+                                    </p>
+                                </div>
+
+                                <div class="devlog-entry">
+                                    <span class="timestamp"><time datetime="2026-12-20">20 Dec 2026</time> — deleted posts come off the site</span>
+                                    <p>
+                                        <span class="tag tag-issue">Issue</span>
+                                        I posted a review under Ghost in the Shell: Stand Alone Complex that was meant for the 1995 film, and deleted it. The site only ever added posts, so the review stayed, and its log stopped my new watch-list post for that show from making a card. Each sync now asks Bluesky whether recent posts and every log's first post still exist, and takes deleted ones off with their pictures. The same change sends watch-list posts from the films account to the Films board.
+                                    </p>
+                                </div>
+
                                 <div class="devlog-entry">
                                     <span class="timestamp"><time datetime="2026-12-20">20 Dec 2026</time> — one typo check for everything</span>
                                     <p>
