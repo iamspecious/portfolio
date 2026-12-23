@@ -1506,7 +1506,7 @@
                         <h3>Books, Tech, Films and Anime by Spec <span class="badge bg-success" style="font-size:0.65rem; vertical-align: middle;">Live</span></h3>
                         <p><strong>November 2026 – Present</strong></p>
                         <p>A live site for what I read, play and watch. I post my thoughts on Bluesky as I go, with an account each for books, games, films and anime, and log the films I watch on Letterboxd. The site files each post under the right book, game, film or show by itself, adds a cover and genres, and keeps a board of what's next on each tab. On 20 December it held 318 logs (one per title) and 428 posts.</p>
-                        <p style="margin-top: 10px;">Claude Code writes the code. I decide what gets built and set the house rules it works to. Bigger changes get a trial run on a copy of the site against my real posts, and I approve every change to the code before it goes live. That's 60 pull requests so far. The code is commented in plain English, so I can read what each part does and why.</p>
+                        <p style="margin-top: 10px;">Claude Code writes the code. I decide what gets built and set the house rules it works to. Bigger changes get a trial run on a copy of the site against my real posts, and I approve every change to the code before it goes live. That's 62 pull requests so far. The code is commented in plain English, so I can read what each part does and why.</p>
 
                         <div class="layer-grid">
                             <div class="layer-card">
@@ -1517,12 +1517,12 @@
                             <div class="layer-card">
                                 <span class="layer-label">Design decision</span>
                                 <span class="layer-title">Free sources, nothing hotlinked</span>
-                                <p>Every outside source is free and needs no key: Bluesky's public API, Letterboxd's RSS feed, AniList, Wikidata, Open Library, Steam and Wikipedia. Pictures, GIFs and videos are downloaded into the repo, so the page loads nothing from other sites and has no tracking.</p>
+                                <p>Every outside source is free and needs no key: Bluesky's public API, Letterboxd's RSS feed, AniList, Wikidata, Open Library, Steam, Wikipedia, Fandom wikis, Riot's champion pictures and Final Fantasy XIV's Lodestone pages. Pictures, GIFs and videos are downloaded into the repo, so the page loads nothing from other sites and has no tracking.</p>
                             </div>
                             <div class="layer-card">
                                 <span class="layer-label">Design decision</span>
                                 <span class="layer-title">House rules for the AI</span>
-                                <p>The repo's <code>CLAUDE.md</code> holds the rules Claude works to. Among them: my words go on the site exactly as I wrote them, files are named for what they do, and every script explains in plain comments why each part exists. Where something broke, the code has a "Tripped me up" note at that spot: 93 in all.</p>
+                                <p>The repo's <code>CLAUDE.md</code> holds the rules Claude works to. Among them: my words go on the site exactly as I wrote them, files are named for what they do, and every script explains in plain comments why each part exists. Where something broke, the code has a "Tripped me up" note at that spot: 97 in all.</p>
                             </div>
                         </div>
 
@@ -1534,7 +1534,7 @@
                                 <li><strong>Small typos forgiven</strong> — one shared title check for every lookup: at least 90% alike with the same numbers, Roman numerals read as numbers, and Wikipedia's "did you mean" when a search finds nothing. "Danganrompa 2x2" still finds Danganronpa 2×2.</li>
                                 <li><strong>Genres beside nearly every title</strong> — from AniList for anime, Wikidata for films and games, and Open Library for books. They sit on their own line, so my own tags are never changed.</li>
                                 <li><strong>Deleted posts come off the site</strong> — each sync checks recent posts against Bluesky. If more than half of one account's posts look missing at once, it removes nothing, because that's more likely Bluesky having a bad moment.</li>
-                                <li><strong>Automated tests</strong> — all 113 run on every push.</li>
+                                <li><strong>Automated tests</strong> — all 124 run on every push.</li>
                             </ul>
                         </div>
 
@@ -1545,6 +1545,7 @@
                                 <li><strong>No server</strong> — the site is static files on GitHub Pages, so every post is a commit to the repo.</li>
                                 <li><strong>Free sources have gaps</strong> — about 50 small indie books have no cover anywhere it can find, so they show as text cards. Wikipedia and AniList limit how often they can be asked.</li>
                                 <li><strong>Deletions are checked for 30 days</strong> — an older deleted post is only caught if it was the first post of a log.</li>
+                                <li><strong>The Lodestone has no official feed</strong> — the site reads the web page itself, so a change to that page can stop the updates. The page also only updates after I log out of the game, sometimes hours later.</li>
                             </ul>
                         </div>
 
@@ -1568,16 +1569,32 @@
                             </div>
 
                             <div class="devlog-entry">
-                                <span class="timestamp"><time datetime="2026-12-22">22 Dec 2026</time> — season tags</span>
+                                <span class="timestamp"><time datetime="2026-12-23">23 Dec 2026</time> — Liliah's card from the Lodestone</span>
                                 <p>
                                     <span class="tag tag-done">Done</span>
-                                    I start each Spy x Family post with the season and episode, like "S1 Ep9". The site only knew episode tags, so it kept the number and dropped the season, and the tags read "Ep 1" to "Ep 9". There are about 3 seasons to get through. The tags now show both ("S1 Ep 9"), and the 9 posts already on the site got re-tagged.
+                                    Liliah is my Final Fantasy XIV character. Her card on the site lists the level of each job she plays (a job is a class, like White Mage), with a tab for each new level. Every update meant photographing the stats, gear and jobs screens, and photos of the gear only show icons, so the names were missing. The Lodestone, Square Enix's site for the game, has a public page for every character, with their gear, stats and job levels. The site now reads Liliah's page every 6 hours. Every job's level stays up to date, and when the job I last logged out on reaches a new level, it gets its own tab, filled in from that page with a full-body picture. A tab I've already made from photos only gets what it's missing. Actions, traits and the story quest aren't on the Lodestone at all, so those still come from photos.
                                 </p>
                             </div>
 
-                            <button class="devlog-toggle" onclick="toggleDevlog(this)">+ show 16 older entries</button>
+                            <button class="devlog-toggle" onclick="toggleDevlog(this)">+ show 18 older entries</button>
 
                             <div class="devlog-overflow">
+                                <div class="devlog-entry">
+                                    <span class="timestamp"><time datetime="2026-12-23">23 Dec 2026</time> — the Lodestone link stays secret</span>
+                                    <p>
+                                        <span class="tag tag-decision">Decision</span>
+                                        Liliah's Lodestone page shows her home world (the server she plays on) and her Free Company (an in-game guild), and I keep both off the site for privacy. The site's code and its run logs are public on GitHub, so a link written there would be one click from both. It's saved as a GitHub secret instead, a private setting that GitHub keeps out of the code and the logs. The secret holds the page's address and nothing else, and the script never saves either of them. My character's name is already on the site and the Lodestone search finds characters by name, so someone determined could still find her.
+                                    </p>
+                                </div>
+
+                                <div class="devlog-entry">
+                                    <span class="timestamp"><time datetime="2026-12-22">22 Dec 2026</time> — season tags</span>
+                                    <p>
+                                        <span class="tag tag-done">Done</span>
+                                        I start each Spy x Family post with the season and episode, like "S1 Ep9". The site only knew episode tags, so it kept the number and dropped the season, and the tags read "Ep 1" to "Ep 9". There are about 3 seasons to get through. The tags now show both ("S1 Ep 9"), and the 9 posts already on the site got re-tagged.
+                                    </p>
+                                </div>
+
                                 <div class="devlog-entry">
                                     <span class="timestamp"><time datetime="2026-12-22">22 Dec 2026</time> — scores that aren't final yet</span>
                                     <p>
