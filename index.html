@@ -1506,7 +1506,7 @@
                         <h3>Books, Tech, Films and Anime by Spec <span class="badge bg-success" style="font-size:0.65rem; vertical-align: middle;">Live</span></h3>
                         <p><strong>November 2026 – Present</strong></p>
                         <p>A live site for what I read, play and watch. I post my thoughts on Bluesky as I go, with an account each for books, games, films and anime, and log the films I watch on Letterboxd. The site files each post under the right book, game, film or show by itself, adds a cover and genres, and keeps a board of what's next on each tab. On 20 December it held 318 logs (one per title) and 428 posts.</p>
-                        <p style="margin-top: 10px;">Claude Code writes the code. I decide what gets built and set the house rules it works to. Bigger changes get a trial run on a copy of the site against my real posts, and I approve every change to the code before it goes live. That's 62 pull requests so far. The code is commented in plain English, so I can read what each part does and why.</p>
+                        <p style="margin-top: 10px;">Claude Code writes the code. I decide what gets built and set the house rules it works to. Bigger changes get a trial run on a copy of the site against my real posts, and I approve every change to the code before it goes live. That's 63 pull requests so far. The code is commented in plain English, so I can read what each part does and why.</p>
 
                         <div class="layer-grid">
                             <div class="layer-card">
@@ -1522,7 +1522,7 @@
                             <div class="layer-card">
                                 <span class="layer-label">Design decision</span>
                                 <span class="layer-title">House rules for the AI</span>
-                                <p>The repo's <code>CLAUDE.md</code> holds the rules Claude works to. Among them: my words go on the site exactly as I wrote them, files are named for what they do, and every script explains in plain comments why each part exists. Where something broke, the code has a "Tripped me up" note at that spot: 97 in all.</p>
+                                <p>The repo's <code>CLAUDE.md</code> holds the rules Claude works to. Among them: my words go on the site exactly as I wrote them, files are named for what they do, and every script explains in plain comments why each part exists. Where something broke, the code has a "Tripped me up" note at that spot: 98 in all.</p>
                             </div>
                         </div>
 
@@ -1534,7 +1534,7 @@
                                 <li><strong>Small typos forgiven</strong> — one shared title check for every lookup: at least 90% alike with the same numbers, Roman numerals read as numbers, and Wikipedia's "did you mean" when a search finds nothing. "Danganrompa 2x2" still finds Danganronpa 2×2.</li>
                                 <li><strong>Genres beside nearly every title</strong> — from AniList for anime, Wikidata for films and games, and Open Library for books. They sit on their own line, so my own tags are never changed.</li>
                                 <li><strong>Deleted posts come off the site</strong> — each sync checks recent posts against Bluesky. If more than half of one account's posts look missing at once, it removes nothing, because that's more likely Bluesky having a bad moment.</li>
-                                <li><strong>Automated tests</strong> — all 124 run on every push.</li>
+                                <li><strong>Automated tests</strong> — all 128 run on every push.</li>
                             </ul>
                         </div>
 
@@ -1569,16 +1569,24 @@
                             </div>
 
                             <div class="devlog-entry">
-                                <span class="timestamp"><time datetime="2026-12-23">23 Dec 2026</time> — Liliah's card from the Lodestone</span>
+                                <span class="timestamp"><time datetime="2026-12-24">24 Dec 2026</time> — bought the full book</span>
                                 <p>
                                     <span class="tag tag-done">Done</span>
-                                    Liliah is my Final Fantasy XIV character. Her card on the site lists the level of each job she plays (a job is a class, like White Mage), with a tab for each new level. Every update meant photographing the stats, gear and jobs screens, and photos of the gear only show icons, so the names were missing. The Lodestone, Square Enix's site for the game, has a public page for every character, with their gear, stats and job levels. The site now reads Liliah's page every 6 hours. Every job's level stays up to date, and when the job I last logged out on reaches a new level, it gets its own tab, filled in from that page with a full-body picture. A tab I've already made from photos only gets what it's missing. Actions, traits and the story quest aren't on the Lodestone at all, so those still come from photos.
+                                    I read a sample of Dungeon Crawler Carl, then bought it and kept posting in the same thread ("I was curious enough to buy the first book"). The site only moved a sample to the full book when I started a new thread, so it still said Sample. Now a post in a sample's thread that says I bought it takes the Sample label off, along with the "To buy" tag from my reading list. It goes by a few set phrases, and "buy it" on its own doesn't count, because I use it to mean "believe it" (3 of my posts do). I ran the new check over all 505 entries on the site, and only the Dungeon Crawler Carl post matched.
                                 </p>
                             </div>
 
-                            <button class="devlog-toggle" onclick="toggleDevlog(this)">+ show 18 older entries</button>
+                            <button class="devlog-toggle" onclick="toggleDevlog(this)">+ show 19 older entries</button>
 
                             <div class="devlog-overflow">
+                                <div class="devlog-entry">
+                                    <span class="timestamp"><time datetime="2026-12-23">23 Dec 2026</time> — Liliah's card from the Lodestone</span>
+                                    <p>
+                                        <span class="tag tag-done">Done</span>
+                                        Liliah is my Final Fantasy XIV character. Her card on the site lists the level of each job she plays (a job is a class, like White Mage), with a tab for each new level. Every update meant photographing the stats, gear and jobs screens, and photos of the gear only show icons, so the names were missing. The Lodestone, Square Enix's site for the game, has a public page for every character, with their gear, stats and job levels. The site now reads Liliah's page every 6 hours. Every job's level stays up to date, and when the job I last logged out on reaches a new level, it gets its own tab, filled in from that page with a full-body picture. A tab I've already made from photos only gets what it's missing. Actions, traits and the story quest aren't on the Lodestone at all, so those still come from photos.
+                                    </p>
+                                </div>
+
                                 <div class="devlog-entry">
                                     <span class="timestamp"><time datetime="2026-12-23">23 Dec 2026</time> — the Lodestone link stays secret</span>
                                     <p>
