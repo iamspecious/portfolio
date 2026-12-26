@@ -10,23 +10,84 @@
    That file is a small part of Bootstrap, a free set of ready-made styles. This
    file loads second, so where both set the same thing, this one wins.
 
-   What tripped us up: many colours here are set twice. The page used to be light.
-   The dark look was added in May 2026, further down, under "Midnight theme". When
-   two rules set the same thing, the later one wins. So if you change a colour in
-   the first part and nothing happens, look for it in the Midnight part. The first
-   part still sets the sizes and spacing.
+   What tripped us up: the page used to be light. In May 2026 the dark colours were
+   added at the bottom, on top of the light ones. So many colours were set twice, and
+   changing the first one did nothing. In December 2026 we joined them up. Now each
+   colour is set once, next to the size and spacing of the same thing.
 
    How to read it: ".name" styles every part of the page with that name.
    ":hover" is the look when a mouse is over something. "rem" is a size compared
    with normal text, so 0.8rem is a bit smaller than normal.
 
-   The page as a whole. Both of these colours are replaced in the Midnight part. */
-body { background-color: #f8f9fa; }
+   The page as a whole: a nearly black background with light grey text. */
+body { background-color: #0d1117; color: #c9d1d9; }
 
+/* Plain text, headings, links and lines. Anything with its own colour further down
+   uses that one instead. */
+h2, h3, h4, h5 { color: #e6edf3; }
+
+p { color: #c9d1d9; }
+
+strong { color: #e6edf3; }
+
+a { color: #b392f0; }
+a:hover { color: #d2b3ff; }
+
+hr {
+    border-color: #30363d;
+    opacity: 1;
+}
+
+/* The strip across the top with the name in it. */
 .header {
-    background-color: #343a40;
+    background-color: #010409;
     color: white;
     padding: 20px 0;
+    border-bottom: 1px solid #30363d;
+}
+
+/* The row of tabs. Bootstrap gives them light colours, so we change them here.
+   The open tab's bottom edge matches the page, so it looks joined to it. */
+.nav-tabs { border-bottom-color: #30363d; }
+
+.nav-tabs .nav-link {
+    color: #8b949e;
+    border-color: transparent;
+}
+
+.nav-tabs .nav-link:hover,
+.nav-tabs .nav-link:focus {
+    color: #c9d1d9;
+    border-color: #30363d #30363d transparent;
+    background-color: #161b22;
+}
+
+.nav-tabs .nav-link.active {
+    color: #e6edf3;
+    background-color: #0d1117;
+    border-color: #30363d #30363d #0d1117;
+}
+
+/* The status labels, such as Live and In Progress. "!important" is needed
+   because Bootstrap uses it for these too, and only another one can beat it. */
+.badge.bg-secondary {
+    background-color: #30363d !important;
+    color: #b1bac4 !important;
+}
+
+.badge.bg-success {
+    background-color: #1a4731 !important;
+    color: #56d364 !important;
+}
+
+.badge.bg-warning {
+    background-color: #3d2c00 !important;
+    color: #e3b341 !important;
+}
+
+.badge.bg-danger {
+    background-color: #3d0c0c !important;
+    color: #f85149 !important;
 }
 
 /* Space between the big sections, and between projects. */
@@ -38,15 +99,15 @@ body { background-color: #f8f9fa; }
    editor: dark, with letters that are all the same width.
    tools/devlogs.py keeps their HTML tidy. */
 .devlog {
-    background: #1a1a2e;
+    background: #161b22;
     border-radius: 8px;
     overflow: hidden;
     margin-top: 16px;
-    border: 1px solid #2a2a4a;
+    border: 1px solid #30363d;
 }
 
 .devlog-header {
-    background: #16213e;
+    background: #010409;
     padding: 10px 16px;
     display: flex;
     align-items: center;
@@ -138,8 +199,8 @@ body { background-color: #f8f9fa; }
 .project-wins {
     margin: 14px 0 10px;
     padding: 12px 16px;
-    background: #f0f7f0;
-    border-left: 3px solid #4caf50;
+    background: #0d2818;
+    border-left: 3px solid #3fb950;
     border-radius: 0 6px 6px 0;
 }
 
@@ -147,7 +208,7 @@ body { background-color: #f8f9fa; }
     display: block;
     font-size: 0.72rem;
     font-weight: 700;
-    color: #2e5e2e;
+    color: #3fb950;
     text-transform: uppercase;
     letter-spacing: 0.05em;
     margin-bottom: 6px;
@@ -157,15 +218,15 @@ body { background-color: #f8f9fa; }
     margin: 0;
     padding-left: 16px;
     font-size: 0.83rem;
-    color: #2e5e2e;
+    color: #7ee787;
     line-height: 1.8;
 }
 
 .project-constraints {
     margin: 10px 0;
     padding: 12px 16px;
-    background: #fdf6ed;
-    border-left: 3px solid #e67e22;
+    background: #1f1500;
+    border-left: 3px solid #d29922;
     border-radius: 0 6px 6px 0;
 }
 
@@ -173,7 +234,7 @@ body { background-color: #f8f9fa; }
     display: block;
     font-size: 0.72rem;
     font-weight: 700;
-    color: #7a3a0a;
+    color: #d29922;
     text-transform: uppercase;
     letter-spacing: 0.05em;
     margin-bottom: 6px;
@@ -183,15 +244,15 @@ body { background-color: #f8f9fa; }
     margin: 0;
     padding-left: 16px;
     font-size: 0.83rem;
-    color: #7a3a0a;
+    color: #e3b341;
     line-height: 1.8;
 }
 
 .roadmap {
     margin: 14px 0 10px;
     padding: 12px 16px;
-    background: #f4f0fb;
-    border-left: 3px solid #7b5ea7;
+    background: #161b22;
+    border-left: 3px solid #b392f0;
     border-radius: 0 6px 6px 0;
 }
 
@@ -199,7 +260,7 @@ body { background-color: #f8f9fa; }
     display: block;
     font-size: 0.72rem;
     font-weight: 700;
-    color: #4a3570;
+    color: #b392f0;
     text-transform: uppercase;
     letter-spacing: 0.05em;
     margin-bottom: 8px;
@@ -209,19 +270,19 @@ body { background-color: #f8f9fa; }
     margin: 0;
     padding-left: 18px;
     font-size: 0.83rem;
-    color: #333;
+    color: #8b949e;
     line-height: 1.85;
 }
 
 .roadmap li { margin-bottom: 6px; }
 .roadmap li:last-child { margin-bottom: 0; }
-.roadmap li strong { color: #4a3570; }
+.roadmap li strong { color: #cba6f7; }
 
 /* The purple button that opens a tool, and the small grey labels naming the
    technology used. */
 .tool-link-badge {
     display: inline-block;
-    background: #7b5ea7;
+    background: #6e40c9;
     color: white;
     padding: 6px 14px;
     border-radius: 4px;
@@ -231,12 +292,12 @@ body { background-color: #f8f9fa; }
     transition: background 0.2s;
 }
 
-.tool-link-badge:hover { background: #a07fd4; color: white; }
+.tool-link-badge:hover { background: #9b7fd4; color: white; }
 
 .tech-tag {
     display: inline-block;
-    background: #e9ecef;
-    color: #495057;
+    background: #21262d;
+    color: #8b949e;
     padding: 2px 8px;
     border-radius: 3px;
     font-size: 0.75rem;
@@ -252,17 +313,17 @@ body { background-color: #f8f9fa; }
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.09em;
-    color: #7b5ea7;
+    color: #b392f0;
     margin-bottom: 10px;
     padding-bottom: 6px;
-    border-bottom: 2px solid #e8e2f5;
+    border-bottom: 2px solid #30363d;
 }
 
 .skill-pill {
     display: inline-block;
-    background: #f0eef8;
-    border: 1px solid #d4cde8;
-    color: #3d2d5a;
+    background: #21262d;
+    border: 1px solid #6e40c9;
+    color: #c9d1d9;
     padding: 5px 13px;
     border-radius: 20px;
     font-size: 0.81rem;
@@ -271,9 +332,9 @@ body { background-color: #f8f9fa; }
 }
 
 .skill-pill.emerging {
-    background: #edf7f0;
-    border-color: #b8dfc4;
-    color: #1c5230;
+    background: #12261e;
+    border-color: #238636;
+    color: #3fb950;
 }
 
 /* The Work Experience list, drawn as a line with a dot for each job. "::before"
@@ -291,7 +352,7 @@ body { background-color: #f8f9fa; }
     top: 6px;
     bottom: 0;
     width: 2px;
-    background: #e8e2f5;
+    background: #30363d;
 }
 
 .timeline-entry {
@@ -308,39 +369,39 @@ body { background-color: #f8f9fa; }
     height: 10px;
     border-radius: 50%;
     background: #7b5ea7;
-    border: 2px solid #fff;
-    box-shadow: 0 0 0 2px #d4cde8;
+    border: 2px solid #0d1117;
+    box-shadow: 0 0 0 2px #6e40c9;
 }
 
 /* The text for each job: the role, the company and dates, then what was done. */
 .timeline-role {
     font-weight: 700;
     font-size: 0.97rem;
-    color: #2d2d3a;
+    color: #e6edf3;
     margin-bottom: 1px;
 }
 
 .timeline-meta {
     font-size: 0.78rem;
-    color: #888;
+    color: #8b949e;
     margin-bottom: 7px;
 }
 
 .timeline-meta .org {
-    color: #7b5ea7;
+    color: #b392f0;
     font-weight: 600;
 }
 
 .timeline-body {
     font-size: 0.88rem;
-    color: #444;
+    color: #c9d1d9;
     line-height: 1.65;
     margin: 0;
 }
 
 .timeline-bullets {
     font-size: 0.86rem;
-    color: #444;
+    color: #c9d1d9;
     line-height: 1.65;
     margin: 5px 0 0;
     padding-left: 18px;
@@ -353,7 +414,7 @@ body { background-color: #f8f9fa; }
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.07em;
-    color: #7b5ea7;
+    color: #b392f0;
     margin: 14px 0 5px;
 }
 
@@ -361,7 +422,7 @@ body { background-color: #f8f9fa; }
 .education-block {
     margin-top: 40px;
     padding-top: 28px;
-    border-top: 2px solid #e8e2f5;
+    border-top: 2px solid #30363d;
 }
 
 .education-entry { margin-bottom: 14px; }
@@ -369,12 +430,12 @@ body { background-color: #f8f9fa; }
 .edu-qual {
     font-weight: 700;
     font-size: 0.92rem;
-    color: #2d2d3a;
+    color: #e6edf3;
 }
 
 .edu-org {
     font-size: 0.83rem;
-    color: #7b5ea7;
+    color: #b392f0;
     font-weight: 600;
 }
 
@@ -386,9 +447,9 @@ body { background-color: #f8f9fa; }
 
 .cert-list li {
     font-size: 0.86rem;
-    color: #444;
+    color: #c9d1d9;
     padding: 5px 0;
-    border-bottom: 1px solid #f0eef8;
+    border-bottom: 1px solid #21262d;
 }
 
 .cert-list li:last-child { border-bottom: none; }
@@ -409,9 +470,9 @@ body { background-color: #f8f9fa; }
 }
 
 .layer-card {
-    background: #fff;
-    border: 1px solid #e0d9f0;
-    border-left: 4px solid #7b5ea7;
+    background: #161b22;
+    border: 1px solid #30363d;
+    border-left-width: 4px;
     border-radius: 6px;
     padding: 16px 18px;
 }
@@ -421,7 +482,7 @@ body { background-color: #f8f9fa; }
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.08em;
-    color: #7b5ea7;
+    color: #b392f0;
     margin-bottom: 5px;
     display: block;
 }
@@ -429,14 +490,14 @@ body { background-color: #f8f9fa; }
 .layer-card .layer-title {
     font-size: 0.92rem;
     font-weight: 700;
-    color: #2d2d3a;
+    color: #e6edf3;
     margin-bottom: 7px;
     display: block;
 }
 
 .layer-card p {
     font-size: 0.82rem;
-    color: #555;
+    color: #8b949e;
     margin: 0;
     line-height: 1.6;
 }
@@ -461,26 +522,27 @@ body { background-color: #f8f9fa; }
 
 /* A highlighted statement, and the headings in the How I Work part. */
 .principle-callout {
-    background: #f7f5fc;
+    background: #161b22;
     border-left: 4px solid #7b5ea7;
     border-radius: 0 6px 6px 0;
     padding: 14px 20px;
     margin: 22px 0;
     font-size: 0.93rem;
-    color: #2d2d3a;
+    color: #c9d1d9;
     line-height: 1.65;
 }
 
 .how-i-work-subhead {
     font-size: 1rem;
     font-weight: 700;
-    color: #2d2d3a;
+    color: #e6edf3;
     margin: 32px 0 10px;
     padding-bottom: 6px;
-    border-bottom: 2px solid #e8e2f5;
+    border-bottom: 2px solid #30363d;
 }
 
-/* The cards on the Working with Spec tab. */
+/* The cards on the Working with Spec tab. These are still white, from when the page
+   was light. The dark theme never covered them. Reason unknown. */
 .spec-item {
     background: #fff;
     border: 1px solid #e0d9f0;
@@ -504,7 +566,7 @@ body { background-color: #f8f9fa; }
     margin: 0;
 }
 
-/* The four small cards on the About Me tab. */
+/* The four small cards on the About Me tab. The top edge is thicker than the rest. */
 .about-highlights {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
@@ -513,9 +575,9 @@ body { background-color: #f8f9fa; }
 }
 
 .about-card {
-    background: #f7f5fc;
-    border: 1px solid #e0d9f0;
-    border-top: 3px solid #7b5ea7;
+    background: #161b22;
+    border: 1px solid #30363d;
+    border-top-width: 3px;
     border-radius: 6px;
     padding: 14px 16px;
 }
@@ -525,7 +587,7 @@ body { background-color: #f8f9fa; }
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.08em;
-    color: #7b5ea7;
+    color: #b392f0;
     margin-bottom: 5px;
     display: block;
 }
@@ -533,14 +595,14 @@ body { background-color: #f8f9fa; }
 .about-card .card-title {
     font-size: 0.9rem;
     font-weight: 700;
-    color: #2d2d3a;
+    color: #e6edf3;
     margin-bottom: 5px;
     display: block;
 }
 
 .about-card p {
     font-size: 0.8rem;
-    color: #555;
+    color: #8b949e;
     margin: 0;
     line-height: 1.55;
 }
@@ -554,9 +616,9 @@ body { background-color: #f8f9fa; }
 }
 
 .highlight-card {
-    background: #f0eef8;
-    border: 1px solid #d4cde8;
-    border-left: 3px solid #7b5ea7;
+    background: #161b22;
+    border: 1px solid #30363d;
+    border-left-width: 3px;
     border-radius: 6px;
     padding: 12px 14px;
 }
@@ -566,7 +628,7 @@ body { background-color: #f8f9fa; }
     font-weight: bold;
     text-transform: uppercase;
     letter-spacing: 0.06em;
-    color: #7b5ea7;
+    color: #b392f0;
     display: block;
     margin-bottom: 4px;
 }
@@ -574,14 +636,14 @@ body { background-color: #f8f9fa; }
 .highlight-card .win-title {
     font-size: 0.88rem;
     font-weight: bold;
-    color: #2d2d3a;
+    color: #e6edf3;
     display: block;
     margin-bottom: 4px;
 }
 
 .highlight-card .win-detail {
     font-size: 0.78rem;
-    color: #555;
+    color: #8b949e;
     line-height: 1.5;
     margin: 0;
 }
@@ -630,205 +692,6 @@ body { background-color: #f8f9fa; }
     border-color: #6e40c9;
     color: #fff;
 }
-
-/* ════ Midnight theme ════
-   From here to the board styles at the end, these are the dark colours. They
-   replace the light ones above. It's nearly all colour, because the sizes and
-   spacing are already set. */
-body {
-    background-color: #0d1117;
-    color: #c9d1d9;
-}
-
-h2, h3, h4, h5 { color: #e6edf3; }
-
-p { color: #c9d1d9; }
-
-strong { color: #e6edf3; }
-
-a { color: #b392f0; }
-a:hover { color: #d2b3ff; }
-
-hr {
-    border-color: #30363d;
-    opacity: 1;
-}
-
-.header {
-    background-color: #010409;
-    border-bottom: 1px solid #30363d;
-}
-
-/* The row of tabs. Bootstrap gives them light colours, so we change them here.
-   The open tab's bottom edge matches the page, so it looks joined to it. */
-.nav-tabs { border-bottom-color: #30363d; }
-
-.nav-tabs .nav-link {
-    color: #8b949e;
-    border-color: transparent;
-}
-
-.nav-tabs .nav-link:hover,
-.nav-tabs .nav-link:focus {
-    color: #c9d1d9;
-    border-color: #30363d #30363d transparent;
-    background-color: #161b22;
-}
-
-.nav-tabs .nav-link.active {
-    color: #e6edf3;
-    background-color: #0d1117;
-    border-color: #30363d #30363d #0d1117;
-}
-
-/* The status labels, such as Live and In Progress. "!important" is needed
-   because Bootstrap uses it for these too, and only another one can beat it. */
-.badge.bg-secondary {
-    background-color: #30363d !important;
-    color: #b1bac4 !important;
-}
-
-.badge.bg-success {
-    background-color: #1a4731 !important;
-    color: #56d364 !important;
-}
-
-.badge.bg-warning {
-    background-color: #3d2c00 !important;
-    color: #e3b341 !important;
-}
-
-.badge.bg-danger {
-    background-color: #3d0c0c !important;
-    color: #f85149 !important;
-}
-
-/* About. From here, these are the same parts as above, now with dark colours. */
-.about-card {
-    background: #161b22;
-    border-color: #30363d;
-}
-
-.about-card .card-label { color: #b392f0; }
-.about-card .card-title { color: #e6edf3; }
-.about-card p { color: #8b949e; }
-
-/* Principle callout */
-.principle-callout {
-    background: #161b22;
-    color: #c9d1d9;
-}
-
-/* How I Work */
-.how-i-work-subhead {
-    color: #e6edf3;
-    border-bottom-color: #30363d;
-}
-
-.layer-card {
-    background: #161b22;
-    border-color: #30363d;
-}
-
-.layer-card .layer-label { color: #b392f0; }
-.layer-card .layer-title { color: #e6edf3; }
-.layer-card p { color: #8b949e; }
-
-/* Timeline */
-.timeline::before { background: #30363d; }
-
-.timeline-entry::before {
-    background: #7b5ea7;
-    border-color: #0d1117;
-    box-shadow: 0 0 0 2px #6e40c9;
-}
-
-.timeline-role { color: #e6edf3; }
-.timeline-meta { color: #8b949e; }
-.timeline-meta .org { color: #b392f0; }
-.timeline-body { color: #c9d1d9; }
-.timeline-bullets { color: #c9d1d9; }
-.timeline-subhead { color: #b392f0; }
-
-/* Skills */
-.skill-group-title {
-    color: #b392f0;
-    border-bottom-color: #30363d;
-}
-
-.skill-pill {
-    background: #21262d;
-    border-color: #6e40c9;
-    color: #c9d1d9;
-}
-
-.skill-pill.emerging {
-    background: #12261e;
-    border-color: #238636;
-    color: #3fb950;
-}
-
-/* Tech tags */
-.tech-tag {
-    background: #21262d;
-    color: #8b949e;
-}
-
-/* Tool link badge */
-.tool-link-badge { background: #6e40c9; }
-.tool-link-badge:hover { background: #9b7fd4; }
-
-/* Project wins */
-.project-wins {
-    background: #0d2818;
-    border-left-color: #3fb950;
-}
-
-.project-wins strong { color: #3fb950; }
-.project-wins ul { color: #7ee787; }
-
-/* Project constraints */
-.project-constraints {
-    background: #1f1500;
-    border-left-color: #d29922;
-}
-
-.project-constraints strong { color: #d29922; }
-.project-constraints ul { color: #e3b341; }
-
-/* Highlight cards */
-.highlight-card {
-    background: #161b22;
-    border-color: #30363d;
-}
-
-.highlight-card .win-label { color: #b392f0; }
-.highlight-card .win-title { color: #e6edf3; }
-.highlight-card .win-detail { color: #8b949e; }
-
-/* Devlog */
-.devlog {
-    background: #161b22;
-    border-color: #30363d;
-}
-
-.devlog-header { background: #010409; }
-
-/* Roadmap */
-.roadmap {
-    background: #161b22;
-    border-left-color: #b392f0;
-}
-
-.roadmap strong.roadmap-heading { color: #b392f0; }
-.roadmap ol { color: #8b949e; }
-.roadmap li strong { color: #cba6f7; }
-
-/* Education */
-.education-block { border-top-color: #30363d; }
-.edu-qual { color: #e6edf3; }
-.edu-org { color: #b392f0; }
-.cert-list li { color: #c9d1d9; border-bottom-color: #21262d; }
 
 /* Short bits of code inside a sentence. Bootstrap's own pink was too dim to read
    on our dark cards. Text needs to stand out from its background by at least

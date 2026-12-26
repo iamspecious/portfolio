@@ -2,7 +2,7 @@
 
 This file tracks the work of bringing the repo up to the house rule in [`CLAUDE.md`](./CLAUDE.md). A new session should be able to read it and carry on.
 
-**Where we are:** Phase 3 is finished. Every section is ticked. Next is Phase 4, one item at a time, and each needs a yes from Spec first.
+**Where we are:** Phase 4, one item at a time. Items 1 and 2 are done. Each one left needs a yes from Spec first.
 
 **Branch:** `claude/house-rule-plain-code`. Nothing goes to `main` until Spec says so.
 
@@ -144,6 +144,7 @@ Not fixed in Phase 3. "Tested" means seen happening.
 20. **Support Triage: Clear doesn't reset everything.** The letter count, the prices and the automatic switch to the dearer model all stay. Tested.
 21. **Three AI tools can still choke on a pasted key.** Hidden characters in a key make the browser refuse to send it. Four tools clean the key first. `faq-chatbot.html`, `support-triage.html` and `posthog-cs-copilot.html` don't.
 22. **Playbook Vols. 2 and 3 have quotes with no quote styling.** They look like ordinary text. The other volumes have it.
+23. **Seven white cards on the Working with Spec tab.** They're left over from the light theme. The dark one never covered them. In the same way, the dark theme painted over the purple edge on three other kinds of card (`.about-card`, `.layer-card`, `.highlight-card`), which may not have been meant.
 
 ## Could be simpler
 
@@ -152,7 +153,7 @@ For Phase 4. Biggest gain first. Nothing changes without a yes.
 | # | What it does now | Simpler version | What could break |
 |---|---|---|---|
 | 1 (done) | Seven playbook `build.py` scripts, about 2,470 lines, mostly copies. A style fix has to be made seven times. | One shared script, plus a short settings block for each playbook. | Small differences between volumes could get lost. Easy to check, because all seven pages should come out exactly the same. |
-| 2 | `portfolio.css` sets a light theme, then a dark theme on top. 51 of the dark theme's 171 settings replace a light one that nobody sees. | One dark theme, each colour set once. | Colours could shift. Check with before and after screenshots of every tab. |
+| 2 (done) | `portfolio.css` sets a light theme, then a dark theme on top. 51 of the dark theme's 171 settings replace a light one that nobody sees. | One dark theme, each colour set once. | Colours could shift. Check with before and after screenshots of every tab. |
 | 3 | Seven AI tools each carry their own copy of the same helpers: calling Claude, error messages, making text safe. | One shared script file. Or leave it. | One mistake could break all seven, and each page would stop being a single file you can copy. **I'd leave this one.** |
 | 4 | `date-proposal/index.html` has four near-identical loaders (food, coffee, events, films). | One loader that is told what to load. | One of the four routes. Each needs a click-through. |
 | 5 | Digital Spec's rules for choosing cards are written twice: in `front-door.js` and `tools/audit.py`. | Keep one, and let the smoke test check the real page. | The audit would stop listing cards hidden by a limit. |
