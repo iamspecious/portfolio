@@ -46,7 +46,7 @@ This file tracks the work of bringing the repo up to the house rule in [`CLAUDE.
 
 ### Other browser tools
 
-- [ ] `thumbnail-maker/index.html`: **partly**, and very close. The best example in the repo. It needs an opening note and a few gaps filled.
+- [x] `thumbnail-maker/index.html`: **passes**
 - [ ] `date-proposal/index.html`: **partly**. Labels, but almost no reasons in about 950 lines of script.
 
 ### Playbooks

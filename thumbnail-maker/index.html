@@ -1,4 +1,18 @@
 <!DOCTYPE html>
+<!-- thumbnail-maker/index.html: makes YouTube thumbnails in the LoreBySpec style.
+
+     What it does: you add a screenshot and a few words, change the look with sliders, and
+     download a finished picture. The preview updates as you go.
+
+     Why it exists: so every thumbnail matches, without opening a design program. This is
+     version 2.0. Notes that mention "v1" mean the version before it. "The sample" is a
+     finished thumbnail this one was matched to.
+
+     What it connects to: Google Fonts, for two fonts. Nothing else. Your pictures stay in
+     your browser and are never sent anywhere. The main page links here.
+
+     Everything is in this one file: looks first, then the page, then the script. The script
+     draws on a <canvas>, which is a blank picture that code can paint on. -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -26,6 +40,7 @@
     --gold: #d4a72c;
     --warn: #f0a030;
   }
+  /* Makes a box's width include its padding and border. */
   * { box-sizing: border-box; }
   body {
     margin: 0;
@@ -46,6 +61,7 @@
   .topbar .subtitle { color: var(--muted); font-size: 14px; margin-top: 2px; }
   .topbar a { color: var(--muted); text-decoration: none; }
   .topbar a:hover { color: var(--gold); }
+  /* Two columns: the preview on the left, the controls on the right. */
   .app {
     display: grid;
     grid-template-columns: minmax(0, 1fr) 420px;
@@ -56,6 +72,7 @@
   /* On a narrow window the controls drop under the preview instead of squashing it. */
   @media (max-width: 1000px) { .app { grid-template-columns: 1fr; } }
 
+  /* The preview stays on screen while you scroll the controls. */
   .preview-wrap { position: sticky; top: 24px; }
   /* The canvas is always 1280x720 inside. CSS only shrinks how big it looks on screen. */
   canvas {
@@ -66,9 +83,11 @@
     border-radius: 14px;
     background: #0b1222;
   }
+  /* A dashed gold line round the preview while you hold a file over it. */
   canvas.drag { outline: 3px dashed var(--gold); outline-offset: 4px; }
   .tip { color: var(--muted); margin: 12px 2px 0; }
 
+  /* The box with all the controls, then its headings, labels and hints. */
   .panel {
     background: var(--panel);
     border: 1px solid var(--line);
@@ -108,6 +127,8 @@
     border-radius: 10px;
     text-transform: uppercase;
   }
+  /* The upload buttons. Browsers draw their own file button, which is hard to style. So we
+     hide it and make its whole label clickable instead. */
   .upload {
     display: block;
     text-align: center;
@@ -121,6 +142,7 @@
   .upload:hover { border-color: var(--gold); }
   .upload input { display: none; }
   .row-btns { display: flex; gap: 8px; margin-top: 6px; }
+  /* A button that looks like a link, for small jobs like "Remove". */
   .link-btn {
     background: none; border: 0; color: var(--muted);
     text-decoration: underline; cursor: pointer; padding: 0; font-size: 13px;
@@ -161,6 +183,7 @@
     display: flex; align-items: flex-end; justify-content: center; padding-bottom: 3px;
   }
 
+  /* Sliders in two columns. */
   .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 18px; }
   /* A slider left alone on the last row runs the full width, like "Image horizontal" in v1. */
   .grid2 .wide { grid-column: 1 / -1; }
@@ -180,6 +203,8 @@
     outline: none;
     cursor: pointer;
   }
+  /* The handle, twice: once for Chrome and Safari, and once for Firefox. They use
+     different names for it, and they ignore a rule that mixes the two. */
   input[type=range]::-webkit-slider-thumb {
     -webkit-appearance: none;
     width: 34px; height: 24px;
@@ -197,6 +222,7 @@
   }
   .check { display: flex; align-items: center; gap: 8px; margin-top: 14px; cursor: pointer; }
 
+  /* The big gold button. */
   .download {
     width: 100%;
     margin-top: 24px;
@@ -414,6 +440,8 @@ function loadLook() {
     return { ...DEFAULTS };
   }
 }
+// Saves the look. If the browser blocks saving, the tool still works. It just won't
+// remember.
 function saveLook() {
   try { localStorage.setItem(STORE_KEY, JSON.stringify(look)); } catch (e) { /* storage blocked: fine */ }
 }
@@ -428,6 +456,7 @@ const FONTS = {
 /* =====================================================================
    CANVAS BASICS
    ===================================================================== */
+// The size YouTube asks for. "ctx" is the paintbrush: everything is drawn with it.
 const W = 1280, H = 720;
 const canvas = document.getElementById("thumb");
 const ctx = canvas.getContext("2d");
@@ -451,6 +480,7 @@ const CAN_FILTER = (() => {
   return t.filter === "blur(2px)";
 })();
 
+// Makes a spare canvas that's never shown, for working on in the background.
 function makeCanvas(w, h) {
   const c = document.createElement("canvas");
   c.width = Math.max(1, Math.round(w));
@@ -539,6 +569,8 @@ function navyInto(c, x, y, w, h) {
   c.fillRect(x, y, w, h);
 }
 
+// Builds the background, or hands back the saved one if nothing about it has changed.
+// "key" is a line of text made from everything that matters. Same text, same picture.
 function getBackground() {
   // With no cut-out, the image sliders pan the screenshot instead.
   const panX = charImg ? 0 : look.imgX;
@@ -610,6 +642,7 @@ function silhouette(img, w, h, colour) {
   return c;
 }
 
+// Draws the character in three layers: glow, bright edge, then the picture itself.
 function drawCharacter() {
   if (!charImg) return;
   const { x, y, w, h } = characterBox();
@@ -698,6 +731,7 @@ function wrap(words, maxW, space) {
   return lines;
 }
 
+// Works out the biggest size that fits, then where it goes, then draws the words.
 function drawText() {
   const words = wordList();
   if (!words.length) return;
@@ -805,6 +839,8 @@ function drawText() {
 /* =====================================================================
    WORDMARK ("LORE by SPEC")
    ===================================================================== */
+// Draws the channel name in a corner. Each word can have its own colour and size, so we
+// measure them one at a time and place them side by side.
 function drawWordmark() {
   const f = FONTS[look.font];
   const size = look.font === "condensed" ? 40 : 30;
@@ -844,6 +880,7 @@ function drawWordmark() {
 /* =====================================================================
    PUT IT ALL TOGETHER
    ===================================================================== */
+// Paints the whole thumbnail from scratch, back to front. Later things cover earlier ones.
 function draw() {
   ctx.clearRect(0, 0, W, H);
 
@@ -907,6 +944,7 @@ function paintFill(el) {
   el.style.setProperty("--fill", pct + "%");
 }
 
+// Moves every slider, box and button to match the saved look.
 function syncControls() {
   RANGES.forEach(id => { const el = document.getElementById(id); el.value = look[id]; paintFill(el); });
   CHECKS.forEach(id => { document.getElementById(id).checked = look[id]; });
@@ -919,6 +957,7 @@ function syncControls() {
   buildSwatches();
 }
 
+// When a slider or tick box changes: store it, save it, redraw.
 RANGES.forEach(id => document.getElementById(id).addEventListener("input", e => {
   look[id] = Number(e.target.value);
   paintFill(e.target);
@@ -996,6 +1035,7 @@ let imageCount = 0;
 // If we only checked the type, AVIF files would be ignored with no message at all.
 const IMAGE_NAME = /\.(avif|png|jpe?g|webp|gif|heic|heif)$/i;
 
+// Opens a picture, then hands it to "done", which is whatever should happen next.
 function readImage(file, done) {
   if (!file) return;
   if (!file.type.startsWith("image/") && !IMAGE_NAME.test(file.name)) {
@@ -1026,6 +1066,7 @@ function showProblem(msg) {
   clearTimeout(showProblem.t);
   showProblem.t = setTimeout(() => { tip.textContent = TIP_TEXT; tip.style.color = ""; }, 6000);
 }
+// The next three put a picture in its place and add a "Remove" button for it.
 function setBackground(img) {
   bgImg = img;
   bgCache.key = "";  // force a fresh blur for the new picture
@@ -1075,6 +1116,8 @@ function hasTransparency(img) {
   for (let i = 3; i < d.length; i += 4) if (d[i] < 250) return true;
   return false;
 }
+// Holding a file over the preview, moving away, and letting go. "preventDefault" stops the
+// browser from doing its usual thing, which is opening the file as a new page.
 canvas.addEventListener("dragover", e => { e.preventDefault(); canvas.classList.add("drag"); });
 canvas.addEventListener("dragleave", () => canvas.classList.remove("drag"));
 canvas.addEventListener("drop", e => {
@@ -1105,6 +1148,7 @@ document.getElementById("download").addEventListener("click", () => {
   }, "image/png");
 });
 
+// Puts every setting back to how it started. The pictures and words stay.
 document.getElementById("resetLook").addEventListener("click", () => {
   look = { ...DEFAULTS }; saveLook(); syncControls(); bgCache.key = ""; redraw();
 });
