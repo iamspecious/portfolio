@@ -61,7 +61,7 @@ This file tracks the work of bringing the repo up to the house rule in [`CLAUDE.
 - [x] `receiver/simulators/` and `receiver/failure_demo.py`: **passes**
 - [x] `tests/`: **passes**
 - [x] `.env.example`, `docker-compose.yml`, `requirements.txt`, `.gitignore`: **passes**
-- [ ] The JSON files: **partly**. The README mentions them but doesn't say what's inside.
+- [x] The JSON files: **passes**
 
 ### PostHog health prototype
 

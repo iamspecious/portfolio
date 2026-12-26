@@ -91,6 +91,39 @@ docker compose up -d
 
 To register a webhook URL with any of the three platforms during development, tunnel n8n's webhook endpoint with ngrok. **Free ngrok is fine for local development only.** Its URLs are unauthenticated by default and rotate on restart — pointing a real HR data flow at one, even briefly, is a real exposure, not a shortcut. Don't use it against anything production-adjacent.
 
+### The JSON files, explained
+
+JSON is a plain way to write lists and labels that programs can read. It can't hold comments, so here's what's inside.
+
+**`fixtures/`** holds saved example messages, one per file. All the people in them are made up. Take `ashby_candidate_hire.json`:
+
+- `action`: what happened. Here, someone was hired.
+- `webhookId`: this message's own ID. The queue uses it to spot the same message sent twice.
+- `createdAt`: when it was sent.
+- `data.application.id`: the job application. All three of Ashby's messages about one hire share it, and that's how we know they belong together.
+- `data.candidate`: the person.
+
+The other systems say the same things with different labels:
+
+| | What happened | The message's own ID | When | The details |
+|---|---|---|---|---|
+| Ashby | `action` | `webhookId` | `createdAt` | `data` |
+| HiBob | `type` | `uuid` | `timestamp` | `payload` |
+| Remote | `type` | `id` | `created_at` | `data` |
+
+Files ending in `_ping.json` are test messages, sent when a webhook is first set up. The receiver answers them and does nothing else.
+
+**`n8n/workflows/`** holds two flowcharts for n8n. Each has `nodes` (the boxes, with their settings and a note) and `connections` (the arrows between them).
+
+- `hr-webhook-intake.json` takes a message that's already been checked, and sends it one of three ways, depending on where it came from.
+- `hire-flow-manual-trigger.json` makes up a person and runs the hire steps when you press a button.
+
+Neither has been run. Both call addresses on the receiver that don't exist yet.
+
+### The empty `__init__.py` files
+
+They tell Python "this folder holds code you can use". That's their whole job, so they stay empty.
+
 ### Fixtures
 
 `fixtures/*.json` are static, synthetic copies of what `receiver/simulators/` generates — useful for manually posting a signed request with `curl` without writing Python, or for importing directly into an n8n workflow as test data. No real person, company, or job posting appears anywhere in this repository.
