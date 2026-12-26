@@ -22,7 +22,7 @@ This file tracks the work of bringing the repo up to the house rule in [`CLAUDE.
 - [x] `roadmap.js`: **passes** (the Phase 2 sample)
 - [x] `front-door.js`, `front-door.css` (Digital Spec): **passes**
 - [x] `portfolio-search.js`, `portfolio-search.css`: **passes**
-- [ ] `portfolio.css`: **partly**. Section labels only. Nothing explains why the colours are set twice.
+- [x] `portfolio.css`: **passes**
 - [ ] `index.html`, the script at the bottom: **partly**. The best commented script on the page, but filters and dev log buttons have no comments.
 - [ ] `index.html`, the page itself: **partly**. Blocks are labelled, but there's no opening note and the analytics code isn't explained.
 - [ ] `_config.yml` (site build settings): **partly**. Doesn't say what the theme lines do.
