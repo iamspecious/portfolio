@@ -1,10 +1,26 @@
 <!DOCTYPE html>
+<!-- creator-tool.html: two small AI helpers for the LoreBySpec YouTube channel.
+
+     What it does: "Video Ideas" turns a topic into five titles, each with a reason
+     to click. "Comment Reply" drafts an answer to a viewer's comment. You can add a
+     link to the video, so the reply fits it.
+
+     Why it exists: to speed up channel work, and to show it as a portfolio piece.
+
+     What it connects to: Claude, the AI made by Anthropic. This page talks to it
+     directly. Some other tools in this repo go through proxy/worker.js instead. It
+     also asks YouTube for the video's title, and Jina Reader (a service that turns a
+     web page into plain text) for its description. index.html links here.
+
+     The visitor uses their own Claude key. It's never saved, only sent to Claude.
+     Everything is in this one file: looks first, then the page, then the script. -->
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Creator Tool — LoreBySpec</title>
     <meta name="description" content="A two-mode assistant for the LoreBySpec YouTube channel: five titled video angles from a topic, and drafted replies to viewer comments in a lore-nerd voice.">
+    <!-- "og:" lines make the preview card that shows when someone shares the link. -->
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="Specious Coda Bishop — Portfolio">
     <meta property="og:title" content="Creator Tool — LoreBySpec">
@@ -12,6 +28,8 @@
     <meta property="og:url" content="https://iamspecious.github.io/portfolio/creator-tool.html">
     <meta name="twitter:card" content="summary">
     <style>
+        /* The page's colours, each with a name. Change one here and it changes
+           everywhere it's used. */
         :root {
             --bg: #0a0a14;
             --surface: #111122;
@@ -26,8 +44,12 @@
             --success: #27ae60;
         }
 
+        /* Browsers add their own gaps around things. This clears them, so ours are the
+           only ones. "border-box" makes a box's width include its padding and border. */
         * { box-sizing: border-box; margin: 0; padding: 0; }
 
+        /* The whole page is a stack: header, main part, footer. "100vh" means at least
+           as tall as the screen. */
         body {
             background: var(--bg);
             color: var(--text);
@@ -37,6 +59,7 @@
             flex-direction: column;
         }
 
+        /* The strip across the top: title on the left, link home on the right. */
         header {
             background: linear-gradient(135deg, #0d0d22 0%, #1a1040 50%, #0d0d22 100%);
             border-bottom: 1px solid var(--border);
@@ -61,9 +84,11 @@
         }
         header a:hover { color: var(--text); border-color: var(--accent); }
 
+        /* The main part stretches to fill the gap, so the footer sits at the bottom even
+           when there isn't much on the page. */
         main { flex: 1; max-width: 760px; margin: 0 auto; padding: 40px 24px; width: 100%; }
 
-        /* API bar */
+        /* The box for the visitor's Claude key. */
         .api-bar {
             background: var(--surface);
             border: 1px solid var(--border);
@@ -88,7 +113,7 @@
         .api-bar input:focus { outline: none; border-color: var(--accent); }
         .api-bar .api-hint { font-size: 0.7rem; color: var(--muted); white-space: nowrap; }
 
-        /* Mode toggle */
+        /* The two buttons that switch between the forms. */
         .mode-toggle {
             display: flex;
             background: var(--surface);
@@ -114,7 +139,7 @@
         .mode-btn.active { background: var(--accent); color: white; }
         .mode-btn:hover:not(.active) { color: var(--text); background: #1a1a30; }
 
-        /* Input panel */
+        /* A box with a title strip along the top and a typing area below. */
         .input-panel {
             background: var(--surface);
             border: 1px solid var(--border);
@@ -162,7 +187,7 @@
         .input-panel textarea:focus { outline: none; }
         .input-panel textarea::placeholder { color: var(--muted); font-style: italic; }
 
-        /* URL row */
+        /* The box for a video link, with a short result next to it. */
         .url-row {
             display: flex;
             align-items: center;
@@ -196,7 +221,8 @@
         .url-status.warn { color: #d4950a; }
         .url-status.err { color: var(--danger); }
 
-        /* Stage log */
+        /* The list of steps. Green worked, amber means we carried on without it, red
+           means it failed. */
         .stage-log {
             display: none;
             background: #0e0e1e;
@@ -220,7 +246,7 @@
         .stage-entry.err { color: var(--danger); }
         .stage-entry.active { color: var(--accent-light); }
 
-        /* Actions */
+        /* The row with the main button, the clear button and the status text. */
         .actions { display: flex; gap: 12px; align-items: center; margin-bottom: 32px; }
 
         .btn-primary {
@@ -238,6 +264,7 @@
         .btn-primary:hover { background: var(--accent-light); }
         .btn-primary:disabled { background: var(--border); cursor: not-allowed; opacity: 0.6; }
 
+        /* The quieter button, for things like Clear. */
         .btn-secondary {
             background: transparent;
             border: 1px solid var(--border);
@@ -251,9 +278,10 @@
         }
         .btn-secondary:hover { border-color: var(--accent); color: var(--text); }
 
+        /* Small grey text that says what's happening. */
         .status { font-size: 0.78rem; color: var(--muted); font-family: monospace; margin-left: auto; }
 
-        /* Error banner */
+        /* The red box for problems. */
         .error-banner {
             background: #2a0d0d;
             border: 1px solid var(--danger);
@@ -266,7 +294,7 @@
             display: none;
         }
 
-        /* Spinner */
+        /* A small ring that turns while we wait for an answer. */
         .spinner {
             display: inline-block;
             width: 12px; height: 12px;
@@ -278,11 +306,11 @@
         }
         @keyframes spin { to { transform: rotate(360deg); } }
 
-        /* Results */
+        /* The answer. Hidden until there is one. */
         .results { display: none; }
         .results.visible { display: block; }
 
-        /* Video idea cards */
+        /* One card for each video idea. */
         .ideas-list { display: flex; flex-direction: column; gap: 14px; }
 
         .idea-card {
@@ -316,7 +344,7 @@
             opacity: 0.85;
         }
 
-        /* Reply output */
+        /* The drafted reply, with its copy button. */
         .reply-panel {
             background: var(--surface);
             border: 1px solid var(--border);
@@ -354,6 +382,7 @@
             white-space: pre-wrap;
         }
 
+        /* The small copy button. It says "copied" for two seconds after a click. */
         .copy-btn {
             background: transparent;
             border: 1px solid var(--border);
@@ -368,7 +397,7 @@
         .copy-btn:hover { border-color: var(--accent); color: var(--text); }
         .copy-btn.copied { border-color: var(--success); color: var(--success); }
 
-        /* Raw fallback */
+        /* A plain version, for an answer that isn't laid out the way we asked. */
         .raw-output {
             background: var(--surface);
             border: 1px solid var(--border);
@@ -380,6 +409,7 @@
             color: var(--text);
         }
 
+        /* The line at the very bottom. */
         footer {
             border-top: 1px solid var(--border);
             padding: 16px 32px;
@@ -401,18 +431,21 @@
 </header>
 
 <main>
+    <!-- Where the visitor pastes their own Claude key. type="password" shows dots, so
+         nobody can read it over their shoulder. -->
     <div class="api-bar">
         <label>ANTHROPIC API KEY</label>
         <input type="password" id="apiKey" placeholder="sk-ant-..." autocomplete="off">
         <span class="api-hint">session only &middot; never stored</span>
     </div>
 
+    <!-- Two buttons that swap which form is showing. -->
     <div class="mode-toggle">
         <button class="mode-btn active" id="btnVideoIdeas" onclick="setMode('videoIdeas')">Video Ideas</button>
         <button class="mode-btn" id="btnCommentReply" onclick="setMode('commentReply')">Comment Reply</button>
     </div>
 
-    <!-- Video Ideas UI -->
+    <!-- Form 1: video ideas -->
     <div id="videoIdeasUI">
         <div class="input-panel">
             <div class="input-panel-header">
@@ -423,7 +456,7 @@
         </div>
     </div>
 
-    <!-- Comment Reply UI -->
+    <!-- Form 2: comment reply. Hidden until the visitor picks it. -->
     <div id="commentReplyUI" style="display:none;">
         <div class="input-panel">
             <div class="input-panel-header">
@@ -445,7 +478,9 @@
         </div>
     </div>
 
+    <!-- A list of steps, so the visitor can see what's happening and what didn't work. -->
     <div class="stage-log" id="stageLog"></div>
+    <!-- Hidden until something goes wrong. Then the script writes the message in here. -->
     <div class="error-banner" id="errorBanner"></div>
 
     <div class="actions">
@@ -454,6 +489,7 @@
         <span class="status" id="statusText"></span>
     </div>
 
+    <!-- Hidden until there's an answer. The script fills it in. -->
     <div class="results" id="results"></div>
 </main>
 
@@ -462,11 +498,13 @@
 </footer>
 
 <script>
+    // Which form is showing, and the last reply. We keep the reply so the copy button
+    // can use the plain text.
     let currentMode = 'videoIdeas';
     let lastReplyText = '';
 
-    // ── Mode switching ──────────────────────────────────────────────────────
-
+    // Swaps forms: shows one, hides the other, changes the button's words, and clears
+    // the old answer.
     function setMode(mode) {
         currentMode = mode;
         document.getElementById('videoIdeasUI').style.display = mode === 'videoIdeas' ? '' : 'none';
@@ -477,6 +515,7 @@
         clearResults();
     }
 
+    // Takes away the old answer, errors and steps, but leaves what was typed.
     function clearResults() {
         const results = document.getElementById('results');
         results.innerHTML = '';
@@ -487,6 +526,7 @@
         resetUrlStatus();
     }
 
+    // Empties the form and hides the answer.
     function clearAll() {
         document.getElementById('topicInput').value = '';
         document.getElementById('commentInput').value = '';
@@ -494,14 +534,15 @@
         clearResults();
     }
 
-    // ── Stage log ───────────────────────────────────────────────────────────
-
+    // ─── The list of steps ───
+    // Empties and hides it.
     function resetStageLog() {
         const log = document.getElementById('stageLog');
         log.innerHTML = '';
         log.classList.remove('visible');
     }
 
+    // Adds a step to the list, or updates it if it's already there.
     function addStage(id, label, state = 'active') {
         const log = document.getElementById('stageLog');
         log.classList.add('visible');
@@ -518,6 +559,7 @@
         log.appendChild(entry);
     }
 
+    // Changes a step's words and colour, for example from "fetching" to "done".
     function updateStage(id, label, state) {
         const entry = document.getElementById(`stage-${id}`);
         if (!entry) return;
@@ -525,8 +567,8 @@
         entry.querySelector('.stage-label').textContent = label;
     }
 
-    // ── URL status ──────────────────────────────────────────────────────────
-
+    // ─── Next to the video link ───
+    // Short words like "fetching" or the video's title.
     function setUrlStatus(el, text, state) {
         el.textContent = text;
         el.className = `url-status ${state}`;
@@ -537,20 +579,23 @@
         if (el) { el.textContent = ''; el.className = 'url-status'; }
     }
 
-    // ── Error display ────────────────────────────────────────────────────────
-
+    // ─── Messages ───
+    // Shows a problem in the red box, in plain words.
     function showError(msg) {
         const banner = document.getElementById('errorBanner');
         banner.textContent = msg;
         banner.style.display = 'block';
     }
 
+    // Changes the small grey text by the buttons.
     function setStatus(html) {
         document.getElementById('statusText').innerHTML = html;
     }
 
-    // ── YouTube helpers ──────────────────────────────────────────────────────
-
+    // ─── YouTube ───
+    // Checks a link is really a YouTube video. People paste several kinds: the normal
+    // kind, the short youtu.be kind, and Shorts. They're all turned into the normal
+    // kind. If the text isn't a link at all, "new URL" fails, and we say it's not valid.
     function parseYouTubeUrl(raw) {
         try {
             const u = new URL(raw.trim());
@@ -570,6 +615,8 @@
         return { valid: false };
     }
 
+    // Asks YouTube for the video's title. oEmbed is YouTube's free way of doing this,
+    // with no key needed. "async" and "await" mean "wait for the reply before going on".
     async function fetchOEmbed(canonicalUrl) {
         const endpoint = `https://www.youtube.com/oembed?url=${encodeURIComponent(canonicalUrl)}&format=json`;
         const res = await fetch(endpoint);
@@ -579,6 +626,8 @@
         return data;
     }
 
+    // Gets the text of the video's page through Jina Reader. We give up after nine
+    // seconds, and only keep the first 2,500 characters. A shorter text costs less.
     async function fetchJinaContent(canonicalUrl) {
         const controller = new AbortController();
         const timer = setTimeout(() => controller.abort(), 9000);
@@ -594,6 +643,9 @@
         }
     }
 
+    // Puts together what we know about the video, to send along with the comment. A bad
+    // link stops everything. If YouTube doesn't answer, we carry on without the video.
+    // If only the description is missing, we use the title alone.
     async function buildVideoContext(rawUrl) {
         const statusEl = document.getElementById('videoUrlStatus');
         const parsed = parseYouTubeUrl(rawUrl);
@@ -602,7 +654,7 @@
             throw new Error('URL doesn\'t look like a YouTube link — expected youtube.com/watch?v=... or youtu.be/...');
         }
 
-        // Stage: fetch title via oEmbed
+        // First the title.
         setUrlStatus(statusEl, 'fetching…', 'fetching');
         addStage('oembed', '→ fetching video title via oEmbed…', 'active');
 
@@ -621,7 +673,7 @@
             return null;
         }
 
-        // Stage: fetch description via Jina (non-fatal)
+        // Then the description. It's a bonus, so a problem here doesn't stop us.
         addStage('jina', '→ fetching video description…', 'active');
         try {
             description = await fetchJinaContent(parsed.canonical);
@@ -635,11 +687,15 @@
         return context;
     }
 
-    // ── API call ─────────────────────────────────────────────────────────────
-
+    // ─── Asking Claude ───
+    // Sends a request and gives back the reply. A pasted key can carry hidden
+    // characters that browsers refuse to send, so we keep only plain ones.
     async function callApi(body) {
         const apiKey = document.getElementById('apiKey').value.replace(/[^\x20-\x7E]/g, '').trim();
 
+        // The long "dangerous" line is Anthropic's own switch for letting a web page
+        // call it directly. The danger is a page that hides its owner's key inside,
+        // where anyone could find it. Here, visitors type in their own.
         const res = await fetch('https://api.anthropic.com/v1/messages', {
             method: 'POST',
             headers: {
@@ -651,6 +707,8 @@
             body: JSON.stringify(body)
         });
 
+        // Something went wrong. Turn the error number into words that help: 401 is a
+        // bad key, 429 is too many requests, 403 is not allowed.
         if (!res.ok) {
             let msg = `HTTP ${res.status}`;
             try {
@@ -666,8 +724,9 @@
         return res.json();
     }
 
-    // ── Main submit ──────────────────────────────────────────────────────────
-
+    // ─── The main button ───
+    // Checks the key looks right, runs the form that's showing, and handles any
+    // problem. "finally" runs either way, so the button always works again afterwards.
     async function submit() {
         const apiKey = document.getElementById('apiKey').value.replace(/[^\x20-\x7E]/g, '').trim();
         const submitBtn = document.getElementById('submitBtn');
@@ -676,7 +735,7 @@
         resetStageLog();
         resetUrlStatus();
 
-        // Stage 1: validate API key
+        // Check the key before we send anything.
         if (!apiKey) return showError('Enter your Anthropic API key above.');
         if (!apiKey.startsWith('sk-ant-')) return showError('API key looks wrong — should start with sk-ant-. Clear the field and re-paste.');
 
@@ -698,8 +757,10 @@
         }
     }
 
-    // ── Video Ideas ──────────────────────────────────────────────────────────
-
+    // ─── Video ideas ───
+    // Describes the exact shape we want back: five ideas, each with a title and a hook.
+    // Claude calls this a "tool". Because we make it use the tool, the answer comes back
+    // as neat data, and we don't have to pick it out of a paragraph.
     const IDEAS_TOOL = {
         name: 'generate_video_ideas',
         description: 'Generate exactly 5 Kingdom Hearts YouTube video angle ideas for LoreBySpec',
@@ -731,11 +792,11 @@
         }
     };
 
+    // Sends the topic to Claude, checks the answer, and shows the five cards.
     async function runVideoIdeas(apiKey) {
         const topic = document.getElementById('topicInput').value.trim();
         if (!topic) throw new Error('Paste a topic or theme to generate ideas for.');
 
-        // Stage: API call
         addStage('api', '→ generating ideas…', 'active');
         setStatus('<span class="spinner"></span> generating…');
 
@@ -748,7 +809,8 @@
             messages: [{ role: 'user', content: topic }]
         });
 
-        // Stage: parse response
+        // Now check the answer piece by piece. If anything's missing, say what, so the
+        // visitor isn't left with a blank page.
         addStage('parse', '→ parsing response…', 'active');
 
         if (!data.content || !Array.isArray(data.content)) {
@@ -771,6 +833,7 @@
         }
 
         // Validate each idea
+        // Every idea needs both a title and a hook.
         const ideas = raw.map((idea, i) => {
             const n = i + 1;
             if (typeof idea.title !== 'string' || !idea.title.trim()) {
@@ -790,8 +853,9 @@
         setStatus(`done · ${ideas.length} ideas · claude haiku 4.5`);
     }
 
-    // ── Comment Reply ────────────────────────────────────────────────────────
-
+    // ─── Comment reply ───
+    // Sends the viewer's comment to Claude, with what we know about the video, and shows
+    // the drafted reply.
     async function runCommentReply(apiKey) {
         const comment = document.getElementById('commentInput').value.trim();
         const rawUrl = document.getElementById('videoUrl').value.trim();
@@ -802,13 +866,15 @@
 
         if (rawUrl) {
             videoContext = await buildVideoContext(rawUrl);
-            // buildVideoContext throws on invalid URL format; null means fetches failed gracefully
+            // A bad link has already stopped us by now. An empty answer (null) means
+            // YouTube didn't reply, so we carry on without the video.
         }
 
-        // Stage: API call
         addStage('api', '→ drafting reply…', 'active');
         setStatus('<span class="spinner"></span> drafting…');
 
+        // Two versions of the instructions: one for when we know about the video, and
+        // one for when we don't. The "?" and ":" pick between them.
         const systemPrompt = videoContext
             ? `You are LoreBySpec, a Kingdom Hearts YouTube creator known for warm, thorough lore analysis. You are replying to a viewer comment on a specific video.
 
@@ -841,7 +907,7 @@ Respond with only the reply text. No labels, no quotation marks, no meta-comment
             messages: [{ role: 'user', content: comment }]
         });
 
-        // Validate response
+        // Make sure there really is a reply before showing it.
         if (!data.content || !Array.isArray(data.content) || data.content.length === 0) {
             throw new Error('Response structure error: missing content. Try again.');
         }
@@ -861,8 +927,8 @@ Respond with only the reply text. No labels, no quotation marks, no meta-comment
         setStatus('done · claude haiku 4.5');
     }
 
-    // ── Renderers ────────────────────────────────────────────────────────────
-
+    // ─── Showing the answer ───
+    // Builds the cards. Every word from Claude is made safe first (see escapeHtml).
     function renderIdeas(ideas) {
         return `<div class="ideas-list">${ideas.map((idea, i) => `
             <div class="idea-card">
@@ -872,6 +938,7 @@ Respond with only the reply text. No labels, no quotation marks, no meta-comment
             </div>`).join('')}</div>`;
     }
 
+    // Builds the reply box. It says so if the video was used.
     function renderReply(text, hasVideoContext) {
         lastReplyText = text;
         const contextTag = hasVideoContext
@@ -888,6 +955,7 @@ Respond with only the reply text. No labels, no quotation marks, no meta-comment
         </div>`;
     }
 
+    // Copies the reply, and says so for two seconds.
     function copyReply() {
         navigator.clipboard.writeText(lastReplyText).then(() => {
             const btn = document.getElementById('copyBtn');
@@ -897,6 +965,8 @@ Respond with only the reply text. No labels, no quotation marks, no meta-comment
         });
     }
 
+    // Makes text safe to put on the page. Without this, a "<" in the text would be
+    // read as code. That could break the page, or let someone else's code run.
     function escapeHtml(str) {
         return String(str)
             .replace(/&/g, '&amp;')
