@@ -73,7 +73,7 @@ These are writing samples. Only the page code needs comments. The words stay as 
 
 - [x] `pregvoice.html`: **passes**
 - [x] `posthog-first-run-audit.html`: **passes**
-- [ ] `support-guide.html`, `technical-writing-portfolio.html`: **partly**
+- [x] `support-guide.html`, `technical-writing-portfolio.html`: **passes**
 - [ ] `cat-api-documentation.html`: **partly**
 - [ ] `voice-and-tone-guide.html`, `voice-adaptation-showcase.html`: **partly**
 

@@ -1,10 +1,23 @@
 <!DOCTYPE html>
+<!-- support-guide.html: a guide for support teams, shown as a writing sample.
+
+     What it does: explains how to find out why two systems have stopped sharing data, and when to
+     ask an engineer for help.
+
+     Why it exists: to show that Spec can turn a technical subject into steps people can follow.
+
+     What it connects to: the main site, index.html, which links here from its Projects tab.
+     Nothing else. It has no script, so it can't break in complicated ways.
+
+     The styles come first, then the document itself. The other writing samples in this folder use
+     much the same styles, and each page keeps its own copy so it works alone. -->
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>SaaS Integration Failure Diagnostic Guide — Spec Coda-Bishop</title>
     <meta name="description" content="A support enablement guide for Tier 1 and 2 agents on webhook delivery failures, API authentication breakdowns and HRIS sync errors.">
+    <!-- "og:" lines make the preview card that shows when someone shares the link. -->
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="Specious Coda Bishop — Portfolio">
     <meta property="og:title" content="SaaS Integration Failure Diagnostic Guide — Spec Coda-Bishop">
@@ -12,8 +25,11 @@
     <meta property="og:url" content="https://iamspecious.github.io/portfolio/support-guide.html">
     <meta name="twitter:card" content="summary">
     <style>
+        /* Browsers add their own gaps around things. This clears them, so ours are the only ones.
+           "border-box" makes a box's width include its padding and border. */
         * { box-sizing: border-box; margin: 0; padding: 0; }
 
+        /* The dark background and main font for the whole page. */
         body {
             background: #0d1117;
             color: #c9d1d9;
@@ -22,13 +38,14 @@
             font-size: 15px;
         }
 
+        /* Keeps the text in a narrow column in the middle. Long lines are hard to read. */
         .doc-container {
             max-width: 860px;
             margin: 0 auto;
             padding: 40px 24px 80px;
         }
 
-        /* Nav */
+        /* The link back to this page's card on the main site. */
         .back-link {
             color: #b392f0;
             text-decoration: none;
@@ -40,7 +57,7 @@
         }
         .back-link:hover { color: #d2b3ff; }
 
-        /* Document header */
+        /* The top of the page: a small label, the title, and a line about what it is. */
         .doc-header {
             border-bottom: 2px solid #30363d;
             padding-bottom: 28px;
@@ -86,7 +103,7 @@
         .doc-byline a { color: #b392f0; text-decoration: none; }
         .doc-byline a:hover { color: #d2b3ff; }
 
-        /* Framing note */
+        /* A box near the top that says what this piece of writing is and who it's for. */
         .framing-note {
             background: #161b22;
             border: 1px solid #30363d;
@@ -115,7 +132,7 @@
 
         .framing-note p:last-child { margin-bottom: 0; }
 
-        /* Capabilities grid */
+        /* Cards showing the skills this piece uses. They fit as many as they can in a row. */
         .capabilities {
             display: grid;
             grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
@@ -157,7 +174,7 @@
             margin: 0;
         }
 
-        /* Table of contents */
+        /* The list of what's in the document. "toc" is short for table of contents. */
         .toc {
             background: #161b22;
             border: 1px solid #30363d;
@@ -176,7 +193,7 @@
             display: block;
         }
 
-        /* Sections */
+        /* Each numbered section of the document. */
         .doc-section { margin-bottom: 60px; }
 
         .section-header {
@@ -209,7 +226,7 @@
             color: #8b949e;
         }
 
-        /* Context block */
+        /* A box that sets the scene before a section starts. */
         .context-block {
             background: #0f1318;
             border-left: 3px solid #30363d;
@@ -235,7 +252,8 @@
             margin: 0;
         }
 
-        /* Subsection headers */
+        /* Smaller headings inside a section. The little arrow before each one is added here with
+           ::before, so it isn't part of the text. */
         .subsection { margin-bottom: 36px; }
 
         .subsection-title {
@@ -255,7 +273,7 @@
             font-size: 0.65rem;
         }
 
-        /* Content headings */
+        /* The smallest headings. */
         .content-heading {
             font-size: 0.9rem;
             font-weight: 700;
@@ -271,7 +289,8 @@
             margin-bottom: 12px;
         }
 
-        /* Tables */
+        /* Tables. The wrapper lets a wide table scroll sideways on its own, so the page doesn't.
+           "nth-child(even)" shades every second row, which makes them easier to follow. */
         .doc-table-wrap {
             overflow-x: auto;
             margin: 14px 0 24px;
@@ -324,7 +343,7 @@
             font-size: 0.82rem;
         }
 
-        /* Code blocks */
+        /* Boxes for code. On a small screen they scroll sideways, so the lines stay whole. */
         .code-block {
             background: #161b22;
             border: 1px solid #30363d;
@@ -343,7 +362,7 @@
             white-space: pre;
         }
 
-        /* Callout boxes */
+        /* Coloured boxes for things worth noticing. Each kind has its own colour, set below. */
         .callout {
             padding: 14px 18px;
             border-radius: 0 6px 6px 0;
@@ -400,7 +419,7 @@
         .callout.shortcut .callout-label { color: #79c0ff; }
         .callout.shortcut p { color: #b0c4f0; }
 
-        /* Escalation threshold */
+        /* When to pass a problem on to someone else. */
         .escalation-box {
             background: #1f1500;
             border: 1px solid #d29922;
@@ -440,7 +459,7 @@
             margin-bottom: 5px;
         }
 
-        /* Triage steps */
+        /* Steps to follow, in order. */
         .triage-steps {
             list-style: decimal;
             padding-left: 22px;
@@ -455,7 +474,7 @@
             padding-left: 4px;
         }
 
-        /* Customer sample */
+        /* An example message to a customer. */
         .customer-sample {
             background: #0f1318;
             border: 1px solid #30363d;
@@ -482,7 +501,7 @@
             margin: 0;
         }
 
-        /* Jira format box */
+        /* An example ticket. Jira is a tool teams use to track problems. */
         .jira-box {
             background: #161b22;
             border: 1px solid #30363d;
@@ -508,14 +527,14 @@
             margin: 0;
         }
 
-        /* Divider between subsections */
+        /* A thin line between two smaller sections. */
         .subsection-divider {
             border: none;
             border-top: 1px solid #21262d;
             margin: 32px 0;
         }
 
-        /* Footer */
+        /* The line at the very bottom. */
         .doc-footer {
             margin-top: 64px;
             padding-top: 24px;
@@ -528,7 +547,7 @@
         .doc-footer a { color: #b392f0; text-decoration: none; }
         .doc-footer a:hover { color: #d2b3ff; }
 
-        /* Responsive */
+        /* On a phone: smaller titles and tables, and side-by-side things go one under the other. */
         @media (max-width: 600px) {
             .capabilities { grid-template-columns: 1fr; }
             .doc-title { font-size: 1.35rem; }
