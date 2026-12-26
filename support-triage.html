@@ -1,10 +1,27 @@
 <!DOCTYPE html>
+<!-- support-triage.html: sorts a customer's message for a support team.
+
+     What it does: you paste a message or an error log. It says what kind of problem it
+     is, how urgent it is, and drafts a first reply. "Triage" means deciding what needs
+     help first.
+
+     Why it exists: reading and sorting every message by hand is slow, and urgent ones
+     can get buried.
+
+     What it connects to: Claude, the AI made by Anthropic, through proxy/worker.js.
+     That's a small go-between, needed because a browser may block a page from calling
+     another website directly. index.html links here.
+
+     The visitor uses their own Claude key. We never save it. It passes through the
+     proxy on its way to Claude. Everything is in this one file: looks first, then the
+     page, then the script. -->
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Support Ticket Triage — Specious Coda Bishop</title>
     <meta name="description" content="Paste a customer message or error log and get a category, an urgency level and a ready-to-send first reply. Runs in the browser at about 0.2¢ per triage.">
+    <!-- "og:" lines make the preview card that shows when someone shares the link. -->
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="Specious Coda Bishop — Portfolio">
     <meta property="og:title" content="Support Ticket Triage — Specious Coda Bishop">
@@ -12,6 +29,8 @@
     <meta property="og:url" content="https://iamspecious.github.io/portfolio/support-triage.html">
     <meta name="twitter:card" content="summary">
     <style>
+        /* The page's colours, each with a name. Change one here and it changes
+           everywhere it's used. */
         :root {
             --bg: #0a0f0e;
             --surface: #111a19;
@@ -26,8 +45,12 @@
             --success: #2dc653;
         }
 
+        /* Browsers add their own gaps around things. This clears them, so ours are the
+           only ones. "border-box" makes a box's width include its padding and border. */
         * { box-sizing: border-box; margin: 0; padding: 0; }
 
+        /* The whole page is a stack: header, main part, footer. "100vh" means at least
+           as tall as the screen. */
         body {
             background: var(--bg);
             color: var(--text);
@@ -37,6 +60,7 @@
             flex-direction: column;
         }
 
+        /* The strip across the top: title on the left, link home on the right. */
         header {
             background: linear-gradient(135deg, #080f0e 0%, #0d2320 50%, #080f0e 100%);
             border-bottom: 1px solid var(--border);
@@ -72,6 +96,8 @@
 
         header a:hover { color: var(--text); border-color: var(--accent); }
 
+        /* The main part stretches to fill the gap, so the footer sits at the bottom even
+           when there isn't much on the page. */
         main {
             flex: 1;
             max-width: 760px;
@@ -80,6 +106,7 @@
             width: 100%;
         }
 
+        /* The box for the visitor's Claude key. */
         .api-bar {
             background: var(--surface);
             border: 1px solid var(--border);
@@ -117,6 +144,7 @@
             white-space: nowrap;
         }
 
+        /* A box with a title strip along the top and a typing area below. */
         .panel {
             background: var(--surface);
             border: 1px solid var(--border);
@@ -144,6 +172,7 @@
             font-family: monospace;
         }
 
+        /* The typing areas. The visitor can drag them taller, but not wider. */
         .panel textarea {
             width: 100%;
             background: var(--surface);
@@ -160,6 +189,7 @@
         .panel textarea:focus { outline: none; }
         .panel textarea::placeholder { color: var(--muted); font-style: italic; }
 
+        /* The row with the main button, the clear button and the status text. */
         .actions {
             display: flex;
             gap: 12px;
@@ -183,6 +213,7 @@
         button:hover { background: var(--accent-light); }
         button:disabled { background: var(--border); cursor: not-allowed; opacity: 0.6; }
 
+        /* The quieter button, for things like Clear. */
         .btn-secondary {
             background: transparent;
             border: 1px solid var(--border);
@@ -192,6 +223,7 @@
 
         .btn-secondary:hover { border-color: var(--accent); color: var(--text); background: transparent; }
 
+        /* Small grey text that says what's happening. */
         .status {
             font-size: 0.78rem;
             color: var(--muted);
@@ -199,6 +231,7 @@
             margin-left: auto;
         }
 
+        /* The answer. Hidden until there is one. */
         .results {
             display: none;
             background: var(--surface);
@@ -224,6 +257,7 @@
 
         .results-body { padding: 24px; }
 
+        /* One part of the answer, with a small coloured heading. */
         .result-section { margin-bottom: 24px; }
         .result-section:last-child { margin-bottom: 0; }
 
@@ -253,6 +287,7 @@
         .result-section ul { padding-left: 20px; }
         .result-section li { margin-bottom: 8px; }
 
+        /* A coloured label for how urgent it is, from low to critical. */
         .urgency-badge {
             font-size: 0.65rem;
             font-weight: bold;
@@ -267,6 +302,7 @@
         .level-high { background: #2e1a0d; color: #f4a261; }
         .level-critical { background: #2e0d0d; color: #e63946; }
 
+        /* The small copy button. It says "copied" for two seconds after a click. */
         .copy-btn {
             background: transparent;
             border: 1px solid var(--border);
@@ -283,6 +319,8 @@
 
         .copy-btn:hover { border-color: var(--success); color: var(--success); background: transparent; }
 
+        /* The choice between two Claude models: one cheap and quick, one slower and more
+           careful. */
         .model-bar {
             background: var(--surface);
             border: 1px solid var(--border);
@@ -323,6 +361,7 @@
         .model-option:has(input:checked) .model-auto-label { color: var(--accent-light); }
         .model-auto { font-size: 0.65rem; background: #2e240d; color: var(--warning); padding: 1px 6px; border-radius: 3px; font-family: monospace; display: none; margin-left: auto; }
 
+        /* Counts what's been typed. It changes colour when there's too much. */
         .char-counter {
             margin-left: auto;
             font-size: 0.65rem;
@@ -334,6 +373,7 @@
         .char-counter.warn { color: var(--warning); }
         .char-counter.over { color: var(--danger); }
 
+        /* Not used on the page any more. It styled a note about which browsers work. */
         .browser-note {
             background: #1a1e2e;
             border: 1px solid var(--border);
@@ -349,6 +389,7 @@
 
         .browser-note strong { color: #a0b4cc; }
 
+        /* A small ring that turns while we wait for an answer. */
         .spinner {
             display: inline-block;
             width: 14px;
@@ -361,6 +402,7 @@
 
         @keyframes spin { to { transform: rotate(360deg); } }
 
+        /* The red box for problems. */
         .error-banner {
             background: #2a0d0d;
             border: 1px solid var(--danger);
@@ -373,6 +415,7 @@
             display: none;
         }
 
+        /* A plain version, for an answer that isn't laid out the way we asked. */
         .raw-output {
             font-size: 0.88rem;
             line-height: 1.7;
@@ -380,6 +423,7 @@
             color: var(--text);
         }
 
+        /* The line at the very bottom. */
         footer {
             border-top: 1px solid var(--border);
             padding: 16px 32px;
@@ -389,6 +433,7 @@
             font-family: monospace;
         }
 
+        /* The "are you sure?" box, with the page dimmed behind it. */
         .confirm-overlay {
             display: none;
             position: fixed;
@@ -458,6 +503,8 @@
 </header>
 
 <main>
+    <!-- Where the visitor pastes their own Claude key. type="password" shows dots, so
+         nobody can read it over their shoulder. -->
     <div class="api-bar">
         <label>ANTHROPIC API KEY</label>
         <input type="password" id="apiKey" placeholder="sk-ant-..." autocomplete="off">
@@ -477,6 +524,8 @@ Example: Hi, I've been charged twice this month and my account still shows as in
 Logs work too: TypeError: Cannot read properties of undefined (reading 'user') at checkout.js:142..."></textarea>
     </div>
 
+    <!-- The choice of model, with a guess at the price of each. For a long message, the
+         page picks the stronger model for you and says so. -->
     <div class="model-bar">
         <label>MODEL</label>
         <label class="model-option">
@@ -494,6 +543,7 @@ Logs work too: TypeError: Cannot read properties of undefined (reading 'user') a
         <span class="model-auto" id="modelAuto">auto-switched — input over 5k</span>
     </div>
 
+    <!-- Hidden until something goes wrong. Then the script writes the message in here. -->
     <div class="error-banner" id="errorBanner"></div>
 
     <div class="actions">
@@ -502,6 +552,7 @@ Logs work too: TypeError: Cannot read properties of undefined (reading 'user') a
         <span class="status" id="statusText"></span>
     </div>
 
+    <!-- Hidden until there's an answer. The script fills it in. -->
     <div class="results" id="results">
         <div class="results-header">
             <h2>triage output</h2>
@@ -514,6 +565,7 @@ Logs work too: TypeError: Cannot read properties of undefined (reading 'user') a
     support triage demo · powered by Claude · no data stored
 </footer>
 
+<!-- "Are you sure?" box. It shows before using the model that costs more. -->
 <div class="confirm-overlay" id="confirmOverlay">
     <div class="confirm-modal">
         <h3>⚠ confirm before sending</h3>
@@ -528,22 +580,33 @@ Logs work too: TypeError: Cannot read properties of undefined (reading 'user') a
 </div>
 
 <script>
+    // Limits on how much text we send, counted in letters. Past the soft limit the counter
+    // changes colour. Past a model's hard limit the text is cut off, with a note to say so.
     const SOFT_LIMIT  = 3000;
     const HAIKU_HARD  = 5000;
     const SONNET_HARD = 10000;
     const TRUNCATION_NOTE = '\n\n[Input truncated to fit token limit]';
 
+    // What each Claude model costs, in US dollars per million tokens. A token is a
+    // chunk of text, about four letters long. "input" is what we send and "output" is
+    // what comes back. Prices change, so check them now and then.
     const MODEL_PRICING = {
         'claude-haiku-4-5-20251001': { input: 0.80, output: 4.00 },
         'claude-sonnet-4-6':         { input: 3.00, output: 15.00 }
     };
 
+    // Did the page pick the stronger model, or did the visitor? We only switch back by
+    // ourselves if the page did it.
     let autoSwitched = false;
 
+    // Which model is the visitor using?
     function selectedModel() {
         return document.querySelector('input[name="model"]:checked').value;
     }
 
+    // Guesses the cost before we send anything, in US cents. About four letters make one
+    // token. The starting number covers our own instructions, and the length of the
+    // answer is a guess.
     function estimateCost(modelId, messageLength) {
         const inputTokens = 250 + Math.ceil(messageLength / 4);
         const outputTokens = 300;
@@ -552,12 +615,15 @@ Logs work too: TypeError: Cannot read properties of undefined (reading 'user') a
         return `~${cents.toFixed(2)}¢`;
     }
 
+    // Shows the guess next to each model. It changes as you type.
     function updatePrices() {
         const len = document.getElementById('message').value.length;
         document.getElementById('priceHaiku').textContent  = estimateCost('claude-haiku-4-5-20251001', len);
         document.getElementById('priceSonnet').textContent = estimateCost('claude-sonnet-4-6', len);
     }
 
+    // When the visitor picks a model, show that model's limit. The counter used to keep
+    // the old limit until you typed something, so this now updates it straight away.
     document.querySelectorAll('input[name="model"]').forEach(radio => {
         radio.addEventListener('change', function() {
             autoSwitched = false;
@@ -571,12 +637,15 @@ Logs work too: TypeError: Cannot read properties of undefined (reading 'user') a
         });
     });
 
+    // Runs on every key press: switches model if needed, and updates the count and prices.
     document.getElementById('message').addEventListener('input', function() {
         const len = this.value.length;
         const haiku  = document.querySelector('input[value="claude-haiku-4-5-20251001"]');
         const sonnet = document.querySelector('input[value="claude-sonnet-4-6"]');
         const autoNote = document.getElementById('modelAuto');
 
+        // Too long for the small model? Switch to the bigger one. Short again? Switch
+        // back, but only if it was us who switched.
         if (len > HAIKU_HARD && haiku.checked) {
             sonnet.checked = true;
             autoSwitched = true;
@@ -595,6 +664,9 @@ Logs work too: TypeError: Cannot read properties of undefined (reading 'user') a
         updatePrices();
     });
 
+    // Shows the "are you sure?" box and waits for an answer. A Promise is JavaScript's way
+    // of saying "I'll have the answer later". Here it's true for "send" or false for
+    // "cancel".
     function confirmSonnetCost(charCount) {
         return new Promise(resolve => {
             document.getElementById('confirmChars').textContent = charCount.toLocaleString();
@@ -615,6 +687,8 @@ Logs work too: TypeError: Cannot read properties of undefined (reading 'user') a
         });
     }
 
+    // The main button. It checks the form, sends the message to Claude and shows the
+    // answer. "async" and "await" mean "wait for the reply before going on".
     async function triage() {
         const apiKey = document.getElementById('apiKey').value.trim();
         const message = document.getElementById('message').value.trim();
@@ -626,15 +700,19 @@ Logs work too: TypeError: Cannot read properties of undefined (reading 'user') a
 
         errorBanner.style.display = 'none';
 
+        // Check we have what we need before sending anything.
         if (!apiKey) return showError('Enter your Anthropic API key above.');
         if (!apiKey.startsWith('sk-ant-')) return showError('API key format looks wrong — Anthropic keys start with sk-ant-. Check you\'ve pasted the full key.');
         if (!message) return showError('Paste a customer message to triage.');
 
         const model = selectedModel();
+        // Ask first if it's the model that costs more.
         if (model === 'claude-sonnet-4-6') {
             const confirmed = await confirmSonnetCost(message.length);
             if (!confirmed) return;
         }
+        // Cut off a very long message. We save room for the note that says so, so the total
+        // stays within the limit.
         const hardLimit = model === 'claude-sonnet-4-6' ? SONNET_HARD : HAIKU_HARD;
         const processedMessage = message.length > hardLimit
             ? message.slice(0, hardLimit - TRUNCATION_NOTE.length) + TRUNCATION_NOTE
@@ -645,6 +723,7 @@ Logs work too: TypeError: Cannot read properties of undefined (reading 'user') a
         results.classList.remove('visible');
 
         try {
+            // Send it to Claude, through our proxy (see the note at the top).
             const response = await fetch('https://anthropic-proxy.work-specious.workers.dev', {
                 method: 'POST',
                 headers: {
@@ -672,6 +751,7 @@ Be direct. No preamble or commentary outside these three sections.`,
                 })
             });
 
+            // Something went wrong. Turn the error number into words that help.
             if (!response.ok) {
                 const errData = await response.json().catch(() => ({}));
                 const msg = errData.error?.message || '';
@@ -699,6 +779,7 @@ Be direct. No preamble or commentary outside these three sections.`,
 
         } catch (err) {
             console.error('Triage error:', err);
+            // A TypeError here usually means the request never got out, so we say so.
             if (err instanceof TypeError) {
                 showError(
                     'Network error — the request failed before reaching the API. ' +
@@ -714,6 +795,9 @@ Be direct. No preamble or commentary outside these three sections.`,
         }
     }
 
+    // Turns Claude's reply into the coloured sections on the page. We asked for headings
+    // that start with "##", so we cut the reply up at each one. If there aren't any, we
+    // show the whole reply as plain text.
     function renderOutput(text) {
         const sectionMap = {
             'Category': 'category',
@@ -737,6 +821,8 @@ Be direct. No preamble or commentary outside these three sections.`,
             let headerExtra = '';
             let dataAttr = '';
 
+            // Show how urgent it is as a coloured label. If the first line is only that
+            // word, take it out of the text so it isn't said twice.
             if (cssClass === 'urgency') {
                 const firstLine = body.split('\n')[0].trim().toLowerCase();
                 const level = urgencyLevels.find(l => firstLine === l || firstLine.startsWith(l + ' '));
@@ -749,6 +835,8 @@ Be direct. No preamble or commentary outside these three sections.`,
                 }
             }
 
+            // The drafted reply gets a copy button. The plain text is tucked into the
+            // section itself, for the button to find.
             if (cssClass === 'response') {
                 dataAttr = ` data-text="${escapeAttr(body)}"`;
                 headerExtra = `<button class="copy-btn" onclick="copyResponse(this.closest('.result-section'))">copy</button>`;
@@ -760,6 +848,8 @@ Be direct. No preamble or commentary outside these three sections.`,
         }).join('');
     }
 
+    // Lays out one section. A line starting with a dash or a number becomes part of a
+    // list. Any other line becomes a paragraph. **Stars** become bold.
     function renderBody(body) {
         const rendered = body.split('\n').map(line => {
             line = line.trim();
@@ -774,6 +864,7 @@ Be direct. No preamble or commentary outside these three sections.`,
         return hasBullets ? rendered.replace(/(<li>.*?<\/li>)+/gs, m => `<ul>${m}</ul>`) : rendered;
     }
 
+    // Copies the reply, and says if it worked for two seconds.
     function copyResponse(el) {
         const text = el.dataset.text;
         navigator.clipboard.writeText(text).then(() => {
@@ -787,20 +878,26 @@ Be direct. No preamble or commentary outside these three sections.`,
         });
     }
 
+    // Makes text safe to put on the page. Without this, a "<" in the text would be
+    // read as code. That could break the page, or let someone else's code run.
     function escapeHtml(str) {
         return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
     }
 
+    // Like escapeHtml, but also safe inside quote marks. We need that where text goes in a
+    // part of a tag, such as data-text="...".
     function escapeAttr(str) {
         return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     }
 
+    // Shows a problem in the red box, in plain words.
     function showError(msg) {
         const banner = document.getElementById('errorBanner');
         banner.textContent = msg;
         banner.style.display = 'block';
     }
 
+    // Empties the form and hides the answer.
     function clearAll() {
         document.getElementById('message').value = '';
         document.getElementById('results').classList.remove('visible');

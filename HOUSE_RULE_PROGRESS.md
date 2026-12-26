@@ -41,7 +41,7 @@ This file tracks the work of bringing the repo up to the house rule in [`CLAUDE.
 - [x] `debug-helper.html`: **passes**
 - [x] `error-interpreter.html`: **passes**
 - [x] `faq-chatbot.html`: **passes**
-- [ ] `support-triage.html`: **fails**. No comments.
+- [x] `support-triage.html`: **passes**
 - [ ] `posthog-cs-copilot.html`: **fails**. No comments in the script.
 
 ### Other browser tools
