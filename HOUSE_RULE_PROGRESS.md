@@ -26,7 +26,7 @@ This file tracks the work of bringing the repo up to the house rule in [`CLAUDE.
 - [x] `index.html`, the script at the bottom: **passes**
 - [x] `index.html`, the page itself: **passes**
 - [x] `_config.yml` (site build settings): **passes**
-- [ ] `proxy/worker.js`: **partly**. Says why it exists, but assumes you know what CORS and a preflight are.
+- [x] `proxy/worker.js`: **passes**
 
 ### Tools that check the site
 
