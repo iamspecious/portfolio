@@ -19,7 +19,7 @@ Why it exists: so nobody has to keep the order, the button and the count right
 by hand. To add an entry, paste it anywhere in the log and run this. On a page,
 its date line looks like this:
 
-    <span class="timestamp">2026-11-13 (dash) what happened</span>
+    <span class="timestamp">2026-11-13: what happened</span>
 
 What it connects to: index.html, pregvoice.html and every DEVLOG.md. The button
 it writes is made to work by toggleDevlog on those two pages. tools/audit.py

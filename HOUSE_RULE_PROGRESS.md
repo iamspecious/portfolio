@@ -31,7 +31,7 @@ This file tracks the work of bringing the repo up to the house rule in [`CLAUDE.
 ### Tools that check the site
 
 - [x] `tools/devlogs.py`: **passes**
-- [ ] `tools/audit.py`: **partly**. Parts are labelled, but the dense blocks inside aren't explained. The opening note lists 8 checks and it runs 10.
+- [x] `tools/audit.py`: **passes**
 - [ ] `tools/smoke-test.js`: **partly**. Labels only inside the tests.
 
 ### AI tools (one page each)
