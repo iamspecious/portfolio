@@ -138,9 +138,62 @@ Adding a project means: a block in `index.html` with an `id`, `data-date` and `d
 
 Every tab and item has a shareable link: `iamspecious.github.io/portfolio/#projects` opens the Projects tab, and `…/#proj-tarot-machine` opens the Tarot Machine card. The address bar updates as you browse, so you can copy a link from whatever is on screen.
 
+## The JSON files, explained
+
+JSON is a plain way to write lists and labels that programs can read. It can't hold comments, so here's what's inside each file. `null` means "nothing here", and `[]` is an empty list.
+
+### `portfolio-index.json`: the list of work
+
+One entry for each role, case study, project and document. The search and Digital Spec both read it, so a change here shows up in both.
+
+- `id`: a short, unique name for the item.
+- `schemaVersion`: which version of this layout it uses. Always 1 so far.
+- `type`: `work`, `case-study`, `project` or `document`.
+- `title`, `summary`: what people see on the card.
+- `dateStart`, `dateEnd`: when it started and ended, as year and month. `present` means it's still going.
+- `status`: how far along it is, such as `live` or `in-progress`. `null` for roles.
+- `domains`, `evidence`, `context`, `tools`: tags: the subject, the skills it proves, the setting, and what was used. Only words listed in `TAXONOMY.md` are allowed.
+- `keywords`: extra words people might search for. Optional.
+- `anchor`: where it is. `#something` is a spot on the main page.
+- `pageAnchor`: for an item with its own page: where its card is on the main page.
+- `relatedIds`: other items worth seeing next.
+- `audiencePin`, `audienceExclude`: forces an item into or out of a lane. `notes` must say why.
+- `lensByAudience`: a different line about the item for each kind of visitor.
+- `sectionsByLane`: which parts of a long case study to point each kind of visitor to.
+- `notes`: notes for us. Visitors don't see them on the page, but the file is public.
+
+### `lanes.json`: who sees what
+
+A lane is one kind of visitor, such as someone hiring for customer support. Take `cs-support`:
+
+- `label` and `description`: its name, and who it's for.
+- `include`: show items with any of these subjects.
+- `boost`: put items with these skills first.
+- `sort`: the order. Most matching skills first, then newest.
+- `maxItems`: the most cards to show.
+- `bucketCaps`: the most of one type. `_bucketCaps` at the top is the usual limit for every lane.
+
+Names that start with `_` are settings or notes, not lanes.
+
+### `front-door-config.json`: what Digital Spec says
+
+- `startNode`: the first message.
+- `nodes`: every message. Each has its `text`, and the `options`, which are the buttons. A button has a `label` and one place to go: `target` (another message), `lane` (a set of cards) or `action` (something else, such as closing the panel).
+- `laneIntros`: what it says before showing a lane's cards.
+- `buckets` and `bucketOrder`: the heading over each type of card, and the order they come in.
+- `contacts`: the public email address and LinkedIn link.
+
+### `tools/search-lexicon.json`: a test for the search
+
+For each item, words a visitor might type to find it. `tools/audit.py` tries them all and tells you if one doesn't work. Visitors never use this file.
+
+### `roadmap.json` and `playbooks-roadmap.json`
+
+The boards on the About and Playbooks tabs. The start of this README explains them.
+
 ## Auditing
 
-[`audits/`](./audits/) has the audit runbook and dated reports. Two checks run from the repo root:
+[`audits/`](./audits/) has the audit runbook and dated reports. Run these from the repo root:
 
 - `python3 tools/audit.py` checks the index against the taxonomy and the page, the Digital Spec config and lanes, the search lexicon, local links, and this README.
 - `python3 tools/build-playbooks.py` rebuilds the seven playbook pages from their markdown files. Edit the markdown, never the `index.html` in a playbook's folder. Needs [pandoc](https://pandoc.org/).

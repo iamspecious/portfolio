@@ -2,7 +2,7 @@
 
 This file tracks the work of bringing the repo up to the house rule in [`CLAUDE.md`](./CLAUDE.md). A new session should be able to read it and carry on.
 
-**Where we are:** Phase 3. Spec approved the sample style and merging the playbook scripts first. The next section is the first unticked one below.
+**Where we are:** Phase 3 is finished. Every section is ticked. Next is Phase 4, one item at a time, and each needs a yes from Spec first.
 
 **Branch:** `claude/house-rule-plain-code`. Nothing goes to `main` until Spec says so.
 
@@ -81,8 +81,8 @@ These are writing samples. Only the page code needs comments. The words stay as 
 
 JSON can't hold comments.
 
-- [ ] `roadmap.json`, `playbooks-roadmap.json`: **passes**, already explained in the README
-- [ ] `portfolio-index.json`, `lanes.json`, `front-door-config.json`, `tools/search-lexicon.json`: **partly**. The README names them but doesn't walk through an entry.
+- [x] `roadmap.json`, `playbooks-roadmap.json`: **passes**
+- [x] `portfolio-index.json`, `lanes.json`, `front-door-config.json`, `tools/search-lexicon.json`: **passes**. The README explains one entry of each.
 
 ## Files to skip
 
@@ -107,14 +107,14 @@ JSON can't hold comments.
 
 ## How to check a section
 
-Before any changes, this was the result:
+Before any changes, this was the result, and it still is after Phase 3:
 
-- `python3 tools/audit.py`: 0 fails, 83 warnings
+- `python3 tools/audit.py`: 0 fails, 83 warnings. It reads every table in `README.md` as the project list, so use plain lists there for anything else.
 - `python3 tools/devlogs.py --check`: clean
 - HR tests, run from `hr-webhook-integration-layer/` with `python3 -m unittest discover -s tests`: 16 pass
 - `python3 tools/build-playbooks.py`: rebuilds all seven pages with no changes in git
 - `morning_priority.py`: matches its sample output
-- `node tools/smoke-test.js`: 4 fails (bug 8 below)
+- `node tools/smoke-test.js`: 3 or 4 fails, all from bug 8 below. The number changes a little with timing.
 
 After each section, compare the code with comments removed to the version before, then run the checks that cover it. The smoke test takes over 5 minutes in one go.
 
@@ -131,9 +131,19 @@ Not fixed in Phase 3. "Tested" means seen happening.
 7. **`morning_priority.py` only runs from its own folder.** Elsewhere it can't find `accounts.json`. Tested.
 8. **Smoke test: 4 fails on consulting cards near the bottom of the Projects tab.** The page can't scroll any further, so those cards can't reach the top. After a longer wait they're on screen. The test looks too early, so this is a test problem and not a site one.
 9. **`tools/devlogs.py` silently deletes comments between entries.** Tested.
-10. **HR dev log says `next_queued()` is tested, and that the demos call the hire flow.** No test or demo in the repo does either.
+10. **The HR write-ups claim more than the code does.** The dev log says `next_queued()` is tested. The dev log and README say the demos call the hire flow. The README says the Ashby and HiBob clients are unit-tested. No test or demo in the repo does any of these.
 11. **Claude prices in five AI tools need checking.** Haiku is set to $0.80 and $4.00 per million tokens. I think that's an older model's price but haven't confirmed it.
 12. **Stray quote mark** in the drafted reply panel of `creator-tool.html`. Browsers ignore it.
+13. **HR receiver can skip a real hire.** It treats every Ashby message about one job application as the same event, however far apart. So if "moved to interview" arrives first, the "hired" message weeks later is skipped. Tested. This is the most serious HR bug.
+14. **HR project: `DRY_RUN=False` turns the dry run off.** The note in `.env.example` said the opposite, that only lowercase "false" would. Tested. The note is corrected. Decide whether the code should be stricter.
+15. **HR project never reads `.env`.** The README says to copy and fill it in, but nothing loads it. `.env.example` now shows a command that does.
+16. **HR n8n flowcharts call addresses that don't exist.** They use `/internal/hire-flow` and `/internal/person-mapping/upsert`. The receiver only has the three `/webhooks/` ones.
+17. **Date proposal: an apostrophe breaks two buttons.** With a place like "King's Cross", "Find showtimes" does nothing. Tested. "Get tickets" is built the same way.
+18. **Date proposal settings say keys "never leave your device".** They're sent to the service each one belongs to.
+19. **Lore Checker marks the wrong link.** If the first link box is empty and the second is filled, the "ok" appears beside the empty one. Tested.
+20. **Support Triage: Clear doesn't reset everything.** The letter count, the prices and the automatic switch to the dearer model all stay. Tested.
+21. **Three AI tools can still choke on a pasted key.** Hidden characters in a key make the browser refuse to send it. Four tools clean the key first. `faq-chatbot.html`, `support-triage.html` and `posthog-cs-copilot.html` don't.
+22. **Playbook Vols. 2 and 3 have quotes with no quote styling.** They look like ordinary text. The other volumes have it.
 
 ## Could be simpler
 
@@ -152,10 +162,11 @@ For Phase 4. Biggest gain first. Nothing changes without a yes.
 | 9 | `_config.yml` lists 22 files to keep off the site, one by one. | A few patterns, such as "every `DEVLOG.md`". | More files would be hidden than now, such as Vol. 1's dev log. |
 | 10 | `tools/audit.py` is one long run of about 550 lines. | One named function per check. No new files. | A check could get skipped. Compare the full printout before and after. |
 | 11 | A leftover Python file is saved in `tools/__pycache__/`. | Delete it, and tell git to ignore that folder. | Nothing. Python remakes it. |
+| 12 | Five AI tools send everything, key included, through a small relay (`proxy/worker.js`), because direct calls were blocked. | Call Claude directly, as `creator-tool.html` does, and drop the relay. | The five tools stop working if direct calls are refused. The likely cause of the block was a wrong header name: it ended in `-calls`, not `-access`. Checked: Anthropic turns away the first and accepts the second. Needs one test with a real key. |
 
 **Left alone on purpose:** the three separate signature checks in the HR project. They look repetitive, but the file says why they're apart, and the reason is good.
 
 ## Questions for Spec
 
-1. **Do simpler item 1 before commenting the build scripts?** Otherwise the same comments get written seven times, then six copies get deleted. I'd do it first.
+1. **Do simpler item 1 before commenting the build scripts?** Answered: yes. It's done.
 2. **Keep `CLAUDE.md` and this file off the live site?** GitHub Pages can turn Markdown files into web pages. Two lines in `_config.yml` would stop that. Both can still be read on GitHub, because the repo is public.

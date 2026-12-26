@@ -80,3 +80,20 @@ python3 morning_priority.py
 ```
 
 Requires Python 3.6+ and no external dependencies. `sample_output.txt` shows what the output looks like.
+
+### What's in `accounts.json`
+
+JSON is a plain way to write lists and labels that programs can read. It can't hold comments, so here's what each label means. There are ten made-up customers.
+
+| Label | What it means |
+|---|---|
+| `account_id`, `name` | Which customer it is. |
+| `customer_type` | `self_serve` signed up on their own. `sales_assisted` came through a person. |
+| `arr`, `arr_tier` | What they pay in a year, and the price band that puts them in. |
+| `days_since_last_contact` | How long since anyone spoke to them. |
+| `days_to_renewal` | How long until their contract ends. |
+| `usage_trend`, `usage_weeks_declining` | Whether they're using it more or less, and for how many weeks it's been falling. |
+| `has_open_support_ticket`, `support_ticket_age_days` | Whether they're waiting for help, and for how long. |
+| `billing_status` | `failed` means a payment didn't go through. |
+| `expansion_signal` | A hint that they might want to buy more. `null` means there isn't one. |
+| `slack_channel_active`, `open_unresolved_issues`, `notes` | Background for a person to read. The script doesn't use them. |
