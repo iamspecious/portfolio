@@ -65,7 +65,7 @@ This file tracks the work of bringing the repo up to the house rule in [`CLAUDE.
 
 ### PostHog health prototype
 
-- [ ] `posthog-cs-health-intelligence/prototype/morning_priority.py`: **partly**. Short notes on some checks, no opening note.
+- [x] `posthog-cs-health-intelligence/prototype/morning_priority.py`: **passes**
 
 ### Document pages
 
