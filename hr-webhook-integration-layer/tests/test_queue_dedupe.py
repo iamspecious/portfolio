@@ -1,6 +1,9 @@
 """
-Tests for the durable queue's two-level dedup: exact event-ID redelivery,
-and Ashby's three-events-one-hire fan-out. Run:
+Tests for queue.py, the waiting list that spots repeated messages.
+
+A test runs a bit of code and checks the answer is what we expect.
+
+To run all the tests, from the project folder:
   python -m unittest discover -s tests
 """
 
@@ -13,15 +16,20 @@ from receiver.simulators import ashby_payloads
 
 
 class TestQueueDedupe(unittest.TestCase):
+    """Each test below gets its own empty database."""
+
     def setUp(self):
+        """Runs before each test: makes a new, empty database in a temporary file."""
         fd, self.db_path = tempfile.mkstemp(suffix=".sqlite3")
         os.close(fd)
         db.init_db(self.db_path)
 
     def tearDown(self):
+        """Runs after each test: deletes that file."""
         os.remove(self.db_path)
 
     def test_exact_redelivery_is_a_duplicate(self):
+        """The same message sent twice should only count once."""
         result_1 = queue.enqueue(self.db_path, "evt_1", "hibob", "employee.hired", "{}")
         result_2 = queue.enqueue(self.db_path, "evt_1", "hibob", "employee.hired", "{}")
 
@@ -30,10 +38,8 @@ class TestQueueDedupe(unittest.TestCase):
 
     def test_ashby_fan_out_collapses_to_one_run(self):
         """
-        The case this project exists to handle: candidateHire also fires
-        applicationUpdate and candidateStageChange. Three distinct event
-        IDs, one applicationId. Only the first should come out 'queued';
-        the other two should be recorded (for audit) but marked as skips.
+        The case this project was built for. One hire sends three messages. Only the first should be dealt with. The
+        other two should be stored, and skipped.
         """
         events = ashby_payloads.candidate_hire_fan_out()
         results = []
@@ -49,17 +55,18 @@ class TestQueueDedupe(unittest.TestCase):
         self.assertEqual(results[1], "fan_out_skip")
         self.assertEqual(results[2], "fan_out_skip")
 
-        # All three should still be recorded — this is dedup, not data loss.
+        # All three should still be stored. Skipping one isn't the same as losing it.
         with db.cursor(self.db_path) as cur:
             cur.execute("SELECT COUNT(*) as n FROM webhook_events")
             self.assertEqual(cur.fetchone()["n"], 3)
 
-        # Exactly one row should be ready for a worker to pick up.
+        # Only one should be waiting to be dealt with.
         with db.cursor(self.db_path) as cur:
             cur.execute("SELECT COUNT(*) as n FROM webhook_events WHERE status = 'queued'")
             self.assertEqual(cur.fetchone()["n"], 1)
 
     def test_different_fan_out_keys_both_queue(self):
+        """Two different people hired should both be dealt with."""
         r1 = queue.enqueue(self.db_path, "evt_a", "ashby", "candidateHire", "{}", fan_out_key="app_1")
         r2 = queue.enqueue(self.db_path, "evt_b", "ashby", "candidateHire", "{}", fan_out_key="app_2")
         self.assertEqual(r1, "queued")

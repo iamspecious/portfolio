@@ -1,5 +1,12 @@
 """
-Unit tests for the three signature schemes. Run: python -m unittest discover -s tests
+Tests for signatures.py, which checks that a message really came from who it says.
+
+A test runs a bit of code and checks the answer is what we expect. For each system we check three things: a
+good signature is accepted, a changed message is refused, and a missing or odd-looking signature is an error.
+To do that, each test signs a message itself, the way the system would. The secrets in here are made up.
+
+To run all the tests, from the project folder:
+  python -m unittest discover -s tests
 """
 
 import base64
@@ -11,7 +18,10 @@ from receiver import signatures
 
 
 class TestRemoteSignature(unittest.TestCase):
+    """Remote signs the message together with the time."""
+
     def test_valid_signature_accepted(self):
+        """A properly signed message should be accepted."""
         secret = "remote_test_secret"
         body = b'{"id":"evt_1","type":"employment.created"}'
         timestamp = "1719900000"
@@ -21,6 +31,7 @@ class TestRemoteSignature(unittest.TestCase):
         self.assertTrue(signatures.verify_remote(body, timestamp, sig, secret))
 
     def test_tampered_body_rejected(self):
+        """Sign one message, then send a different one. It should be refused."""
         secret = "remote_test_secret"
         body = b'{"id":"evt_1"}'
         timestamp = "1719900000"
@@ -31,6 +42,7 @@ class TestRemoteSignature(unittest.TestCase):
         self.assertFalse(signatures.verify_remote(tampered_body, timestamp, sig, secret))
 
     def test_missing_headers_raise(self):
+        """With no time or no signature, we can't check it at all, so that's an error."""
         with self.assertRaises(signatures.SignatureError):
             signatures.verify_remote(b"{}", None, "abc", "secret")
         with self.assertRaises(signatures.SignatureError):
@@ -38,7 +50,10 @@ class TestRemoteSignature(unittest.TestCase):
 
 
 class TestAshbySignature(unittest.TestCase):
+    """Ashby puts "sha256=" in front of its signature."""
+
     def test_valid_signature_accepted(self):
+        """A properly signed message should be accepted."""
         secret = "ashby_test_secret"
         body = b'{"action":"candidateHire"}'
         digest = hmac.new(secret.encode(), body, hashlib.sha256).hexdigest()
@@ -47,10 +62,12 @@ class TestAshbySignature(unittest.TestCase):
         self.assertTrue(signatures.verify_ashby(body, header, secret))
 
     def test_wrong_prefix_raises(self):
+        """A signature that starts with anything else isn't one we know how to check."""
         with self.assertRaises(signatures.SignatureError):
             signatures.verify_ashby(b"{}", "sha1=deadbeef", "secret")
 
     def test_tampered_body_rejected(self):
+        """Sign one message, then send a different one. It should be refused."""
         secret = "ashby_test_secret"
         body = b'{"action":"candidateHire"}'
         digest = hmac.new(secret.encode(), body, hashlib.sha256).hexdigest()
@@ -60,7 +77,10 @@ class TestAshbySignature(unittest.TestCase):
 
 
 class TestHiBobSignature(unittest.TestCase):
+    """HiBob uses a longer sum and writes it a different way."""
+
     def test_valid_signature_accepted(self):
+        """A properly signed message should be accepted."""
         secret = "hibob_test_secret"
         body = b'{"type":"employee.hired"}'
         digest = hmac.new(secret.encode(), body, hashlib.sha512).digest()
@@ -69,6 +89,7 @@ class TestHiBobSignature(unittest.TestCase):
         self.assertTrue(signatures.verify_hibob(body, header, secret))
 
     def test_tampered_body_rejected(self):
+        """Sign one message, then send a different one. It should be refused."""
         secret = "hibob_test_secret"
         body = b'{"type":"employee.hired"}'
         digest = hmac.new(secret.encode(), body, hashlib.sha512).digest()
@@ -77,6 +98,7 @@ class TestHiBobSignature(unittest.TestCase):
         self.assertFalse(signatures.verify_hibob(b'{"type":"tampered"}', header, secret))
 
     def test_missing_header_raises(self):
+        """With no signature, we can't check it at all, so that's an error."""
         with self.assertRaises(signatures.SignatureError):
             signatures.verify_hibob(b"{}", "", "secret")
 
