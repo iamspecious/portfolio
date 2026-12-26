@@ -1,24 +1,22 @@
 """
-Remote API wrapper — the one platform this project calls for real.
+Talks to Remote, a system for employing people in other countries.
 
-Auth: OAuth2 client-credentials, bearer token. Token is fetched once and
-cached in memory for the process lifetime; Remote's tokens are short-lived
-enough in the sandbox that a long-running worker should refresh on a 401,
-which this class does (once — see _request's retry note below, and
-compare against the auth-error rule in hibob_client.py, which never
-retries an auth failure. The difference is deliberate: Remote's 401 on an
-expired bearer token is routine and self-healing via re-auth; HiBob's 401
-is a WAF trip that gets WORSE if you retry it. Same status code, opposite
-correct response — see RESEARCH.md, "same status code, three different
-verbs.")
+What it does: logs in, sends requests, and checks the answers.
 
-Rate limiting: Remote returns x-ratelimit-count / x-ratelimit-remaining /
-x-ratelimit-reset on every authenticated response. The limit is 300
-requests/minute PER COMPANY — shared across every token issued for that
-company, not per-token. A second integration hammering the same company
-eats into this integration's headroom with no visibility from here. This
-client logs the remaining count on every call specifically so that's
-observable rather than a mystery 429 three weeks later.
+Has it been used for real? This is the one of the three that can be. Remote has a public practice system,
+the "sandbox". You need your own login for it.
+
+How logging in works: we swap our ID and secret for a "token", a pass that runs out after a while. We keep
+it and use it until then.
+
+Why this one does try again after a 401, when hibob_client.py never does: here a 401 usually means the pass
+ran out, which is normal. Getting a new one fixes it. With HiBob, trying again makes things worse. It's the same
+number, but the right answer is the opposite. RESEARCH.md has more.
+
+A trap: Remote allows 300 requests a minute for the whole company, not for each program. Another program could
+use them up without us knowing. So we print how many are left after every request.
+
+What it connects to: config.py for the login. flows/hire_flow.py and failure_demo.py use this.
 """
 
 import json
@@ -30,6 +28,8 @@ from receiver.config import Config
 
 
 class RemoteAPIError(Exception):
+    """Raised when Remote reports a problem."""
+
     def __init__(self, status, body):
         self.status = status
         self.body = body
@@ -37,6 +37,8 @@ class RemoteAPIError(Exception):
 
 
 class RemoteClient:
+    """Holds our settings and login pass, and sends requests to Remote."""
+
     def __init__(self, config: Config):
         self.config = config
         self._token = None
@@ -45,6 +47,10 @@ class RemoteClient:
     # ---- auth ----
 
     def _get_token(self) -> str:
+        """
+        Gets a login pass, or reuses the one we have. We stop using it 30 seconds early, so it can't run out halfway
+        through a request.
+        """
         if self._token and time.time() < self._token_expires_at - 30:
             return self._token
 
@@ -70,6 +76,7 @@ class RemoteClient:
     # ---- request plumbing ----
 
     def _request(self, method, path, body=None, _retried_auth=False):
+        """Sends one request and gives back the answer, or raises an error."""
         url = f"{self.config.remote_base_url}{path}"
         data = json.dumps(body).encode("utf-8") if body is not None else None
         req = urllib.request.Request(url, data=data, method=method)
@@ -85,12 +92,8 @@ class RemoteClient:
             self._log_rate_limit(e.headers)
             error_body = e.read().decode("utf-8")
 
-            # A 401 here means an expired/invalid bearer token, not a
-            # permissions problem — re-auth once and retry. This is the
-            # one place in this codebase that retries after an auth
-            # failure, and it's safe specifically because Remote's OAuth2
-            # tokens expiring is expected, routine behaviour, unlike
-            # HiBob's WAF-triggering 401s (see hibob_client.py).
+            # Our pass has probably run out. Get a new one and try once more. "_retried_auth" makes sure it's only
+            # once, so we can't go round forever.
             if e.code == 401 and not _retried_auth:
                 self._token = None
                 return self._request(method, path, body, _retried_auth=True)
@@ -99,6 +102,7 @@ class RemoteClient:
 
     @staticmethod
     def _log_rate_limit(headers):
+        """Prints how many requests we have left."""
         count = headers.get("x-ratelimit-count")
         remaining = headers.get("x-ratelimit-remaining")
         reset_ms = headers.get("x-ratelimit-reset")
@@ -113,26 +117,24 @@ class RemoteClient:
 
     def get_country_schema(self, country_code: str) -> dict:
         """
-        GET the JSON schema Remote publishes for a country's employment
-        payload. Used by flows/hire_flow.py to validate a simulated hire
-        before attempting to create an employment, rather than finding out
-        a required field is missing from a 422 after the fact.
+        Gets the list of details Remote needs to employ someone in a country. Checking against it first is better than
+        sending something incomplete and being told no.
         """
         return self._request("GET", f"/v1/countries/{country_code}/employment-schema")
 
     def create_employment(self, employment_payload: dict) -> dict:
+        """Creates a person in Remote. The one call here that changes anything about a person."""
         return self._request("POST", "/v1/employments", body=employment_payload)
 
     def list_webhook_events(self, **filters) -> dict:
         """
-        Remote's own record of what it tried to deliver — the only way to
-        discover a webhook that was silently dropped, because Remote
-        treats 4xx/5xx as "delivered" (see RESEARCH.md / failure_demo.py).
+        Gets Remote's own record of the messages it tried to send us. It's the only way to find one we missed, because
+        Remote counts a failed one as delivered.
         """
         query = "&".join(f"{k}={v}" for k, v in filters.items())
         path = "/v1/webhook-events" + (f"?{query}" if query else "")
         return self._request("GET", path)
 
     def replay_webhook_events(self, event_ids: list) -> dict:
-        """The only recovery path for a Remote event lost to a 4xx/5xx."""
+        """Asks Remote to send some messages again. The only way to get back one we missed."""
         return self._request("POST", "/v1/webhook-events/replay", body={"event_ids": event_ids})

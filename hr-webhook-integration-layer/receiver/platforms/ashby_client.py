@@ -1,19 +1,16 @@
 """
-Ashby API wrapper — used against Ashby's DOCUMENTED PAYLOAD SHAPES, not a
-live Ashby account. Ashby has no public sandbox, so this client is exercised
-against the fixtures in simulators/ashby_payloads.py, not a real API. The
-request-building and response-checking logic below is real; the server on
-the other end of it, in this project, is not. See README.md.
+Talks to Ashby, a system for managing job applications.
 
-Auth: HTTP Basic, API key as the username, password left blank.
+What it does: sends requests to Ashby and checks the answers.
 
-The one rule every method in this class obeys: check response_body["success"]
-before trusting a 200. Ashby can — and per its own docs, routinely does —
-return HTTP 200 with {"success": false, "errors": [...]} in the body for a
-failed request. A wrapper that only checks status_code < 400 will read that
-as a success and move on, silently. Every method here raises AshbyAPIError
-on success: false exactly as it would on a 4xx, so nothing downstream has to
-remember to check twice.
+Why it exists: Ashby has a trap. It can say "200, all fine" when the request failed, with the bad news
+tucked inside the message as "success": false. This file checks for that every time, so nothing else
+has to remember to.
+
+Has it been used for real? No. Ashby has no practice system to test on, so this is written from its
+public docs. Nothing in the repo calls it yet.
+
+What it connects to: config.py for the key.
 """
 
 import base64
@@ -25,6 +22,8 @@ from receiver.config import Config
 
 
 class AshbyAPIError(Exception):
+    """Raised when Ashby says no, in either of its two ways."""
+
     def __init__(self, status, errors):
         self.status = status
         self.errors = errors
@@ -32,16 +31,20 @@ class AshbyAPIError(Exception):
 
 
 class AshbyAuthError(Exception):
-    """Raised on 401/403. Callers must NOT retry — see the module docstring
-    in hibob_client.py for why a retry loop on an auth error is the
-    dangerous move across all three of these platforms, not just HiBob's."""
+    """
+    Raised when our key isn't accepted (401 or 403). Don't try again with the same key: it won't start
+    working, and repeated tries can get you blocked. See hibob_client.py.
+    """
 
 
 class AshbyClient:
+    """Holds our settings and sends requests to Ashby."""
+
     def __init__(self, config: Config):
         self.config = config
 
     def _request(self, path: str, body: dict) -> dict:
+        """Sends one request and gives back the answer, or raises an error."""
         if not self.config.ashby_api_key:
             raise RuntimeError("ASHBY_API_KEY is not set — see .env.example.")
 
@@ -50,6 +53,7 @@ class AshbyClient:
         req = urllib.request.Request(url, data=data, method="POST")
         req.add_header("Content-Type", "application/json")
 
+        # Ashby wants the key as a username, with an empty password after the colon.
         basic = base64.b64encode(f"{self.config.ashby_api_key}:".encode("utf-8")).decode("ascii")
         req.add_header("Authorization", f"Basic {basic}")
 
@@ -58,6 +62,7 @@ class AshbyClient:
                 status = resp.status
                 raw = resp.read().decode("utf-8")
         except urllib.error.HTTPError as e:
+            # Our key was refused. Stop here.
             if e.code in (401, 403):
                 raise AshbyAuthError(
                     f"Ashby returned {e.code} — halting, not retrying. "
@@ -69,7 +74,7 @@ class AshbyClient:
 
         parsed = json.loads(raw) if raw else {}
 
-        # THE check. Status can be 200 and this can still be a failure.
+        # The important check. Even a 200 can be a failure, so look inside as well.
         if status >= 400 or parsed.get("success") is False:
             raise AshbyAPIError(status, parsed.get("errors", parsed))
 
@@ -78,10 +83,13 @@ class AshbyClient:
     # ---- endpoints used by this project ----
 
     def get_application(self, application_id: str) -> dict:
+        """Gets one job application."""
         return self._request("/application.info", {"applicationId": application_id})
 
     def get_candidate(self, candidate_id: str) -> dict:
+        """Gets one person who applied."""
         return self._request("/candidate.info", {"id": candidate_id})
 
     def list_webhooks(self) -> dict:
+        """Lists the webhooks set up in Ashby."""
         return self._request("/webhook.list", {})

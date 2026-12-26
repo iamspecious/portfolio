@@ -1,22 +1,18 @@
 """
-The one end-to-end flow: simulated hire -> fetch Remote's live country JSON
-schema -> validate the payload against it -> create the employment in the
-Remote sandbox.
+What happens when someone is hired: set them up in Remote.
 
-Dry-run is on by default (see config.py — DRY_RUN unset or anything other
-than the literal string "false" stays dry). In dry-run, every call that
-would write to Remote is logged with exactly what it would have sent, and
-nothing is sent. The schema fetch and validation still happen for real —
-only the write is gated, because the point of dry-run is "prove the
-payload is correct without touching anything," not "skip the interesting
-part."
+The steps:
+  1. Ask Remote which details it needs for that country. Each country is different.
+  2. Check we have them all.
+  3. Check we haven't already done this one.
+  4. Create the person in Remote, unless this is a dry run.
 
-Idempotency: the key is derived from (event_id, target_system, operation)
-via idempotency.py, and checked against the idempotent_calls table before
-any write. A hire flow re-run for the same event — because a worker
-crashed and restarted, or because Remote's replay endpoint redelivered an
-event this integration already handled — does not create a second
-employment for the same person.
+Why "dry run" is on by default: it does every step except the last, and prints what it would have
+sent. That proves the details are right without touching anything. Set DRY_RUN=false to send for real.
+
+What it connects to: platforms/remote_client.py talks to Remote, idempotency.py stops us doing it
+twice, and db.py keeps the record. Nothing in the repo starts this yet. The README's roadmap covers
+the missing piece.
 """
 
 import json
@@ -27,6 +23,8 @@ from receiver.platforms.remote_client import RemoteClient
 
 
 class SchemaValidationError(Exception):
+    """Raised when the person's details don't fit what Remote asks for."""
+
     def __init__(self, errors):
         self.errors = errors
         super().__init__(f"Payload failed schema validation: {errors}")
@@ -34,15 +32,11 @@ class SchemaValidationError(Exception):
 
 def _minimal_validate(payload: dict, schema: dict) -> list:
     """
-    A deliberately small JSON Schema subset: checks `required` fields are
-    present and, where `properties[<field>].type` is given, that the
-    Python type roughly matches. This is NOT a full draft-07/2020-12
-    validator — no $ref, no nested schema composition, no format
-    validators. That's a real limitation, not an oversight: a full
-    implementation is a solved problem (the `jsonschema` package), and
-    reimplementing it badly would be worse than reimplementing it
-    honestly-partially and saying so. See DEVLOG.md and README.md
-    Constraints.
+    Checks the details against Remote's list. Gives back what's wrong, or an empty list.
+
+    It only checks two things: nothing required is missing, and each value is the right kind, such as
+    text or a number. A full check has many more rules. There's a ready-made library for that
+    (jsonschema), but this project avoids add-ons. The README says so under Constraints.
     """
     errors = []
     required = schema.get("required", [])
@@ -66,19 +60,17 @@ def _minimal_validate(payload: dict, schema: dict) -> list:
 
 def run_hire_flow(config, event_id: str, hire_payload: dict) -> dict:
     """
-    hire_payload is expected to look like a Remote employment-creation
-    payload — country_code, full_name, personal_email, job_title, type,
-    provisional_start_date — as assembled upstream from the person-mapping
-    row plus whatever the triggering HR event supplied.
+    Runs the steps at the top of this file for one person.
 
-    Returns a result dict describing what happened, suitable for logging
-    or for the failure-philosophy demo to print.
+    hire_payload holds their details, such as name, country and start date. Gives back what happened:
+    already_done, dry_run or created.
     """
     client = RemoteClient(config)
     country_code = hire_payload.get("country_code")
     if not country_code:
         raise ValueError("hire_payload is missing country_code — cannot fetch a schema for it.")
 
+    # Steps 1 and 2: get Remote's list for this country, and check the details against it.
     print(f"[hire_flow] fetching live employment schema for country={country_code} "
           f"from {config.remote_base_url} ...")
     schema = client.get_country_schema(country_code)
@@ -88,6 +80,7 @@ def run_hire_flow(config, event_id: str, hire_payload: dict) -> dict:
         raise SchemaValidationError(errors)
     print(f"[hire_flow] payload validated against the live {country_code} schema — no errors.")
 
+    # Step 3: have we already done this one? If so, give back what happened the first time.
     idempotency_key = make_idempotency_key(event_id, "remote", "create_employment")
 
     with db.cursor(config.db_path) as cur:
@@ -101,12 +94,14 @@ def run_hire_flow(config, event_id: str, hire_payload: dict) -> dict:
               f"skipping create, returning the original result.")
         return {"status": "already_done", "result": json.loads(existing["result_json"])}
 
+    # Dry run: show what we would send, and stop.
     if config.dry_run:
         print(f"[hire_flow] DRY RUN — would POST /v1/employments to {config.remote_base_url} "
               f"with idempotency_key={idempotency_key}:")
         print(json.dumps(hire_payload, indent=2))
         return {"status": "dry_run", "would_send": hire_payload, "idempotency_key": idempotency_key}
 
+    # Step 4: send it, and write down that we did.
     result = client.create_employment(hire_payload)
     with db.cursor(config.db_path) as cur:
         cur.execute(

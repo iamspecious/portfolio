@@ -57,7 +57,7 @@ This file tracks the work of bringing the repo up to the house rule in [`CLAUDE.
 ### HR webhook project (`hr-webhook-integration-layer/`)
 
 - [x] `receiver/`, the core files: **passes**
-- [ ] `receiver/platforms/` and `receiver/flows/`: **partly**. Same.
+- [x] `receiver/platforms/` and `receiver/flows/`: **passes**
 - [ ] `receiver/simulators/` and `receiver/failure_demo.py`: **partly**. Same.
 - [ ] `tests/`: **partly**. Opening notes, but most tests don't say what they prove.
 - [ ] `.env.example`, `docker-compose.yml`, `requirements.txt`, `.gitignore`: **partly**. Well explained, except `.gitignore`.
