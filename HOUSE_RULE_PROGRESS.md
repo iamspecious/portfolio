@@ -74,7 +74,7 @@ These are writing samples. Only the page code needs comments. The words stay as 
 - [x] `pregvoice.html`: **passes**
 - [x] `posthog-first-run-audit.html`: **passes**
 - [x] `support-guide.html`, `technical-writing-portfolio.html`: **passes**
-- [ ] `cat-api-documentation.html`: **partly**
+- [x] `cat-api-documentation.html`: **passes**
 - [ ] `voice-and-tone-guide.html`, `voice-adaptation-showcase.html`: **partly**
 
 ### JSON files, explained in the main README

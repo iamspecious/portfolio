@@ -1,10 +1,24 @@
 <!DOCTYPE html>
+<!-- cat-api-documentation.html: instructions for The Cat API, shown as a writing sample.
+
+     What it does: explains how to ask that service for cat pictures: what to send, what comes back,
+     and what can go wrong. An API is a way for one program to ask another for something.
+
+     Why it exists: to show how Spec writes for developers. The Cat API is a real service. This page
+     describes it but doesn't use it.
+
+     What it connects to: the main site, index.html, which links here from its Projects tab.
+     Nothing else. It has no script, so it can't break in complicated ways.
+
+     The styles come first, then the document itself. The other writing samples in this folder use
+     much the same styles, and each page keeps its own copy so it works alone. -->
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Cat API Documentation — GET /v1/images/search · Spec Coda-Bishop</title>
     <meta name="description" content="API reference for The Cat API's image search endpoint: authentication, parameters, response schema, errors and pagination, written to Stripe and Twilio standards.">
+    <!-- "og:" lines make the preview card that shows when someone shares the link. -->
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="Specious Coda Bishop — Portfolio">
     <meta property="og:title" content="Cat API Documentation — GET /v1/images/search · Spec Coda-Bishop">
@@ -12,8 +26,11 @@
     <meta property="og:url" content="https://iamspecious.github.io/portfolio/cat-api-documentation.html">
     <meta name="twitter:card" content="summary">
     <style>
+        /* Browsers add their own gaps around things. This clears them, so ours are the only ones.
+           "border-box" makes a box's width include its padding and border. */
         * { box-sizing: border-box; margin: 0; padding: 0; }
 
+        /* The dark background and main font for the whole page. */
         body {
             background: #0d1117;
             color: #c9d1d9;
@@ -22,13 +39,14 @@
             font-size: 15px;
         }
 
+        /* Keeps the text in a narrow column in the middle. Long lines are hard to read. */
         .doc-container {
             max-width: 860px;
             margin: 0 auto;
             padding: 40px 24px 80px;
         }
 
-        /* Nav */
+        /* The link back to this page's card on the main site. */
         .back-link {
             color: #b392f0;
             text-decoration: none;
@@ -40,7 +58,7 @@
         }
         .back-link:hover { color: #d2b3ff; }
 
-        /* Document header */
+        /* The top of the page: a small label, the title, and a line about what it is. */
         .doc-header {
             border-bottom: 2px solid #30363d;
             padding-bottom: 28px;
@@ -86,7 +104,7 @@
         .doc-byline a { color: #b392f0; text-decoration: none; }
         .doc-byline a:hover { color: #d2b3ff; }
 
-        /* Framing note */
+        /* A box near the top that says what this piece of writing is and who it's for. */
         .framing-note {
             background: #161b22;
             border: 1px solid #30363d;
@@ -115,7 +133,7 @@
 
         .framing-note p:last-child { margin-bottom: 0; }
 
-        /* Sections */
+        /* Each numbered section of the document. */
         .doc-section { margin-bottom: 60px; }
 
         .section-header {
@@ -148,7 +166,7 @@
             color: #8b949e;
         }
 
-        /* Context block */
+        /* A box that sets the scene before a section starts. */
         .context-block {
             background: #0f1318;
             border-left: 3px solid #30363d;
@@ -174,7 +192,8 @@
             margin: 0;
         }
 
-        /* Subsection headers */
+        /* Smaller headings inside a section. The little arrow before each one is added here with
+           ::before, so it isn't part of the text. */
         .subsection { margin-bottom: 36px; }
 
         .subsection-title {
@@ -194,7 +213,7 @@
             font-size: 0.65rem;
         }
 
-        /* Content headings */
+        /* The smallest headings. */
         .content-heading {
             font-size: 0.9rem;
             font-weight: 700;
@@ -210,7 +229,8 @@
             margin-bottom: 12px;
         }
 
-        /* Tables */
+        /* Tables. The wrapper lets a wide table scroll sideways on its own, so the page doesn't.
+           "nth-child(even)" shades every second row, which makes them easier to follow. */
         .doc-table-wrap {
             overflow-x: auto;
             margin: 14px 0 24px;
@@ -263,7 +283,7 @@
             font-size: 0.82rem;
         }
 
-        /* Code blocks */
+        /* Boxes for code. On a small screen they scroll sideways, so the lines stay whole. */
         .code-block {
             background: #161b22;
             border: 1px solid #30363d;
@@ -282,12 +302,13 @@
             white-space: pre;
         }
 
+        /* Colours for the different parts of the code, like a code editor. */
         .code-block .comment { color: #8b949e; }
         .code-block .keyword { color: #ff7b72; }
         .code-block .string { color: #a5d6ff; }
         .code-block .key { color: #7ee787; }
 
-        /* Callout boxes */
+        /* Coloured boxes for things worth noticing. Each kind has its own colour, set below. */
         .callout {
             padding: 14px 18px;
             border-radius: 0 6px 6px 0;
@@ -332,7 +353,7 @@
         .callout.heads-up .callout-label { color: #d29922; }
         .callout.heads-up p { color: #e3b341; }
 
-        /* Bullet list */
+        /* Plain bullet lists. */
         .doc-list {
             list-style: disc;
             padding-left: 22px;
@@ -347,14 +368,14 @@
             padding-left: 4px;
         }
 
-        /* Divider between subsections */
+        /* A thin line between two smaller sections. */
         .subsection-divider {
             border: none;
             border-top: 1px solid #21262d;
             margin: 32px 0;
         }
 
-        /* Endpoint display */
+        /* Shows an API address, with a coloured label for the kind of request. */
         .endpoint-display {
             background: #161b22;
             border: 1px solid #30363d;
@@ -385,7 +406,7 @@
             word-break: break-all;
         }
 
-        /* Footer */
+        /* The line at the very bottom. */
         .doc-footer {
             margin-top: 64px;
             padding-top: 24px;
@@ -398,7 +419,7 @@
         .doc-footer a { color: #b392f0; text-decoration: none; }
         .doc-footer a:hover { color: #d2b3ff; }
 
-        /* Responsive */
+        /* On a phone: smaller titles and tables, and side-by-side things go one under the other. */
         @media (max-width: 600px) {
             .doc-title { font-size: 1.35rem; }
             .section-num { font-size: 1.2rem; }
