@@ -1232,89 +1232,131 @@
         }
 
         // ═══════════════════════════════════════
-        // Food venue loading
+        // Loading lists
         // ═══════════════════════════════════════
 
-        // Fills the restaurant step. It shows the dots, then gets real places if there's a key, or
-        // made-up ones if not. A note always says when they're made up. The other three lists
-        // (cafés, events, films) work the same way. "async" and "await" mean "wait for this to
-        // finish before going on".
-        async function loadFoodVenues() {
-            const grid = document.getElementById('foodVenueGrid');
-            const loading = document.getElementById('foodLoading');
-            const banner = document.getElementById('foodBanner');
+        // Fills any of the four lists: restaurants, cafés, events or films. It shows the moving
+        // dots, gets real results if there's a key or made-up ones if not, then draws the cards.
+        // A note always says when they're made up.
+        //
+        // "list" holds everything that's different about one list. The four short functions
+        // after this one each fill it in. There used to be four long copies of this code, so
+        // every fix had to be made four times.
+        //
+        // "async" and "await" mean "wait for this to finish before going on". We wait a moment
+        // before showing made-up results, so it feels like a real search.
+        async function loadList(list) {
+            const grid = document.getElementById(list.gridId);
+            const loading = document.getElementById(list.loadingId);
+            const banner = document.getElementById(list.bannerId);
+            const subline = document.getElementById(list.sublineId);
 
+            // Start with an empty list and nothing picked.
             grid.style.display = 'none';
             loading.classList.remove('hidden');
             banner.classList.add('hidden');
-            state.restaurant = null;
+            state[list.stateKey] = null;
             document.getElementById('stickyProceed').classList.remove('visible');
-            document.getElementById('foodVenueSubline').textContent =
-                `Finding ${state.cuisine.label} spots near ${state.location}...`;
+            subline.textContent = list.searchingText;
 
+            // Get the results. "try" means "have a go", and "catch" is what to do if it fails.
             let results;
-            if (cfg.fsq) {
-                try { results = await fetchFoursquare(state.cuisine.query, state.vibe); }
-                catch (e) {
-                    results = demoByCuisine[state.cuisine.id] || demoByCuisine.french;
-                    banner.textContent = 'Could not reach Foursquare — showing sample restaurants.';
+            if (list.apiKey) {
+                try {
+                    results = await list.getRealResults();
+                } catch (error) {
+                    results = list.sampleResults;
+                    banner.textContent = list.failedNote;
                     banner.className = 'error-banner';
-                    banner.classList.remove('hidden');
                 }
             } else {
-                await delay(1200);
-                results = demoByCuisine[state.cuisine.id] || demoByCuisine.french;
-                banner.textContent = `Sample results — add a Foursquare key via ⚙ for real ${state.cuisine.label} spots near ${state.location}.`;
+                await delay(list.sampleWait);
+                results = list.sampleResults;
+                banner.textContent = list.sampleNote;
                 banner.className = 'info-banner';
-                banner.classList.remove('hidden');
             }
 
+            // Show the first four.
             loading.classList.add('hidden');
-            renderVenueCards(results.slice(0, 4), 'foodVenueGrid', 'restaurant', state.cuisine.emoji);
+            list.drawCards(results.slice(0, 4));
             grid.style.display = 'grid';
-            document.getElementById('foodVenueSubline').textContent =
-                `A few places I think you'll love, ${state.name.split(' ')[0]}.`;
+            subline.textContent = list.doneText;
         }
 
-        // ═══════════════════════════════════════
-        // Coffee venue loading
-        // ═══════════════════════════════════════
+        function loadFoodVenues() {
+            loadList({
+                gridId: 'foodVenueGrid',
+                loadingId: 'foodLoading',
+                bannerId: 'foodBanner',
+                sublineId: 'foodVenueSubline',
+                stateKey: 'restaurant',
+                searchingText: `Finding ${state.cuisine.label} spots near ${state.location}...`,
+                doneText: `A few places I think you'll love, ${state.name.split(' ')[0]}.`,
+                apiKey: cfg.fsq,
+                getRealResults: () => fetchFoursquare(state.cuisine.query, state.vibe),
+                failedNote: 'Could not reach Foursquare — showing sample restaurants.',
+                sampleResults: demoByCuisine[state.cuisine.id] || demoByCuisine.french,
+                sampleNote: `Sample results — add a Foursquare key via ⚙ for real ${state.cuisine.label} spots near ${state.location}.`,
+                sampleWait: 1200,
+                drawCards: results => renderVenueCards(results, 'foodVenueGrid', 'restaurant', state.cuisine.emoji),
+            });
+        }
 
-        async function loadCoffeeVenues() {
-            const grid = document.getElementById('coffeeVenueGrid');
-            const loading = document.getElementById('coffeeLoading');
-            const banner = document.getElementById('coffeeBanner');
+        function loadCoffeeVenues() {
+            loadList({
+                gridId: 'coffeeVenueGrid',
+                loadingId: 'coffeeLoading',
+                bannerId: 'coffeeBanner',
+                sublineId: 'coffeeVenueSubline',
+                stateKey: 'cafe',
+                searchingText: `Finding cafés near ${state.location}...`,
+                doneText: `Somewhere worth going to, ${state.name.split(' ')[0]}.`,
+                apiKey: cfg.fsq,
+                getRealResults: () => fetchFoursquare(state.coffeeStyle?.query || 'coffee shop', null),
+                failedNote: 'Could not reach Foursquare — showing sample cafés.',
+                sampleResults: demoCafes,
+                sampleNote: `Sample results — add a Foursquare key via ⚙ for real cafés near ${state.location}.`,
+                sampleWait: 1200,
+                drawCards: results => renderVenueCards(results, 'coffeeVenueGrid', 'cafe', '☕'),
+            });
+        }
 
-            grid.style.display = 'none';
-            loading.classList.remove('hidden');
-            banner.classList.add('hidden');
-            state.cafe = null;
-            document.getElementById('stickyProceed').classList.remove('visible');
-            document.getElementById('coffeeVenueSubline').textContent =
-                `Finding cafés near ${state.location}...`;
+        function loadEvents() {
+            loadList({
+                gridId: 'eventGrid',
+                loadingId: 'activityLoading',
+                bannerId: 'activityBanner',
+                sublineId: 'activityEventsSubline',
+                stateKey: 'event',
+                searchingText: `${state.activityCat.label} events near ${state.location}...`,
+                doneText: `A few things coming up, ${state.name.split(' ')[0]}.`,
+                apiKey: cfg.evt,
+                getRealResults: fetchEventbrite,
+                failedNote: 'Could not reach Eventbrite — showing sample events.',
+                sampleResults: demoEventsByCat[state.activityCat.id] || [],
+                sampleNote: `Sample events — add an Eventbrite key via ⚙ for real events near ${state.location}.`,
+                sampleWait: 1400,
+                drawCards: renderEventCards,
+            });
+        }
 
-            let results;
-            if (cfg.fsq) {
-                try { results = await fetchFoursquare(state.coffeeStyle?.query || 'coffee shop', null); }
-                catch (e) {
-                    results = demoCafes;
-                    banner.textContent = 'Could not reach Foursquare — showing sample cafés.';
-                    banner.className = 'error-banner';
-                    banner.classList.remove('hidden');
-                }
-            } else {
-                await delay(1200);
-                results = demoCafes;
-                banner.textContent = `Sample results — add a Foursquare key via ⚙ for real cafés near ${state.location}.`;
-                banner.className = 'info-banner';
-                banner.classList.remove('hidden');
-            }
-
-            loading.classList.add('hidden');
-            renderVenueCards(results.slice(0, 4), 'coffeeVenueGrid', 'cafe', '☕');
-            grid.style.display = 'grid';
-            document.getElementById('coffeeVenueSubline').textContent =
-                `Somewhere worth going to, ${state.name.split(' ')[0]}.`;
+        function loadFilms() {
+            loadList({
+                gridId: 'filmGrid',
+                loadingId: 'filmsLoading',
+                bannerId: 'filmsBanner',
+                sublineId: 'filmsSubline',
+                stateKey: 'film',
+                searchingText: 'These are showing near you.',
+                doneText: `Pick one and we'll find a cinema near ${state.location}.`,
+                apiKey: cfg.tmdb,
+                getRealResults: fetchTMDB,
+                failedNote: 'Could not reach TMDB — showing sample films.',
+                sampleResults: demoFilmsByGenre[state.genre?.id] || demoFilmsByGenre.any,
+                sampleNote: `Sample films — add a TMDB key via ⚙ for what's actually showing.`,
+                sampleWait: 1400,
+                drawCards: renderFilmCards,
+            });
         }
 
         // ── Shared venue card renderer ───────────
@@ -1371,45 +1413,8 @@
         }
 
         // ═══════════════════════════════════════
-        // Activity event loading
+        // Events
         // ═══════════════════════════════════════
-
-        async function loadEvents() {
-            const grid = document.getElementById('eventGrid');
-            const loading = document.getElementById('activityLoading');
-            const banner = document.getElementById('activityBanner');
-
-            grid.style.display = 'none';
-            loading.classList.remove('hidden');
-            banner.classList.add('hidden');
-            state.event = null;
-            document.getElementById('stickyProceed').classList.remove('visible');
-            document.getElementById('activityEventsSubline').textContent =
-                `${state.activityCat.label} events near ${state.location}...`;
-
-            let events;
-            if (cfg.evt) {
-                try { events = await fetchEventbrite(); }
-                catch (e) {
-                    events = demoEventsByCat[state.activityCat.id] || [];
-                    banner.textContent = 'Could not reach Eventbrite — showing sample events.';
-                    banner.className = 'error-banner';
-                    banner.classList.remove('hidden');
-                }
-            } else {
-                await delay(1400);
-                events = demoEventsByCat[state.activityCat.id] || [];
-                banner.textContent = `Sample events — add an Eventbrite key via ⚙ for real events near ${state.location}.`;
-                banner.className = 'info-banner';
-                banner.classList.remove('hidden');
-            }
-
-            loading.classList.add('hidden');
-            renderEventCards(events.slice(0, 4));
-            grid.style.display = 'grid';
-            document.getElementById('activityEventsSubline').textContent =
-                `A few things coming up, ${state.name.split(' ')[0]}.`;
-        }
 
         // Asks Eventbrite for events from now on, then puts them in the shape our cards expect.
         async function fetchEventbrite() {
@@ -1461,43 +1466,8 @@
         }
 
         // ═══════════════════════════════════════
-        // Cinema film loading
+        // Films
         // ═══════════════════════════════════════
-
-        async function loadFilms() {
-            const grid = document.getElementById('filmGrid');
-            const loading = document.getElementById('filmsLoading');
-            const banner = document.getElementById('filmsBanner');
-
-            grid.style.display = 'none';
-            loading.classList.remove('hidden');
-            banner.classList.add('hidden');
-            state.film = null;
-            document.getElementById('stickyProceed').classList.remove('visible');
-
-            let films;
-            if (cfg.tmdb) {
-                try { films = await fetchTMDB(); }
-                catch (e) {
-                    films = demoFilmsByGenre[state.genre?.id] || demoFilmsByGenre.any;
-                    banner.textContent = 'Could not reach TMDB — showing sample films.';
-                    banner.className = 'error-banner';
-                    banner.classList.remove('hidden');
-                }
-            } else {
-                await delay(1400);
-                films = demoFilmsByGenre[state.genre?.id] || demoFilmsByGenre.any;
-                banner.textContent = `Sample films — add a TMDB key via ⚙ for what's actually showing.`;
-                banner.className = 'info-banner';
-                banner.classList.remove('hidden');
-            }
-
-            loading.classList.add('hidden');
-            renderFilmCards(films.slice(0, 4));
-            grid.style.display = 'grid';
-            document.getElementById('filmsSubline').textContent =
-                `Pick one and we'll find a cinema near ${state.location}.`;
-        }
 
         // Asks TMDB which films are out now.
         async function fetchTMDB() {
