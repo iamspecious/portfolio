@@ -138,7 +138,7 @@ Not fixed in Phase 3. "Tested" means seen happening.
 14. **HR project: `DRY_RUN=False` turns the dry run off.** The note in `.env.example` said the opposite, that only lowercase "false" would. Tested. The note is corrected. Decide whether the code should be stricter.
 15. **HR project never reads `.env`.** The README says to copy and fill it in, but nothing loads it. `.env.example` now shows a command that does.
 16. **HR n8n flowcharts call addresses that don't exist.** They use `/internal/hire-flow` and `/internal/person-mapping/upsert`. The receiver only has the three `/webhooks/` ones.
-17. **Date proposal: an apostrophe breaks two buttons.** With a place like "King's Cross", "Find showtimes" does nothing. Tested. "Get tickets" is built the same way.
+17. **Fixed in Phase 4. Date proposal: an apostrophe broke two buttons.** With a place like "King's Cross", "Find showtimes" does nothing. Tested. "Get tickets" is built the same way.
 18. **Date proposal settings say keys "never leave your device".** They're sent to the service each one belongs to.
 19. **Lore Checker marks the wrong link.** If the first link box is empty and the second is filled, the "ok" appears beside the empty one. Tested.
 20. **Support Triage: Clear doesn't reset everything.** The letter count, the prices and the automatic switch to the dearer model all stay. Tested.

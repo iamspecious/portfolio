@@ -1621,8 +1621,7 @@
                 detail1  = ev ? `${ev.dateLabel} at ${ev.time}` : '';
                 detail2  = ev?.venue || '';
                 note     = `Can't wait, ${fn}.`;
-                const evUrl = ev?.url || `https://www.eventbrite.com/d/${encodeURIComponent(state.location)}/${encodeURIComponent(state.activityCat?.label || 'events')}/`;
-                actions  = `<button class="btn-primary" onclick="window.open('${evUrl}','_blank','noopener')">Get tickets →</button>
+                actions  = `<button class="btn-primary" onclick="openTickets()">Get tickets →</button>
                             <button class="btn-secondary" onclick="downloadCalendar()">Save to calendar</button>`;
 
             } else if (state.activityType === 'cinema') {
@@ -1633,8 +1632,7 @@
                 detail1  = `At a cinema near ${state.location}`;
                 detail2  = '';
                 note     = `Can't wait, ${fn}.`;
-                const searchQ = encodeURIComponent(`${film?.title || ''} cinema ${state.location} showtimes`);
-                actions  = `<button class="btn-primary" onclick="window.open('https://www.google.com/search?q=${searchQ}','_blank','noopener')">Find showtimes →</button>
+                actions  = `<button class="btn-primary" onclick="openShowtimes()">Find showtimes →</button>
                             <button class="btn-secondary" onclick="downloadCalendar()">Save to calendar</button>`;
             }
 
@@ -1664,6 +1662,28 @@
                 ? r.website
                 : `https://www.opentable.com/s/?term=${name}&dateTime=${dt}&covers=2`;
             window.open(target, '_blank', 'noopener');
+        }
+
+        // The next two open a web address with the place in it. "encodeURIComponent" makes text
+        // safe to put in a web address, by swapping spaces and symbols for codes.
+        //
+        // What tripped us up: the address used to be written inside the button itself, between
+        // two apostrophes. encodeURIComponent leaves apostrophes alone. So "King's Cross" ended
+        // the address early and the button did nothing. Now the button only names a function,
+        // and the address never goes inside the HTML.
+
+        // Opens the event's own page, or a search on Eventbrite if we don't have one.
+        function openTickets() {
+            const place = encodeURIComponent(state.location);
+            const kind = encodeURIComponent(state.activityCat?.label || 'events');
+            const target = state.event?.url || `https://www.eventbrite.com/d/${place}/${kind}/`;
+            window.open(target, '_blank', 'noopener');
+        }
+
+        // Searches Google for the film's times near them.
+        function openShowtimes() {
+            const search = encodeURIComponent(`${state.film?.title || ''} cinema ${state.location} showtimes`);
+            window.open(`https://www.google.com/search?q=${search}`, '_blank', 'noopener');
         }
 
         // ═══════════════════════════════════════
