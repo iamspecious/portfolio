@@ -58,7 +58,7 @@ This file tracks the work of bringing the repo up to the house rule in [`CLAUDE.
 
 - [x] `receiver/`, the core files: **passes**
 - [x] `receiver/platforms/` and `receiver/flows/`: **passes**
-- [ ] `receiver/simulators/` and `receiver/failure_demo.py`: **partly**. Same.
+- [x] `receiver/simulators/` and `receiver/failure_demo.py`: **passes**
 - [ ] `tests/`: **partly**. Opening notes, but most tests don't say what they prove.
 - [ ] `.env.example`, `docker-compose.yml`, `requirements.txt`, `.gitignore`: **partly**. Well explained, except `.gitignore`.
 - [ ] The JSON files: **partly**. The README mentions them but doesn't say what's inside.

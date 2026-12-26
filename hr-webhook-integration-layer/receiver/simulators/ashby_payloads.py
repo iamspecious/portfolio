@@ -1,21 +1,16 @@
 """
-Documented-payload simulator for Ashby.
+Makes pretend Ashby messages, so we can test without a real Ashby account.
 
-Ashby has no public sandbox — there is no hosted environment a project like
-this one can register against and receive real webhook traffic from. These
-functions build payloads shaped the way Ashby's own webhook documentation
-(developers.ashbyhq.com) describes them: the envelope fields (action,
-webhookId, createdAt, data), the event type names (candidateHire,
-applicationUpdate, candidateStageChange), and the nested candidate/
-application object shapes.
+What it does: builds messages in the same shape as Ashby's own docs describe
+(developers.ashbyhq.com). It also has two small helpers that pick the ID out of a message.
 
-Every value inside is synthetic. No real candidate, company, or job posting
-exists anywhere in this data. Static copies of what these functions produce
-live in fixtures/ for anyone who wants to look without running Python.
+Why it exists: Ashby has no practice system, so there's no way to get real messages from it. This isn't
+a real connection to Ashby, and doesn't claim to be.
 
-This module exists to produce REALISTIC INPUT for the receiver and the
-dedup/fan-out logic to be tested against — it is not, and does not claim to
-be, a live Ashby integration. See README.md's honesty note.
+What it connects to: the tests use the pretend messages. app.py uses the two helpers at the bottom.
+
+Everyone and everything in here is made up. The fixtures/ folder has saved examples you can read
+without running any code.
 """
 
 import uuid
@@ -23,14 +18,12 @@ from datetime import datetime, timezone
 
 
 def _now_iso():
+    """The time now, written the way Ashby writes it."""
     return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.%fZ")
 
 
 def ping_event() -> dict:
-    """
-    The validation event Ashby sends when a webhook is first registered, to
-    confirm the endpoint is reachable before enabling delivery for real.
-    """
+    """The test message Ashby sends when you first connect, to see if anyone answers."""
     return {
         "action": "ping",
         "webhookId": "wh_" + uuid.uuid4().hex[:12],
@@ -42,16 +35,14 @@ def ping_event() -> dict:
 def candidate_hire_fan_out(application_id: str = "app_9f2a1c7e4b3d",
                             candidate_id: str = "cand_5b7e21a0f114") -> list[dict]:
     """
-    The case this project is built to survive: one real-world hiring
-    decision, three separate webhook deliveries. All three carry the same
-    applicationId — that's the fan_out_key the queue dedupes on (see
-    receiver/queue.py). A naive integration that dedupes by event ID alone
-    runs its downstream "new hire" workflow three times.
+    The case this project was built for: one person is hired, and three messages arrive.
 
-    Returns the three events in the order Ashby actually sends them:
-    stage change first (moving to Hired), then the application update, then
-    the dedicated hire event.
+    All three carry the same application ID, which is how the queue knows they belong together. If you only
+    looked at each message's own ID, you'd set the same person up three times.
+
+    They come back in this order: moved to "Hired", application updated, person hired.
     """
+    # The person and their application. All three messages carry both.
     candidate = {
         "id": candidate_id,
         "name": "Jordan Ellery",
@@ -65,6 +56,7 @@ def candidate_hire_fan_out(application_id: str = "app_9f2a1c7e4b3d",
         "status": "Hired",
     }
 
+    # The three messages.
     stage_change = {
         "action": "candidateStageChange",
         "webhookId": "wh_" + uuid.uuid4().hex[:12],
@@ -99,13 +91,10 @@ def candidate_hire_fan_out(application_id: str = "app_9f2a1c7e4b3d",
 
 
 def extract_fan_out_key(event: dict) -> str | None:
-    """
-    Every Ashby event carries data.application.id. Using it as the
-    fan_out_key is what lets three different event types for the same hire
-    collapse into one downstream run.
-    """
+    """Finds the application ID, the one thing all three messages share. Gives back None if there isn't one."""
     return event.get("data", {}).get("application", {}).get("id")
 
 
 def extract_event_id(event: dict) -> str:
+    """Finds the message's own ID."""
     return event.get("webhookId")

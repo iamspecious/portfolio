@@ -1,14 +1,15 @@
 """
-Documented-payload simulator for HiBob.
+Makes pretend HiBob messages, so we can test without a real HiBob account.
 
-HiBob has no public sandbox either. These functions build payloads shaped
-the way HiBob's Webhooks v2 documentation (apidocs.hibob.com) describes
-them: the envelope (type, uuid, companyId, timestamp), and a payload object
-carrying the changed entity.
+What it does: builds messages in the same shape as HiBob's own docs describe (apidocs.hibob.com). It
+also has a small helper that picks the ID out of a message.
 
-Every value is synthetic. Static copies live in fixtures/. This module
-produces realistic input for the receiver to be tested against — it does
-not claim to be a live HiBob tenant. See README.md's honesty note.
+Why it exists: HiBob has no practice system either. This isn't a real connection to HiBob, and doesn't
+claim to be.
+
+What it connects to: app.py uses the helper at the bottom.
+
+Everyone and everything in here is made up. The fixtures/ folder has saved examples.
 """
 
 import uuid
@@ -16,11 +17,12 @@ from datetime import datetime, timezone
 
 
 def _now_iso():
+    """The time now, written the way HiBob writes it."""
     return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.%fZ")
 
 
 def ping_event() -> dict:
-    """The test delivery HiBob sends when a webhook is first configured."""
+    """The test message HiBob sends when you first connect."""
     return {
         "type": "webhook.ping",
         "uuid": str(uuid.uuid4()),
@@ -32,11 +34,10 @@ def ping_event() -> dict:
 
 def employee_hired_event(employee_id: str = "hibob_emp_00417") -> dict:
     """
-    Fires when the HR admin marks a new employee's start in Bob — the
-    HiBob-side event this project's identity resolution has to tie back to
-    the same person Ashby already knows as a candidate/application, and
-    that Remote will eventually know as an employment. See
-    receiver/person_mapping.py.
+    The message HiBob sends when a new person starts.
+
+    It's the same made-up person as in the Ashby messages, but with a different ID. Linking the two is the job
+    of person_mapping.py.
     """
     return {
         "type": "employee.hired",
@@ -57,4 +58,5 @@ def employee_hired_event(employee_id: str = "hibob_emp_00417") -> dict:
 
 
 def extract_event_id(event: dict) -> str:
+    """Finds the message's own ID."""
     return event.get("uuid")

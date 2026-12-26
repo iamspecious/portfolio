@@ -1,45 +1,23 @@
 """
-The centerpiece: what actually happens when delivery fails.
+Shows what happens when a message can't be delivered.
 
-A naive integration treats "the webhook fired" and "the downstream system
-knows about it" as the same fact. They aren't, and the gap between them is
-different for all three platforms:
+What it does: starts a small server that always says "500", which means "something broke here". It sends
+that server one message for each of the three systems, and then explains what each system does next.
 
-  Remote  — a 4xx/5xx response is recorded as DELIVERED. The event is gone
-            from the receiver's perspective. The only way back is the
-            replay endpoint, and only if you know to look.
-  Ashby   — a single response >= 400 (including the initial ping) disables
-            the webhook subscription outright. Every future event stops
-            arriving until a human re-enables it in the admin UI.
-  HiBob   — retries with exponential backoff for up to 3 days, emailing
-            admins at intervals, and deactivates only after three
-            consecutive days with no successful delivery.
+Why it exists: this is the main point of the whole project. The same failure ends three different ways:
+  Remote  counts it as delivered. The message is gone unless you go looking for it.
+  Ashby   can switch the connection off, so nothing more arrives until a person turns it back on.
+  HiBob   keeps trying for three days, and emails someone to say so.
+Code written for one of these will be wrong for the other two.
 
-Same failure (a 500 from the receiver). Three different outcomes: silent
-loss, an immediate full outage, and a three-day grace period. A receiver
-built to one of these models and pointed at the other two is wrong for at
-least two of them.
+What's real and what isn't: the server, the messages and the 500 are real, and marked OBSERVED. If you've
+set a login for Remote, it also makes one real request there. What each system does afterwards comes from its
+public docs (see RESEARCH.md), and is marked DOCUMENTED. We can't make that part happen without a real
+company's account.
 
-What this script actually does, honestly:
-  1. Starts a real local HTTP server that always returns 500 — the
-     "broken receiver" — and sends it a real request per platform, so the
-     500 you see below is a genuine response to a genuine request, not a
-     printed string.
-  2. If REMOTE_CLIENT_ID/REMOTE_CLIENT_SECRET are set, it also makes a
-     real call against the Remote sandbox (fetching an OAuth2 token and
-     listing webhook-events) to demonstrate the parts of Remote's failure
-     model that ARE observable without a fully provisioned sandbox company
-     and a live registered subscription. This is marked OBSERVED.
-  3. Everything about what Ashby and HiBob do next, and what Remote does
-     to an event once its delivery attempt fails, is DOCUMENTED — sourced
-     from each platform's public developer docs (see RESEARCH.md) — not
-     something this script can trigger live, because doing so would mean
-     driving a real company's real webhook subscription into a failure
-     state, which is out of scope for a portfolio demo regardless of
-     which platform it targeted. The distinction is printed inline, not
-     hidden in a comment.
+What it connects to: platforms/remote_client.py, for the one real request.
 
-Run:
+To run it, from the project folder:
   python -m receiver.failure_demo
 """
 
@@ -55,10 +33,14 @@ from receiver.platforms.remote_client import RemoteClient, RemoteAPIError
 
 
 class _AlwaysFiveHundred(BaseHTTPRequestHandler):
+    """A server that's always broken, on purpose."""
+
     def log_message(self, fmt, *args):
+        """Stays quiet, so the demo's own words are easy to read."""
         pass
 
     def do_POST(self):
+        """Reads the message, then says 500."""
         length = int(self.headers.get("Content-Length", 0))
         self.rfile.read(length)
         body = b'{"error": "simulated downstream failure"}'
@@ -70,6 +52,10 @@ class _AlwaysFiveHundred(BaseHTTPRequestHandler):
 
 
 def _start_flaky_receiver():
+    """
+    Starts the broken server on this computer. Port 0 means "pick any free one". It runs in a "thread", which
+    lets it work in the background while the rest of the script carries on.
+    """
     server = HTTPServer(("127.0.0.1", 0), _AlwaysFiveHundred)
     port = server.server_port
     thread = threading.Thread(target=server.serve_forever, daemon=True)
@@ -78,6 +64,7 @@ def _start_flaky_receiver():
 
 
 def _deliver_and_observe(url: str, label: str, sample_payload: dict) -> None:
+    """Sends one real message to the broken server and prints what came back."""
     body = json.dumps(sample_payload).encode("utf-8")
     req = urllib.request.Request(url, data=body, method="POST")
     req.add_header("Content-Type", "application/json")
@@ -91,6 +78,7 @@ def _deliver_and_observe(url: str, label: str, sample_payload: dict) -> None:
 
 
 def _section(title: str):
+    """Prints a title with lines round it."""
     print()
     print("=" * 72)
     print(title)
@@ -98,15 +86,16 @@ def _section(title: str):
 
 
 def run():
+    """Runs the demo: one part for each system, then a table to compare them."""
     config = load_config()
     server, flaky_url = _start_flaky_receiver()
     print(f"Local flaky receiver up at {flaky_url} — every request gets a real HTTP 500.")
 
     try:
-        # ---------------------------------------------------------------
         _section("REMOTE")
         _deliver_and_observe(flaky_url, "Remote", {"id": "evt_demo", "type": "employment.created"})
 
+        # Only if you've set a login for Remote.
         if config.remote_client_id and config.remote_client_secret:
             print("    Credentials present — attempting a live sandbox call ...")
             try:
@@ -134,7 +123,6 @@ def run():
         print("    Silent loss is the failure mode: nothing breaks loudly, nothing pages")
         print("    anyone, the event is just gone unless someone goes looking for it.")
 
-        # ---------------------------------------------------------------
         _section("ASHBY")
         _deliver_and_observe(flaky_url, "Ashby", {"action": "candidateHire", "data": {}})
 
@@ -152,7 +140,6 @@ def run():
         print("    integration's entire event stream with no further attempts and no")
         print("    further warning.")
 
-        # ---------------------------------------------------------------
         _section("HIBOB")
         _deliver_and_observe(flaky_url, "HiBob", {"type": "employee.hired", "payload": {}})
 
@@ -175,7 +162,6 @@ def run():
         print("    it. This is why hibob_client.py never retries a 401/403 (see")
         print("    receiver/platforms/hibob_client.py).")
 
-        # ---------------------------------------------------------------
         _section("SUMMARY")
         print("    Same failure. Three different outcomes:")
         print()
