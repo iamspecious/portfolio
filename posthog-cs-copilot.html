@@ -1,10 +1,28 @@
 <!DOCTYPE html>
+<!-- posthog-cs-copilot.html: helps someone look after PostHog's customers.
+
+     What it does: you paste something a customer wrote, or notes about them, and pick
+     one of four jobs. Triage says how urgent it is and what to do. Draft writes a reply.
+     Escalation decides who else to bring in. Health says how the account is doing.
+
+     Why it exists: it was made for a job application, to show how a customer success
+     manager (CSM, the person who keeps customers happy) could use AI day to day.
+
+     What it connects to: Claude, the AI made by Anthropic, through proxy/worker.js.
+     That's a small go-between, needed because a browser may block a page from calling
+     another website directly. index.html links here. PostHog didn't make this, and it
+     doesn't connect to PostHog.
+
+     The visitor uses their own Claude key. We never save it. It passes through the
+     proxy on its way to Claude. Everything is in this one file: looks first, then the
+     page, then the script. -->
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>PostHog CSM Copilot — Specious Coda Bishop</title>
     <meta name="description" content="A customer success copilot for a PostHog CSM: triage incoming signals, draft responses, plan escalations and assess account health.">
+    <!-- "og:" lines make the preview card that shows when someone shares the link. -->
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="Specious Coda Bishop — Portfolio">
     <meta property="og:title" content="PostHog CSM Copilot — Specious Coda Bishop">
@@ -12,6 +30,8 @@
     <meta property="og:url" content="https://iamspecious.github.io/portfolio/posthog-cs-copilot.html">
     <meta name="twitter:card" content="summary">
     <style>
+        /* The page's colours, each with a name. Change one here and it changes
+           everywhere it's used. */
         :root {
             --bg: #0b0e12;
             --surface: #141a24;
@@ -28,8 +48,12 @@
             --info: #5b9bd5;
         }
 
+        /* Browsers add their own gaps around things. This clears them, so ours are the
+           only ones. "border-box" makes a box's width include its padding and border. */
         * { box-sizing: border-box; margin: 0; padding: 0; }
 
+        /* The whole page is a stack: header, main part, footer. "100vh" means at least
+           as tall as the screen. */
         body {
             background: var(--bg);
             color: var(--text);
@@ -39,6 +63,7 @@
             flex-direction: column;
         }
 
+        /* The strip across the top: title on the left, link home on the right. */
         header {
             background: linear-gradient(135deg, #080b10 0%, #131c2e 50%, #080b10 100%);
             border-bottom: 1px solid var(--border);
@@ -74,6 +99,8 @@
 
         header a:hover { color: var(--text); border-color: var(--accent); }
 
+        /* The main part stretches to fill the gap, so the footer sits at the bottom even
+           when there isn't much on the page. */
         main {
             flex: 1;
             max-width: 880px;
@@ -82,7 +109,7 @@
             width: 100%;
         }
 
-        /* API bar */
+        /* The box for the visitor's Claude key. */
         .api-bar {
             background: var(--surface);
             border: 1px solid var(--border);
@@ -134,7 +161,7 @@
             transition: color 0.2s;
         }
 
-        /* Context panel */
+        /* The box about the customer. */
         .context-panel {
             background: var(--surface);
             border: 1px solid var(--border);
@@ -243,7 +270,7 @@
         .context-notes:focus { outline: none; border-color: var(--accent); }
         .context-notes::placeholder { color: var(--muted); }
 
-        /* Mode tabs */
+        /* The four jobs to pick from. */
         .mode-tabs {
             display: flex;
             gap: 6px;
@@ -271,7 +298,7 @@
             color: var(--accent-light);
         }
 
-        /* Signal input */
+        /* The big box for what the customer said. */
         .signal-input {
             width: 100%;
             background: var(--surface);
@@ -290,7 +317,7 @@
         .signal-input:focus { outline: none; border-color: var(--accent); }
         .signal-input::placeholder { color: var(--muted); }
 
-        /* Action row */
+        /* The row with the main button, the status text and the clear button. */
         .action-row {
             display: flex;
             align-items: center;
@@ -333,7 +360,7 @@
             color: var(--muted);
         }
 
-        /* Error banner */
+        /* The red box for problems. */
         .error-banner {
             display: none;
             background: rgba(230, 57, 70, 0.1);
@@ -349,6 +376,7 @@
         /* Spinner */
         @keyframes spin { to { transform: rotate(360deg); } }
 
+        /* A small ring that turns while we wait for an answer. */
         .spinner {
             display: inline-block;
             width: 11px;
@@ -359,10 +387,11 @@
             animation: spin 0.7s linear infinite;
         }
 
-        /* Results */
+        /* The answer. Hidden until there is one. */
         .results-panel { display: none; }
         .results-panel.visible { display: block; }
 
+        /* One part of the answer, with a small coloured heading. */
         .result-section {
             background: var(--surface);
             border: 1px solid var(--border);
@@ -404,7 +433,7 @@
             margin-bottom: 4px;
         }
 
-        /* Red flags section */
+        /* Warning signs stand out from the rest. */
         .result-section.redflag {
             border-color: rgba(230, 57, 70, 0.35);
             background: rgba(230, 57, 70, 0.05);
@@ -412,7 +441,7 @@
 
         .result-section.redflag h3 { color: #f08090; }
 
-        /* Draft/handoff sections */
+        /* Messages ready to send, each with a copy button. */
         .result-section.draft { border-color: rgba(91, 155, 213, 0.3); }
 
         .draft-text {
@@ -427,6 +456,7 @@
             font-family: 'Georgia', serif;
         }
 
+        /* The small copy button. It says "copied" for two seconds after a click. */
         .copy-btn {
             margin-left: auto;
             background: transparent;
@@ -442,7 +472,7 @@
 
         .copy-btn:hover { color: var(--text); border-color: var(--accent); }
 
-        /* Badges */
+        /* Small coloured labels beside a heading, such as "High" or "Yellow". */
         .badge-signal {
             display: inline-block;
             font-size: 0.7rem;
@@ -501,7 +531,7 @@
             border: 1px solid rgba(91, 155, 213, 0.3);
         }
 
-        /* Raw fallback */
+        /* A plain version, for an answer that isn't laid out the way we asked. */
         .raw-output {
             font-size: 0.86rem;
             line-height: 1.7;
@@ -557,6 +587,7 @@
             margin-top: 20px;
         }
 
+        /* The line at the very bottom. */
         footer {
             text-align: center;
             padding: 20px;
@@ -589,6 +620,8 @@
 
 <main>
 
+    <!-- Where the visitor pastes their own Claude key. type="password" shows dots, so
+         nobody can read it over their shoulder. -->
     <div class="api-bar">
         <label>api key</label>
         <input type="password" id="apiKey" placeholder="sk-ant-..." autocomplete="off" />
@@ -599,6 +632,8 @@
         <span id="modelHint" class="model-hint">haiku: fast and sufficient for most signals</span>
     </div>
 
+    <!-- What we know about the customer. All optional, but it makes the answer fit better.
+         ARR means what they pay in a year. Tenure means how long they've been a customer. -->
     <div class="context-panel">
         <div class="panel-label">// customer context <span class="optional">— optional, adds precision</span></div>
 
@@ -646,6 +681,7 @@
         <textarea id="contextNotes" class="context-notes" rows="2" placeholder="Key context: renewal date, ongoing issue, champion name, anything the tool should know..."></textarea>
     </div>
 
+    <!-- The four jobs. data-mode is the name the script knows each one by. -->
     <div class="mode-tabs">
         <button class="mode-tab active" data-mode="triage" onclick="setMode('triage')">Triage + Next Action</button>
         <button class="mode-tab" data-mode="draft" onclick="setMode('draft')">Draft Response</button>
@@ -673,6 +709,7 @@
     built for PostHog CSM role · powered by Claude · anthropic-proxy.work-specious.workers.dev · no data stored
 </footer>
 
+<!-- "Are you sure?" box. It shows before using the model that costs more. -->
 <div id="costOverlay" class="overlay">
     <div class="modal">
         <h3>Sonnet 4.6 — confirm cost</h3>
@@ -687,13 +724,17 @@
 </div>
 
 <script>
+    // Where we send requests, and the most text each model gets, counted in letters.
+    // Anything longer is cut off, with a note to say so.
     const PROXY = 'https://anthropic-proxy.work-specious.workers.dev';
     const HAIKU_HARD  = 15000;
     const SONNET_HARD = 25000;
     const TRUNCATION_NOTE = '\n\n[Signal truncated for length]';
 
+    // Which of the four jobs is picked.
     let currentMode = 'triage';
 
+    // The hint in the empty box, one for each job.
     const PLACEHOLDERS = {
         triage:     'Paste anything — Slack message, email, support ticket, usage note, call summary...',
         draft:      'Paste the message you need to respond to — Slack, email, support ticket...',
@@ -701,12 +742,14 @@
         health:     'Paste usage signals, recent comms, renewal notes, account history — anything available for this account...'
     };
 
+    // Switches job: lights up its tab and changes the hint.
     function setMode(mode) {
         currentMode = mode;
         document.querySelectorAll('.mode-tab').forEach(t => t.classList.toggle('active', t.dataset.mode === mode));
         document.getElementById('signal').placeholder = PLACEHOLDERS[mode];
     }
 
+    // Says when each model is worth using.
     function updateModelHint() {
         const model = document.getElementById('modelSelect').value;
         const hint  = document.getElementById('modelHint');
@@ -719,6 +762,8 @@
         }
     }
 
+    // Turns the customer form into a few lines of text for Claude. Anything left empty is
+    // left out.
     function buildContext() {
         const typeVal  = document.querySelector('input[name="custType"]:checked')?.value || 'sales';
         const arr      = document.getElementById('arrTier').value;
@@ -740,6 +785,8 @@
         return '\n\nCUSTOMER CONTEXT:\n' + parts.join('\n');
     }
 
+    // What Claude needs to know whichever job it is: what PostHog sells, what kinds of
+    // customer it has, and the warning signs to look for.
     const BASE_PROMPT = `You are a Customer Success copilot for PostHog (posthog.com), the open-source product analytics platform. You assist a CSM who manages 25–40 accounts in the $20k–$100k+ ARR range. Your role is to reduce cognitive load — the CSM is spinning plates across a large book of business and needs precise, actionable outputs, not vague guidance.
 
 PostHog's core product suite:
@@ -770,6 +817,8 @@ Red flags that should always be surfaced:
 - A core feature the customer relies on has a known bug, limitation, or is being deprecated
 - Renewal within 90 days combined with any negative signal — even a small one`;
 
+    // Extra instructions for each job. Every one lists the exact headings to answer under.
+    // renderOutput, below, looks for those headings, so change both together.
     const MODE_PROMPTS = {
         triage: `
 
@@ -863,10 +912,14 @@ Numbered list of 2–4 specific actions the CSM should take in the next 30 days.
 No preamble. Exactly these four sections.`
     };
 
+    // Joins the two: what's always true, then the job in hand.
     function buildSystemPrompt(mode) {
         return BASE_PROMPT + (MODE_PROMPTS[mode] || MODE_PROMPTS.triage);
     }
 
+    // Guesses what the bigger model will cost, in US dollars. About four letters make one
+    // token (a chunk of text). Our own instructions add about 1,400. Prices are per
+    // million tokens, and they change, so check them now and then.
     function estimateCost(inputLength) {
         const inputTokens  = Math.ceil(inputLength / 4) + 1400;
         const outputTokens = 500;
@@ -874,6 +927,9 @@ No preamble. Exactly these four sections.`
         return cost < 0.01 ? '< $0.01' : `~$${cost.toFixed(3)}`;
     }
 
+    // Shows the "are you sure?" box and waits for an answer. A Promise is JavaScript's way
+    // of saying "I'll have the answer later". Here it's true for "proceed" or false for
+    // "cancel".
     function confirmSonnetCost(inputLength) {
         return new Promise(resolve => {
             document.getElementById('modalCostText').textContent = estimateCost(inputLength);
@@ -892,6 +948,8 @@ No preamble. Exactly these four sections.`
         });
     }
 
+    // The main button. It checks the form, sends everything to Claude and shows the answer.
+    // "async" and "await" mean "wait for the reply before going on".
     async function analyse() {
         const apiKey   = document.getElementById('apiKey').value.trim();
         const signal   = document.getElementById('signal').value.trim();
@@ -903,6 +961,7 @@ No preamble. Exactly these four sections.`
 
         errEl.style.display = 'none';
 
+        // Check we have what we need before sending anything.
         if (!apiKey) return showError('Enter your Anthropic API key above.');
         if (!apiKey.startsWith('sk-ant-')) return showError('API key looks wrong — Anthropic keys start with sk-ant-. Check you\'ve pasted the full key.');
         if (!signal)  return showError('Paste a customer signal to analyse.');
@@ -913,6 +972,7 @@ No preamble. Exactly these four sections.`
             if (!ok) return;
         }
 
+        // Cut off very long text, saving room for the note, then add the customer details.
         const hardLimit = model === 'claude-sonnet-4-6' ? SONNET_HARD : HAIKU_HARD;
         const processed = signal.length > hardLimit
             ? signal.slice(0, hardLimit - TRUNCATION_NOTE.length) + TRUNCATION_NOTE
@@ -925,6 +985,7 @@ No preamble. Exactly these four sections.`
         results.classList.remove('visible');
 
         try {
+            // Send it to Claude, through our proxy (see the note at the top).
             const resp = await fetch(PROXY, {
                 method: 'POST',
                 headers: {
@@ -941,6 +1002,7 @@ No preamble. Exactly these four sections.`
                 })
             });
 
+            // Something went wrong. Turn the error number into words that help.
             if (!resp.ok) {
                 const err = await resp.json().catch(() => ({}));
                 const msg = err.error?.message || '';
@@ -959,6 +1021,7 @@ No preamble. Exactly these four sections.`
 
         } catch (err) {
             console.error(err);
+            // A TypeError here usually means the request never got out, so we say so.
             if (err instanceof TypeError) {
                 showError('Network error — request failed before reaching the API. Check for extensions blocking the proxy, a VPN, or a firewall. Open the browser console (F12) for details.');
             } else {
@@ -970,6 +1033,9 @@ No preamble. Exactly these four sections.`
         }
     }
 
+    // Turns Claude's reply into the coloured sections on the page. We asked for headings
+    // that start with "##", so we cut the reply up at each one. If there aren't any, we
+    // show the whole reply as plain text.
     function renderOutput(text, mode) {
         const parts = text.split(/^## /m).filter(Boolean);
         if (parts.length < 2) {
@@ -988,6 +1054,8 @@ No preamble. Exactly these four sections.`
             const firstLine = body.split('\n')[0]?.trim() || '';
             const fl = firstLine.toLowerCase();
 
+            // For some sections, the first line is a short answer such as "High". Show
+            // that as a coloured label by the heading, and take it out of the text below.
             if (title === 'Signal Type') {
                 badge = `<span class="badge-signal">${esc(firstLine)}</span>`;
                 body  = body.split('\n').slice(1).join('\n').trim();
@@ -1013,6 +1081,8 @@ No preamble. Exactly these four sections.`
                 sectionClass = 'redflag';
             }
 
+            // Anything meant to be sent gets a copy button. It's shown exactly as
+            // written, so what you see is what you copy.
             const isDraft = (title === 'Draft' || title === 'Internal Handoff' || title === 'Customer Message');
             if (isDraft) {
                 sectionClass = 'draft';
@@ -1027,6 +1097,8 @@ No preamble. Exactly these four sections.`
         }).join('');
     }
 
+    // Lays out one section. A line starting with a dash or a number becomes part of a
+    // list. Any other line becomes a paragraph. **Stars** become bold.
     function renderBody(body) {
         const rows = body.split('\n').map(line => {
             const t = line.trim();
@@ -1042,6 +1114,7 @@ No preamble. Exactly these four sections.`
             : rows;
     }
 
+    // Copies a message, and says if it worked for two seconds.
     function copyText(btn) {
         navigator.clipboard.writeText(btn.dataset.text).then(() => {
             btn.textContent = 'copied!';
@@ -1052,12 +1125,14 @@ No preamble. Exactly these four sections.`
         });
     }
 
+    // Shows a problem in the red box, in plain words.
     function showError(msg) {
         const el = document.getElementById('errorBanner');
         el.textContent = msg;
         el.style.display = 'block';
     }
 
+    // Empties the form and hides the answer.
     function clearAll() {
         document.getElementById('signal').value = '';
         document.getElementById('contextNotes').value = '';
@@ -1066,6 +1141,9 @@ No preamble. Exactly these four sections.`
         document.getElementById('statusText').textContent = '';
     }
 
+    // Three small helpers. "esc" makes text safe to put on the page. Without it, a "<" would
+    // be read as code. "escAttr" also makes it safe inside quote marks. "cap" turns the first
+    // letter into a capital.
     const esc     = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
     const escAttr = s => esc(s).replace(/"/g,'&quot;');
     const cap     = s => s.charAt(0).toUpperCase() + s.slice(1);
