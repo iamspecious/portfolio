@@ -1,9 +1,25 @@
+# _config.yml: settings for how GitHub turns this repo into a website.
+#
+# What it does: GitHub Pages is GitHub's free website hosting. Before it puts
+# the site live, it runs a tool called Jekyll, which turns markdown files (plain
+# text with simple marks) into web pages. This file tells Jekyll what to do.
+#
+# Why it exists: to pick a look for those pages, and to keep working files off
+# the site.
+#
+# What it connects to: every file in the repo. Ordinary pages like index.html
+# go live as they are.
+
+# A ready-made look called "hacker", for pages made from markdown. The plugin
+# below it is a small add-on that lets Jekyll fetch that look from GitHub.
 remote_theme: pages-themes/hacker@v0.2.0
 plugins:
-- jekyll-remote-theme # add this line to the plugins list if you already have one
+- jekyll-remote-theme
 
-# Kept in the repo, not built into pages: Vol. 2's earlier version and
-# Vols. 2 to 6's working files, and the crisis playbook's dev log. Linked from each page footer to GitHub instead.
+# Files to keep in the repo but off the site. They're the playbooks' working
+# files: dev logs, research notes, sources, change lists, and Vol. 2's first
+# draft. Each playbook page links to its dev log on GitHub instead.
+# Vol. 1's dev log isn't in this list. Reason unknown.
 exclude:
 - people-practice-playbook/vol-2/people-practice-playbook-vol2-v0.1.md
 - people-practice-playbook/vol-2/CHANGELOG.md

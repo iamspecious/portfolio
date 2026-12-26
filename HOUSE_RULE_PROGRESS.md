@@ -25,7 +25,7 @@ This file tracks the work of bringing the repo up to the house rule in [`CLAUDE.
 - [x] `portfolio.css`: **passes**
 - [x] `index.html`, the script at the bottom: **passes**
 - [x] `index.html`, the page itself: **passes**
-- [ ] `_config.yml` (site build settings): **partly**. Doesn't say what the theme lines do.
+- [x] `_config.yml` (site build settings): **passes**
 - [ ] `proxy/worker.js`: **partly**. Says why it exists, but assumes you know what CORS and a preflight are.
 
 ### Tools that check the site
