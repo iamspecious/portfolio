@@ -1,16 +1,23 @@
-/* portfolio-search.css — Portfolio Search
-   Styles for the site-wide search bar and results panel injected into
-   #pfs-root by portfolio-search.js. Scoped to .pfs- / #pfs- so it can't
-   collide with anything else on the page.
-*/
+/* portfolio-search.css: the look of the search bar and its list of results.
 
-/* Reserve the bar's height before the script fills it, so the page doesn't
-   jump down when the search bar appears. The bar's 16px top margin overlaps
-   the tagline's bottom margin either way, so only the height is reserved. */
+   What it does: styles the box you type in, the list that drops down, and the
+   flash on the item you jump to.
+
+   Why it exists: it keeps the search styles apart from the rest of the site.
+   Every name starts with "pfs" (portfolio search), so nothing here changes
+   anything else.
+
+   What it connects to: portfolio-search.js builds these parts inside the
+   pfs-root box in index.html. index.html loads this file.
+
+   First rule: the script takes a moment to add the bar. This keeps an empty
+   space of the same height until then, so the page doesn't jump down. The gap
+   above the bar isn't counted, because it overlaps the gap under the tagline. */
 #pfs-root {
     min-height: 40.625px;
 }
 
+/* The search bar's place: centred, and not too wide. */
 .pfs-search {
     position: relative;
     max-width: 480px;
@@ -18,6 +25,9 @@
     text-align: left;
 }
 
+/* Holds the box and the small signs inside it. "::before" adds the magnifying
+   glass without any extra HTML. "pointer-events: none" lets clicks pass through
+   it to the box. */
 .pfs-input-wrap {
     position: relative;
     display: flex;
@@ -34,6 +44,8 @@
     pointer-events: none;
 }
 
+/* The box you type in. The big space on the left leaves room for the magnifying
+   glass, and on the right for the "/" hint. */
 .pfs-input {
     width: 100%;
     background: #161b22;
@@ -48,14 +60,19 @@
 
 .pfs-input::placeholder { color: #8b949e; }
 
+/* "focus" means you've clicked into the box or reached it with the keyboard. The
+   purple glow shows it's ready for typing. */
 .pfs-input:focus {
     outline: none;
     border-color: #6e40c9;
     box-shadow: 0 0 0 3px rgba(110, 64, 201, 0.25);
 }
 
+/* Hides the small x that some browsers add to search boxes. */
 .pfs-input::-webkit-search-cancel-button { display: none; }
 
+/* The "/" shortcut hint. The rule after it hides the hint once you're in the box
+   or have typed something, when it would only get in the way. */
 .pfs-kbd {
     position: absolute;
     right: 12px;
@@ -72,6 +89,8 @@
 .pfs-input:focus ~ .pfs-kbd,
 .pfs-input:not(:placeholder-shown) ~ .pfs-kbd { display: none; }
 
+/* The list of results. It floats over the page (z-index 1050 puts it on top) and
+   scrolls if it's long. Digital Spec's panel is at 1060, so it covers this one. */
 .pfs-panel {
     position: absolute;
     top: calc(100% + 8px);
@@ -88,6 +107,7 @@
     text-align: left;
 }
 
+/* The line saying how many results there are, then the name of each group. */
 .pfs-count {
     font-size: 0.7rem;
     color: #8b949e;
@@ -103,6 +123,8 @@
     padding: 8px 10px 4px;
 }
 
+/* One result. pfs-active is the one picked out with the arrow keys, and it looks
+   the same as pointing at a row with the mouse. */
 .pfs-result {
     display: flex;
     align-items: flex-start;
@@ -122,6 +144,8 @@
     background: #21262d;
 }
 
+/* The small coloured label that says what type of work it is. Each type has its
+   own colour. */
 .pfs-type-badge {
     flex: 0 0 auto;
     font-size: 0.62rem;
@@ -139,6 +163,8 @@
 .pfs-type-case-study { background: #1a2f4a; color: #79c0ff; }
 .pfs-type-work       { background: #2a1a3a; color: #cba6f7; }
 
+/* The title and summary beside the label. "min-width: 0" lets long text wrap
+   onto a new line and not push the row wider. */
 .pfs-result-body {
     display: flex;
     flex-direction: column;
@@ -158,6 +184,7 @@
     line-height: 1.4;
 }
 
+/* The words you typed, picked out in the results. */
 .pfs-mark {
     background: rgba(110, 64, 201, 0.35);
     color: #e6edf3;
@@ -165,6 +192,7 @@
     padding: 0 1px;
 }
 
+/* The message when nothing matches. */
 .pfs-empty {
     font-size: 0.8rem;
     color: #8b949e;
@@ -172,9 +200,9 @@
     line-height: 1.5;
 }
 
-/* Flash applied to the destination element after a jump.
-   scroll-margin-top keeps the heading clear of the viewport edge when
-   scrollIntoView({block:'start'}) lands on it — see portfolio-search.js. */
+/* The flash on an item after you jump to it: a purple glow that fades over about
+   two seconds. scroll-margin-top leaves a little space above the item, so its
+   heading isn't tight against the top of the screen. */
 .pfs-highlight {
     animation: pfs-flash 2.2s ease-out;
     border-radius: 6px;
@@ -186,6 +214,8 @@
     100% { box-shadow: 0 0 0 3px rgba(110, 64, 201, 0); background-color: transparent; }
 }
 
+/* Some people set their device to reduce movement. For them, a plain purple
+   outline replaces the fading glow. */
 @media (prefers-reduced-motion: reduce) {
     .pfs-highlight {
         animation: none;
@@ -194,6 +224,7 @@
     }
 }
 
+/* On phones, leave a small gap at each side. */
 @media (max-width: 560px) {
     .pfs-search { max-width: 92%; }
 }
