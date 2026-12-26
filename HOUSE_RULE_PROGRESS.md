@@ -144,7 +144,7 @@ Not fixed in Phase 3. "Tested" means seen happening.
 20. **Support Triage: Clear doesn't reset everything.** The letter count, the prices and the automatic switch to the dearer model all stay. Tested.
 21. **Three AI tools can still choke on a pasted key.** Hidden characters in a key make the browser refuse to send it. Four tools clean the key first. `faq-chatbot.html`, `support-triage.html` and `posthog-cs-copilot.html` don't.
 22. **Playbook Vols. 2 and 3 have quotes with no quote styling.** They look like ordinary text. The other volumes have it.
-23. **Seven white cards on the Working with Spec tab.** They're left over from the light theme. The dark one never covered them. In the same way, the dark theme painted over the purple edge on three other kinds of card (`.about-card`, `.layer-card`, `.highlight-card`), which may not have been meant.
+23. **Cards the dark theme got wrong.** Seven on the Working with Spec tab stayed white. Fixed in Phase 4. Still open: it painted over the purple edge on three other kinds of card (`.about-card`, `.layer-card`, `.highlight-card`), which may not have been meant.
 
 ## Could be simpler
 
