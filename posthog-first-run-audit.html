@@ -1,9 +1,22 @@
 <!DOCTYPE html>
+<!-- posthog-first-run-audit.html: a report on setting up PostHog for the first time.
+
+     What it does: describes what was confusing along the way: seven findings, four problems reported
+     to PostHog, and one suggested fix to their docs. Links go to the real reports.
+
+     Why it exists: to show how Spec notices problems and writes them up usefully.
+
+     What it connects to: the main site, index.html, which links here from its Projects tab.
+     Nothing else. It has no script, so it can't break in complicated ways.
+
+     The styles come first, then the document itself. The other writing samples in this folder use
+     much the same styles, and each page keeps its own copy so it works alone. -->
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>PostHog First-Run Audit — Specious Coda Bishop</title>
+    <!-- "og:" lines make the preview card that shows when someone shares the link. -->
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="Specious Coda Bishop — Portfolio">
     <meta property="og:title" content="PostHog First-Run Audit — Specious Coda Bishop">
@@ -12,8 +25,11 @@
     <meta name="twitter:card" content="summary">
     <meta name="description" content="A live, first-time install of PostHog on a static site — seven findings, four issues filed, one docs PR.">
     <style>
+        /* Browsers add their own gaps around things. This clears them, so ours are the only ones.
+           "border-box" makes a box's width include its padding and border. */
         * { box-sizing: border-box; margin: 0; padding: 0; }
 
+        /* The dark background and main font for the whole page. */
         body {
             background: #0d1117;
             color: #c9d1d9;
@@ -22,12 +38,14 @@
             font-size: 15px;
         }
 
+        /* Keeps the text in a narrow column in the middle. Long lines are hard to read. */
         .doc-container {
             max-width: 760px;
             margin: 0 auto;
             padding: 40px 24px 80px;
         }
 
+        /* The link back to this page's card on the main site. */
         .back-link {
             color: #b392f0;
             text-decoration: none;
@@ -39,6 +57,7 @@
         }
         .back-link:hover { color: #d2b3ff; }
 
+        /* The top of the page: a small label, the title, and a line about what it is. */
         .doc-header {
             border-bottom: 2px solid #30363d;
             padding-bottom: 28px;
@@ -75,6 +94,7 @@
             color: #6e7681;
         }
 
+        /* The main text. "article" means these only apply to the report, not to the header. */
         article p {
             font-size: 0.92rem;
             color: #c9d1d9;
@@ -98,6 +118,7 @@
         article a { color: #b392f0; }
         article a:hover { color: #d2b3ff; }
 
+        /* A line pulled out in large type. */
         .quote-strip {
             background: #161b22;
             border: 1px solid #30363d;
@@ -113,6 +134,7 @@
             color: #d2c7ea;
         }
 
+        /* Links to the problems reported to PostHog. */
         .issue-refs {
             margin: 14px 0 4px;
             padding-left: 0;
@@ -130,6 +152,7 @@
         }
         .issue-refs a:hover { text-decoration: underline; }
 
+        /* The box of links that back up what the report says. */
         .evidence {
             margin-top: 56px;
             background: #161b22;
@@ -181,6 +204,7 @@
             color: #8b949e;
         }
 
+        /* A small coloured dot next to a report. */
         .status-dot {
             display: inline-block;
             width: 6px;
