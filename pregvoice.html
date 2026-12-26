@@ -1,10 +1,23 @@
 <!DOCTYPE html>
+<!-- pregvoice.html: research and build notes for PregVoice.
+
+     What it does: explains an idea for an app that lets blind people read a pregnancy test by
+     themselves. It covers the problem, the risks, privacy, sounds and vibrations, and what's been
+     learned so far. The app itself isn't on this page, only the thinking behind it.
+
+     Why it exists: to show the research and the decisions, and the reasons for them.
+
+     What it connects to: the main site, index.html, which links here. tools/devlogs.py keeps the dev
+     log near the bottom tidy. Don't put comments between its entries, because that script deletes them.
+
+     The styles come first, then the page, then a tiny script for the dev log's button. -->
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>PregVoice — Research &amp; Devlog</title>
     <meta name="description" content="Research and dev log for PregVoice: letting blind and visually impaired people read a pregnancy test independently, through on-device ML, audio and haptics.">
+    <!-- "og:" lines make the preview card that shows when someone shares the link. -->
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="Specious Coda Bishop — Portfolio">
     <meta property="og:title" content="PregVoice — Research &amp; Devlog">
@@ -12,6 +25,7 @@
     <meta property="og:url" content="https://iamspecious.github.io/portfolio/pregvoice.html">
     <meta name="twitter:card" content="summary">
     <style>
+        /* The page's colours, each with a name. Change one here and it changes everywhere. */
         :root {
             --bg: #0a0d0f;
             --surface: #111518;
@@ -26,8 +40,11 @@
             --text-dim: #8a9ba5;
         }
 
+        /* Browsers add their own gaps around things. This clears them, so ours are the only ones.
+           "border-box" makes a box's width include its padding and border. */
         * { box-sizing: border-box; margin: 0; padding: 0; }
 
+        /* The dark background and main font for the whole page. */
         body {
             background: var(--bg);
             color: var(--text);
@@ -37,8 +54,10 @@
             padding: 40px 20px 80px;
         }
 
+        /* Keeps the text in a column in the middle. Long lines are hard to read. */
         .container { max-width: 820px; margin: 0 auto; }
 
+        /* The link back to this page's card on the main site. */
         .back-link {
             display: inline-block;
             color: var(--muted);
@@ -125,7 +144,7 @@
         }
         .problem-block p { margin-bottom: 10px; font-size: 15px; }
 
-        /* ── Layer cards ── */
+        /* The three layers of the idea, as cards. Each has a label for how far along it is. */
         .layer-grid {
             display: grid;
             grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
@@ -187,7 +206,8 @@
         .constraint-card h4 { font-size: 13px; font-weight: 600; color: #eaf4f8; margin-bottom: 6px; }
         .constraint-card p  { font-size: 12px; color: var(--text-dim); margin: 0; line-height: 1.5; }
 
-        /* ── Risk table ── */
+        /* A table of what could go wrong. The colours go from red (critical) to green (low). The
+           wrapper lets it scroll sideways on a phone. */
         .risk-wrapper {
             background: var(--surface);
             border: 1px solid var(--border);
@@ -227,7 +247,7 @@
         .sev-medium   { color: #a07fd4; font-weight: 700; font-size: 10px; letter-spacing: 0.05em; text-transform: uppercase; }
         .sev-low      { color: #5dbb8a; font-weight: 700; font-size: 10px; letter-spacing: 0.05em; text-transform: uppercase; }
 
-        /* ── Privacy flow ── */
+        /* What happens to the camera picture, step by step. */
         .privacy-flow {
             background: var(--surface);
             border: 1px solid var(--border);
@@ -254,6 +274,7 @@
         .step-content h4 { font-size: 13px; font-weight: 600; color: #eaf4f8; margin-bottom: 4px; }
         .step-content p  { font-size: 12.5px; color: var(--text-dim); margin: 0; line-height: 1.5; }
 
+        /* Choices, each with a label: on by default, optional, or never. */
         .audio-options {
             display: grid;
             grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
@@ -279,7 +300,7 @@
         .audio-option h4 { font-size: 13px; font-weight: 600; color: #eaf4f8; margin-bottom: 5px; }
         .audio-option p  { font-size: 12px; color: var(--text-dim); margin: 0; line-height: 1.5; }
 
-        /* ── Haptic table ── */
+        /* The vibration patterns. "Haptic" means something you feel. */
         .haptic-table {
             width: 100%;
             border-collapse: collapse;
@@ -327,7 +348,7 @@
         .ethics-card h4 { font-size: 13px; font-weight: 600; color: #eaf4f8; margin-bottom: 6px; }
         .ethics-card p  { font-size: 12px; color: var(--text-dim); margin: 0; line-height: 1.5; }
 
-        /* ── Language grid ── */
+        /* The languages it should speak. The ones to do first stand out. */
         .lang-note {
             background: var(--surface);
             border: 1px solid var(--border);
@@ -352,7 +373,7 @@
         .lang-chip .lang-native { font-size: 11px; color: var(--muted); display: block; }
         .lang-chip .lang-status { font-size: 10px; color: var(--accent2); display: block; margin-top: 4px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; }
 
-        /* ── Framework comparison ── */
+        /* The tools that were considered. The chosen one stands out. */
         .framework-grid {
             display: grid;
             grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
@@ -401,7 +422,8 @@
         .cost-zero { color: var(--accent2); }
         .cost-small { color: var(--warm); }
 
-        /* ── Devlog ── */
+        /* The dev log: running notes on what was tried and why. The small coloured tags say what kind of
+           note it is. */
         .devlog {
             background: var(--surface);
             border: 1px solid var(--border);
@@ -498,6 +520,7 @@
         }
         .page-footer a { color: var(--muted); text-decoration: none; }
         .page-footer a:hover { color: var(--accent); }
+        /* Older notes are hidden until you press the button. */
         .devlog-overflow { display: none; }
         .devlog-overflow.open { display: block; }
         .devlog-toggle {
@@ -1481,7 +1504,8 @@
 
 </div>
 <script>
-    // Dev log: older entries sit behind a "+ show N older entries" button.
+    // Shows or hides the older dev log entries when the button is pressed. It counts them, so the button
+    // always says the right number. The hidden part is always the next thing after the button.
     function toggleDevlog(btn) {
         const overflow = btn.nextElementSibling;
         const isOpen = overflow.classList.toggle('open');

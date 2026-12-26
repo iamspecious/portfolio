@@ -71,7 +71,7 @@ This file tracks the work of bringing the repo up to the house rule in [`CLAUDE.
 
 These are writing samples. Only the page code needs comments. The words stay as they are.
 
-- [ ] `pregvoice.html`: **partly**
+- [x] `pregvoice.html`: **passes**
 - [ ] `posthog-first-run-audit.html`: **fails**
 - [ ] `support-guide.html`, `technical-writing-portfolio.html`: **partly**
 - [ ] `cat-api-documentation.html`: **partly**
