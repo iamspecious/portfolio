@@ -1,28 +1,44 @@
-/* ══════════════════════════════════════════════════════
-   Front Door Overlay — Digital Spec
-   Additive only; no existing styles overridden.
-══════════════════════════════════════════════════════ */
+/* front-door.css: the look of Digital Spec, the chat-style guide.
 
-/* ── Overlay shell ── */
+   What it does: styles the panel that opens over the page, the chat messages,
+   the buttons and cards, and the small corner button that brings it back.
+
+   Why it exists: it keeps the guide's styles apart from the rest of the site.
+   Every name starts with "fd" (front door), so nothing here touches the page
+   underneath.
+
+   What it connects to: front-door.js builds the parts and adds or removes
+   style names such as fd-collapsed (closed). This file decides what each of
+   those looks like. index.html loads both.
+
+   Three things to know when reading it:
+   - "#name" styles the one part with that name. ".name" styles every part of
+     that kind.
+   - z-index decides what sits on top. A higher number is nearer to you.
+   - "transition" makes a change happen gradually instead of all at once. */
+
+/* The layer that covers the whole screen and holds the panel. */
 #fd-overlay {
   position: fixed;
   inset: 0;
   z-index: 1060;
   display: flex;
-  /* Pinned near the top rather than centred: the panel grows as each
-     message's buttons appear, and a centred panel would move up each time. */
+  /* The panel sits near the top, not in the middle. It grows as each
+     message's buttons appear, and a centred panel would jump up each time. */
   align-items: flex-start;
   justify-content: center;
   padding: 16px;
   padding-top: 8vh;
-  /* pointer-events blocked while collapsed */
 }
 
+/* When closed, the layer is still there but invisible. This lets clicks pass
+   through it to the page. */
 #fd-overlay.fd-collapsed {
   pointer-events: none;
 }
 
-/* ── Backdrop ── */
+/* The dark, slightly blurred sheet behind the panel. It draws the eye to the
+   panel. "-webkit-" is the same setting under the name Safari uses. */
 #fd-backdrop {
   position: absolute;
   inset: 0;
@@ -37,7 +53,8 @@
   pointer-events: none;
 }
 
-/* ── Panel ── */
+/* The panel itself. It never gets taller than the screen. Its contents scroll
+   instead. The same transition is used for opening and closing. */
 #fd-panel {
   position: relative;
   z-index: 1;
@@ -52,29 +69,33 @@
   box-shadow:
     0 0 0 1px rgba(110, 64, 201, 0.18),
     0 24px 64px rgba(0, 0, 0, 0.65);
-  /* Transition drives both open and collapse */
   transition:
     opacity 0.28s cubic-bezier(0.16, 1, 0.3, 1),
     transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
+/* Closed: see-through, slightly lower and slightly smaller. Moving from this to
+   the normal look is what makes it appear to rise into place. */
 #fd-overlay.fd-collapsed #fd-panel {
   opacity: 0;
   transform: translateY(14px) scale(0.97);
   pointer-events: none;
 }
 
-/* Suppress transitions during the instant-collapse on page restore */
+/* Switches off the movement when the page loads with the panel already closed. */
 #fd-overlay.fd-no-transition #fd-panel,
 #fd-overlay.fd-no-transition #fd-backdrop { transition: none; }
 
+/* Some people set their device to reduce movement, because it can make them feel
+   ill. For them, nothing slides or fades. */
 @media (prefers-reduced-motion: reduce) {
   #fd-panel,
   #fd-backdrop,
   #fd-tab { transition: none !important; }
 }
 
-/* ── Header ── */
+/* The bar along the top of the panel: the round "dS" badge, the name, and the
+   buttons. It stays put while the chat scrolls. */
 #fd-header {
   display: flex;
   align-items: center;
@@ -110,6 +131,7 @@
   user-select: none;
 }
 
+/* If there's no room for the name, it ends in "..." and doesn't wrap. */
 #fd-speaker-name {
   font-size: 0.85rem;
   font-weight: 700;
@@ -119,7 +141,10 @@
   text-overflow: ellipsis;
 }
 
-/* ── Persistent header controls ── */
+/* The header buttons that are always there: "Skip to everything", "Talk to Spec"
+   and the minus sign. ":hover" is the look when a mouse is over a button.
+   ":focus-visible" is the look when someone reaches it with the keyboard. The
+   outline shows them where they are, so don't remove it. */
 #fd-persistent {
   display: flex;
   align-items: center;
@@ -166,7 +191,7 @@
   outline-offset: 2px;
 }
 
-/* ── Minimise button ── */
+/* The minus sign that closes the panel. */
 .fd-minimize-btn {
   display: inline-flex;
   align-items: center;
@@ -195,7 +220,7 @@
   outline-offset: 2px;
 }
 
-/* ── Scroll container ── */
+/* The part that scrolls: the chat, then the buttons or cards under it. */
 #fd-scroll {
   flex: 1;
   overflow-y: auto;
@@ -212,7 +237,9 @@
   #fd-scroll { scroll-behavior: auto; }
 }
 
-/* ── Dialogue area ── */
+/* The chat messages. Digital Spec's are grey and on the left. The visitor's are
+   purple and on the right, like a messaging app. One corner of each is squarer,
+   to look like a speech bubble's tail. */
 #fd-dialogue {
   display: flex;
   flex-direction: column;
@@ -246,7 +273,7 @@
   font-style: italic;
 }
 
-/* ── Option buttons ── */
+/* The answer buttons under a message. */
 #fd-interaction {
   flex-shrink: 0;
 }
@@ -284,13 +311,15 @@
   outline-offset: 2px;
 }
 
+/* Buttons are switched off once one is pressed. This fades them. */
 .fd-option:disabled {
   opacity: 0.4;
   cursor: default;
   pointer-events: none;
 }
 
-/* ── Lane result cards ── */
+/* The cards for a lane's results, stacked in one column. The purple left edge
+   shows they can be pressed. */
 .fd-cards {
   display: flex;
   flex-direction: column;
@@ -320,6 +349,8 @@
   outline-offset: 2px;
 }
 
+/* What's on a card, top to bottom: its type, its title, a summary, and
+   sometimes a line on why it matters to this visitor (the "lens"). */
 .fd-card-inner {
   display: flex;
   flex-direction: column;
@@ -357,7 +388,8 @@
   line-height: 1.4;
 }
 
-/* ── Lane buckets ── */
+/* A bucket is a group of cards of one type. Each has a small heading and a line
+   explaining it. Every group after the first has a thin line above it. */
 .fd-bucket {
   margin-bottom: 18px;
 }
@@ -384,7 +416,7 @@
   line-height: 1.4;
 }
 
-/* ── Restart ── */
+/* "Start over". It's faint on purpose, so it doesn't compete with the answers. */
 .fd-restart {
   margin-top: 10px;
   text-align: center;
@@ -409,7 +441,7 @@
   outline-offset: 2px;
 }
 
-/* ── Lane footer controls ── */
+/* The Back and "Start over" buttons under a set of cards. */
 .fd-lane-controls {
   margin-top: 12px;
   display: flex;
@@ -437,7 +469,9 @@
   outline-offset: 2px;
 }
 
-/* ── Docked tab (shown when overlay is collapsed) ── */
+/* The small corner button that opens the panel again. It's invisible until
+   front-door.js adds fd-tab-visible, because the panel is open at first. It sits
+   just below the panel's layer (1059 against 1060). */
 #fd-tab {
   position: fixed;
   right: 20px;
@@ -455,7 +489,6 @@
     0 8px 24px rgba(0, 0, 0, 0.55);
   cursor: pointer;
   font-family: inherit;
-  /* Hidden by default (overlay is open) */
   opacity: 0;
   pointer-events: none;
   transform: translateY(8px);
@@ -509,7 +542,9 @@
   white-space: nowrap;
 }
 
-/* ── Mobile ── */
+/* Phones and other narrow screens. The panel slides up from the bottom edge and
+   fills the width, so it's easy to reach with a thumb. Text and buttons are
+   slightly smaller so they fit. */
 @media (max-width: 520px) {
   #fd-overlay {
     padding: 0;

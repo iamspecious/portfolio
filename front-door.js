@@ -1,20 +1,55 @@
-/* front-door.js — Digital Spec front-door overlay
-   Additive / progressive enhancement. If this script errors or is
-   removed, the underlying portfolio is unaffected.
-*/
+// front-door.js: runs Digital Spec, the chat-style guide that greets visitors.
+//
+// What it does: it opens a panel over the page and shows a short message with a
+// few buttons. Each button leads to another message, or to a set of cards that
+// match what the visitor is after. It's all written in advance. There's no AI.
+//
+// Why it exists: the portfolio is big. This gives a new visitor a quick way to
+// the parts that matter to them.
+//
+// What it connects to:
+// - front-door-config.json holds every message and button. Each message is
+//   called a node here.
+// - lanes.json holds the lanes. A lane is one kind of visitor, such as someone
+//   hiring for support, and the rules for which work to show them.
+// - portfolio-index.json is the list of all the work, with tags on each item.
+// - front-door.css sets how it looks.
+// - index.html loads this file and supplies switchToTab, which changes tabs.
+// - tools/audit.py copies the rules in queryLane, so change both together.
+//
+// If this file breaks or is removed, the rest of the page still works. The panel
+// is built here from nothing, so without this file it never appears.
+//
+// "fd" at the start of a name is short for front door.
+//
+// Everything sits inside one wrapper function that runs straight away. It keeps
+// the names used here from clashing with names in the site's other scripts.
 (function () {
+  // Asks the browser to be strict, so some common mistakes stop with an error
+  // instead of being quietly ignored.
   'use strict';
 
+  // What the whole file needs to remember. The first three hold the three files
+  // once they load. nodeStack is the list of messages shown so far, in order.
+  // currentNodeId is the message we're on now.
   var config, portfolioIndex, lanesData;
   var nodeStack = [];
   var currentNodeId = null;
 
-  // ─── Session state keys ──────────────────────────────────────────────
+  // The name we save the panel's state under. It's saved in sessionStorage, a
+  // small store in the browser that empties when the tab is closed. We use it to
+  // remember whether the visitor had the panel open or closed.
   var SS_STATE = 'fd-state';   // 'open' | 'collapsed'
 
+  // Fetch all three files at once, then start. Fetching means asking the website
+  // for a file, which takes a moment. Promise.all waits until every one has
+  // arrived. If any fails, we leave a note in the browser's console (a log for
+  // developers) and stop, and the visitor just sees the normal page.
   Promise.all([
     fetch('front-door-config.json').then(function (r) { return r.json(); }),
-    // Shared with portfolio-search.js so the index downloads once per visit.
+    // portfolio-search.js needs this same file. Whichever script runs first asks
+    // for it and leaves the request where the other can find it. That way it
+    // only downloads once per visit.
     window.portfolioIndexRequest = window.portfolioIndexRequest ||
       fetch('portfolio-index.json').then(function (r) { return r.json(); }),
     fetch('lanes.json').then(function (r) { return r.json(); })
@@ -29,27 +64,34 @@
     }
   });
 
-  // ─── Boot ─────────────────────────────────────────────────────────────
+  // ─── Start ─────────────────────────────────────────────────────────────
+  // Runs once, when the files are ready. It builds the panel, then decides
+  // whether to open it or leave it tucked away as a small button in the corner.
   function boot() {
     var savedState = sessionStorage.getItem(SS_STATE);
 
-    // Always start fresh — never resume mid-conversation across reloads
+    // Always begin at the first message, even if the visitor was halfway through
+    // before they reloaded the page.
     currentNodeId = config.startNode;
 
     buildDOM();
 
-    // A shared link to a tab or item (index.html#proj-tarot-machine) means
-    // the visitor already knows where they're going: dock instead of
-    // covering it.
+    // Someone may arrive by a link to one exact thing, such as
+    // index.html#proj-tarot-machine. The part after # names a spot on the page.
+    // They already know where they're going, so we mustn't cover it. We check
+    // that the spot exists and sits inside one of the page's tabs.
     var hashId = decodeURIComponent(location.hash.slice(1));
     var hashTarget = hashId && document.getElementById(hashId);
     var arrivedOnItem = !!(hashTarget && (hashTarget.classList.contains('tab-pane') || hashTarget.closest('.tab-pane')));
 
     if (savedState === 'collapsed' || arrivedOnItem) {
-      // Stay collapsed — show docked tab only
+      // Stay closed, and show only the small corner button.
       collapseInstant();
     } else {
-      // First visit OR was open — expand (with entrance transition)
+      // A first visit, or the panel was open before the page reloaded, so open it.
+      // requestAnimationFrame means "wait until the browser next draws the page".
+      // We wait twice so the browser draws the closed panel first. Otherwise it
+      // would skip straight to open and we'd lose the opening movement.
       requestAnimationFrame(function () {
         requestAnimationFrame(function () {
           expand();
@@ -58,9 +100,13 @@
     }
   }
 
-  // ─── DOM construction ─────────────────────────────────────────────────
+  // ─── Build the panel ─────────────────────────────────────────────────
+  // Builds the panel and the corner button, and adds both to the page. The DOM is
+  // the browser's name for the page as a set of parts that code can change.
   function buildDOM() {
-    // ── Overlay (starts in collapsed/hidden state) ──
+    // The panel. It starts closed. The "aria" labels and "role" are for screen
+    // readers, which read pages aloud. They say this is a dialogue box, what it's
+    // called, and that it's hidden for now.
     var overlay = document.createElement('div');
     overlay.id = 'fd-overlay';
     overlay.setAttribute('role', 'dialog');
@@ -69,6 +115,10 @@
     overlay.setAttribute('aria-hidden', 'true');
     overlay.classList.add('fd-collapsed');
 
+    // The panel's contents. From the top: a dark backdrop, a header with three
+    // buttons, then a scrolling area. The scrolling area has the chat messages
+    // first (fd-dialogue) and the buttons or cards below them (fd-interaction).
+    // "aria-live" makes screen readers read out new messages as they arrive.
     overlay.innerHTML =
       '<div id="fd-backdrop"></div>' +
       '<div id="fd-panel">' +
@@ -91,7 +141,8 @@
 
     document.body.appendChild(overlay);
 
-    // ── Docked tab (hidden while overlay is expanded) ──
+    // The corner button that brings the panel back. It's hidden while the panel
+    // is open. tabindex -1 means the keyboard's Tab key skips it until then.
     var tab = document.createElement('button');
     tab.id = 'fd-tab';
     tab.type = 'button';
@@ -103,7 +154,9 @@
       '<span id="fd-tab-label">Ask Digital Spec</span>';
     document.body.appendChild(tab);
 
-    // ── Events ──
+    // Say what each part does when used. Clicking the backdrop, "Skip to
+    // everything" or the minus sign all close the panel. "Talk to Spec" jumps
+    // to the contact message.
     document.getElementById('fd-backdrop').addEventListener('click', collapse);
     overlay.addEventListener('keydown', handleKeydown);
     overlay.querySelector('.fd-skip-btn').addEventListener('click', collapse);
@@ -114,7 +167,11 @@
     tab.addEventListener('click', expand);
   }
 
-  // ─── Collapse / Expand ────────────────────────────────────────────────
+  // ─── Close and open ────────────────────────────────────────────────
+  // Closes the panel and shows the corner button. The look changes by adding and
+  // removing style names, and front-door.css does the movement. We also move the
+  // keyboard's position to the corner button, so people who don't use a mouse
+  // aren't left inside something that has just disappeared.
   function collapse() {
     var overlay = document.getElementById('fd-overlay');
     var tab     = document.getElementById('fd-tab');
@@ -130,8 +187,10 @@
     tab.focus();
   }
 
+  // The same as collapse, but with no movement. It's for when the page loads and
+  // the panel should already be closed. Without it, visitors would see the panel
+  // slide away from something they never opened.
   function collapseInstant() {
-    // Used on page load when already collapsed — no transition needed
     var overlay = document.getElementById('fd-overlay');
     var tab     = document.getElementById('fd-tab');
     overlay.classList.add('fd-collapsed', 'fd-no-transition');
@@ -139,7 +198,7 @@
     tab.classList.add('fd-tab-visible', 'fd-no-transition');
     tab.setAttribute('aria-hidden', 'false');
     tab.setAttribute('tabindex', '0');
-    // Remove no-transition flag after paint so future transitions work
+    // Once the closed panel has been drawn, switch movement back on for next time.
     requestAnimationFrame(function () {
       requestAnimationFrame(function () {
         overlay.classList.remove('fd-no-transition');
@@ -148,6 +207,7 @@
     });
   }
 
+  // Opens the panel and hides the corner button.
   function expand() {
     var overlay = document.getElementById('fd-overlay');
     var tab     = document.getElementById('fd-tab');
@@ -161,13 +221,14 @@
     tab.setAttribute('aria-hidden', 'true');
     tab.setAttribute('tabindex', '-1');
 
-    // If dialogue is empty (page reload or first ever open), render current node
+    // If there are no messages yet, start the conversation. If there are, the
+    // visitor closed the panel and came back, so keep everything as they left it
+    // and move the keyboard's position to the first thing they can press.
     var dialogue = document.getElementById('fd-dialogue');
     if (!dialogue.hasChildNodes()) {
       nodeStack = [];
       goToNode(currentNodeId || config.startNode);
     } else {
-      // DOM intact — just restore focus to the first interactive element
       var focusTarget =
         overlay.querySelector('#fd-interaction button:not([disabled])') ||
         overlay.querySelector('#fd-interaction [tabindex="0"]') ||
@@ -176,7 +237,10 @@
     }
   }
 
-  // ─── Node navigation ──────────────────────────────────────────────────
+  // ─── Show messages ──────────────────────────────────────────────────
+  // Shows one message and its buttons. If the name isn't in the settings file, we
+  // note it in the console and do nothing, because a typing mistake there
+  // shouldn't break the panel.
   function goToNode(nodeId) {
     var node = config.nodes[nodeId];
     if (!node) {
@@ -187,12 +251,16 @@
     nodeStack.push(nodeId);
     var bubble = appendSpecBubble(node.text);
     scrollToElement(bubble);
-    // Render options after a short pause so the bubble is readable before choices appear
+    // Wait about a third of a second (320 thousandths) before showing the
+    // buttons, so people can take in the message first.
     setTimeout(function () {
       renderOptions(node.options);
     }, 320);
   }
 
+  // Adds one of Digital Spec's messages to the chat. textContent puts the words
+  // in as plain text, so nothing in them can run as code. It hands the message
+  // back so the caller can scroll to it.
   function appendSpecBubble(text) {
     var bubble = document.createElement('div');
     bubble.className = 'fd-bubble fd-bubble-spec';
@@ -201,6 +269,7 @@
     return bubble;
   }
 
+  // Adds the visitor's own choice to the chat, so it reads like a conversation.
   function appendUserBubble(text) {
     var bubble = document.createElement('div');
     bubble.className = 'fd-bubble fd-bubble-user';
@@ -209,12 +278,14 @@
     document.getElementById('fd-dialogue').appendChild(bubble);
   }
 
+  // Clears the chat and goes back to the first message.
   function restartConversation() {
     document.getElementById('fd-dialogue').innerHTML = '';
     nodeStack = [];
     goToNode(config.startNode);
   }
 
+  // Shows the buttons for a message, replacing any that were there before.
   function renderOptions(options) {
     var zone = document.getElementById('fd-interaction');
     zone.innerHTML = '';
@@ -235,6 +306,8 @@
 
     zone.appendChild(group);
 
+    // Offer "Start over", but not on the very first message, where there's
+    // nothing to start over from.
     if (nodeStack.length > 1) {
       var restartWrap = document.createElement('div');
       restartWrap.className = 'fd-restart';
@@ -247,17 +320,26 @@
       zone.appendChild(restartWrap);
     }
 
+    // Put the keyboard's position on the first button. preventScroll stops the
+    // browser jumping the view to it, because we do our own smoother scroll.
     var first = group.querySelector('button');
     if (first) first.focus({ preventScroll: true });
   }
 
-  // ─── Option dispatch ──────────────────────────────────────────────────
+  // ─── What each answer does ──────────────────────────────────────────────────
+  // Runs when a visitor presses a button in the chat. First it switches off that
+  // set of buttons, so a double click can't count twice. Then it shows their
+  // choice in the chat and does whatever the settings file says the button is for.
   function handleOption(opt, group) {
     var btns = group.querySelectorAll('button');
     for (var i = 0; i < btns.length; i++) { btns[i].disabled = true; }
 
     appendUserBubble(opt.label);
 
+    // In order: go to another message, show a lane's cards, start over, close the
+    // panel, open the About tab, write an email, open LinkedIn, or jump to a set
+    // spot on the page. "noopener,noreferrer" stops the new page from controlling
+    // ours or being told where the visitor came from.
     if (opt.target) {
       goToNode(opt.target);
     } else if (opt.lane) {
@@ -279,7 +361,9 @@
       collapse();
       doDeepLink(opt.tab, opt.anchor);
     } else if (opt.action === 'find-project') {
-      // Look up by id in the portfolio index — resilient to anchor/tab changes
+      // Jump to one project. The button only names the project, and we look up
+      // where it lives. So if the project moves on the page, the button still
+      // works.
       var found = null;
       for (var fi = 0; fi < portfolioIndex.length; fi++) {
         if (portfolioIndex[fi].id === opt.itemId) { found = portfolioIndex[fi]; break; }
@@ -291,7 +375,9 @@
     }
   }
 
-  // ─── Lane results ─────────────────────────────────────────────────────
+  // ─── Show a lane's cards ─────────────────────────────────────────────────────
+  // Shows the cards for one lane, sorted into groups such as Work and Projects.
+  // fromNodeId remembers which message we came from, for the Back button.
   function showLane(laneId) {
     var lane = lanesData[laneId];
     if (!lane) { collapse(); return; }
@@ -299,6 +385,8 @@
     var items = queryLane(laneId);
     var fromNodeId = nodeStack[nodeStack.length - 1];
 
+    // Nothing matched. Say so, and offer a way to the full page, so it isn't a
+    // dead end.
     if (items.length === 0) {
       var emptyBubble = appendSpecBubble('Still being curated — but everything\'s here. Have a look around.');
       var zone = document.getElementById('fd-interaction');
@@ -314,19 +402,25 @@
       return;
     }
 
+    // Each lane can have its own opening message. If it has none, use a plain one.
     var intro = config.laneIntros && config.laneIntros[laneId];
     var introBubble = appendSpecBubble(intro ? intro.blurb : 'Here\'s what\'s most relevant:');
     scrollToElement(introBubble);
 
-    // Render cards after a short pause so the blurb is readable first
+    // Wait a moment before showing the cards, so the message is read first.
     setTimeout(function () {
       var zone = document.getElementById('fd-interaction');
       zone.innerHTML = '';
 
+      // A bucket is one group of cards, all of the same type. The settings file
+      // says what order they go in. If it doesn't, we use the order written here.
       var bucketDefs  = config.buckets    || {};
       var bucketOrder = config.bucketOrder || ['work', 'case-study', 'project', 'document'];
       var firstCard   = null;
 
+      // Build each group: a heading, a line explaining it, and its cards. Groups
+      // with no cards are left out. We remember the first card of all, to put the
+      // keyboard's position there at the end.
       bucketOrder.forEach(function (bucketType) {
         var def = bucketDefs[bucketType];
         if (!def) return;
@@ -359,6 +453,7 @@
         if (!firstCard) firstCard = grid.querySelector('[tabindex="0"]');
       });
 
+      // Under the cards: a Back button and a "Start over" button.
       var controls = document.createElement('div');
       controls.className = 'fd-lane-controls';
 
@@ -382,6 +477,8 @@
     }, 320);
   }
 
+  // Goes back to an earlier message. It clears the chat and forgets everything
+  // after that message, so the list of messages stays correct.
   function goBackToNode(nodeId) {
     document.getElementById('fd-dialogue').innerHTML = '';
     var idx = nodeStack.lastIndexOf(nodeId);
@@ -389,6 +486,7 @@
     goToNode(nodeId);
   }
 
+  // Makes one card for one piece of work: its type, its title and a short summary.
   function buildCard(item, laneId) {
     var typeLabels = {
       'work':       'Work',
@@ -420,6 +518,8 @@
     inner.appendChild(title);
     inner.appendChild(summary);
 
+    // Some items have an extra line that says why this kind of visitor should
+    // care. It's only shown if this lane has one.
     var lens = item.lensByAudience && item.lensByAudience[laneId];
     if (lens) {
       var lensEl = document.createElement('p');
@@ -430,6 +530,9 @@
 
     card.appendChild(inner);
 
+    // If we know where the item lives on the page, make the card work as a
+    // button. A card isn't a real button, so we have to tell screen readers it
+    // acts like one, and make the Enter and Space keys work as well as a click.
     if (routing) {
       card.setAttribute('tabindex', '0');
       card.setAttribute('role', 'button');
@@ -449,14 +552,19 @@
     return card;
   }
 
-  // ─── Lane query ───────────────────────────────────────────────────────
+  // ─── Choose a lane's items ───────────────────────────────────────────────────────
+  // Decides which items a lane shows, and in what order. This is the heart of the
+  // guide. tools/audit.py has a copy of these rules to check the results, so if
+  // you change them here, change them there.
   function queryLane(laneId) {
     var lane           = lanesData[laneId];
     var includeDomains = lane.include.domains;
     var boostEvidence  = lane.boost.evidence;
     var overallCap     = lane.maxItems || null;   // optional safety ceiling only
 
-    // Per-bucket caps: merge global defaults with any lane-level overrides
+    // A cap is the most cards one group can show. It stops a lane turning into
+    // the whole portfolio again. Each lane can set its own caps. If it doesn't,
+    // we use the shared ones in lanes.json, and failing that the numbers here.
     var BUCKET_ORDER  = ['work', 'case-study', 'project', 'document'];
     var globalDefaults = lanesData._bucketCaps || { 'work': 6, 'case-study': 4, 'project': 4, 'document': 2 };
     var bucketCaps    = {};
@@ -466,17 +574,22 @@
         : (globalDefaults[t] !== undefined ? globalDefaults[t] : 4);
     });
 
-    // 1. Domain filter
+    // Step 1: keep items about the right subjects. "domains" are the subject
+    // tags on an item. One match is enough.
     var matched = portfolioIndex.filter(function (item) {
       return item.domains.some(function (d) { return includeDomains.indexOf(d) >= 0; });
     });
 
-    // 2. audienceExclude — drop items that explicitly opt out of this lane
+    // Step 2: drop items that say they don't belong in this lane.
     matched = matched.filter(function (item) {
       return !item.audienceExclude || item.audienceExclude.indexOf(laneId) < 0;
     });
 
-    // 3. Score each item + flag pins
+    // Step 3: score each item. It gets a point for each skill tag ("evidence")
+    // that this lane cares about. We also note if it's pinned, which means it
+    // must always be shown here.
+    // dateKey helps with sorting by date later. Work that's still going counts
+    // as the newest possible, and work with no date counts as the oldest.
     function dateKey(s) { return s === 'present' ? '9999-99' : (s || '0000-00'); }
 
     matched = matched.map(function (item) {
@@ -485,7 +598,7 @@
       return { item: item, score: score, pinned: pinned };
     });
 
-    // 4. Group by type
+    // Step 4: sort the items into their groups by type.
     var buckets = {};
     BUCKET_ORDER.forEach(function (t) { buckets[t] = []; });
     matched.forEach(function (x) {
@@ -493,7 +606,8 @@
       if (buckets[t]) buckets[t].push(x); else buckets[t] = [x];
     });
 
-    // 5. Sort within each bucket: pinned first, then score desc, then dateEnd desc
+    // Step 5: put each group in order. Pinned items come first, then the highest
+    // score, then the most recent.
     BUCKET_ORDER.forEach(function (t) {
       buckets[t].sort(function (a, b) {
         if (a.pinned !== b.pinned) return a.pinned ? -1 : 1;
@@ -503,7 +617,9 @@
       });
     });
 
-    // 6. Apply per-bucket cap (pinned items guaranteed; cap limits unpinned remainder)
+    // Step 6: cut each group down to its cap. Pinned items always stay. The cap
+    // only limits how many others join them. A lane can also set a limit for all
+    // its cards together, and we stop once that's reached.
     var results   = [];
     var totalCount = 0;
     BUCKET_ORDER.forEach(function (t) {
@@ -524,28 +640,36 @@
     return results;
   }
 
-  // ─── Routing ──────────────────────────────────────────────────────────
+  // ─── Find and open an item ──────────────────────────────────────────────────────────
+  // Works out where an item lives on the page: which tab, and which spot in it.
+  // Gives back nothing if it can't be found, and the card then can't be clicked.
   function getRouting(item, laneId) {
     var anchor = item.anchor;
     if (!anchor) return null;
 
-    // Route to lane-specific section when sectionsByLane data exists
+    // Some long items have a part that suits this lane best. If so, go straight
+    // to that part. Its name is the item's name plus "-s" and a number.
     if (laneId && item.sectionsByLane && item.sectionsByLane[laneId]) {
       var sections = item.sectionsByLane[laneId];
       if (sections.length > 0) anchor = anchor + '-s' + sections[0];
     }
 
+    // An address without # is a separate web page. For those, we use the spot
+    // on this page where its card is.
     if (anchor.charAt(0) !== '#') anchor = item.pageAnchor;
     if (!anchor) return null;
 
-    // The tab is whichever pane holds the anchor, so a new id prefix
-    // (advisory-, doc-, …) routes correctly without a rule here.
+    // Look at the page itself to see which tab holds that spot. Working it out
+    // this way means new kinds of item need no extra rule here.
     var el = document.getElementById(anchor.slice(1));
     var pane = el && el.closest('.tab-pane');
     var tab = pane && document.querySelector('#myTab a[href="#' + pane.id + '"]');
     return tab ? { tab: tab.id, anchor: anchor } : null;
   }
 
+  // Opens the right tab and scrolls to the right spot. It puts the spot in the
+  // address bar too, so the link can be copied. If the visitor's device is set to
+  // reduce movement, it jumps there instead of gliding.
   function doDeepLink(tabId, anchor) {
     var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     function scrollToAnchor() {
@@ -555,6 +679,8 @@
       if (el) el.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
     }
 
+    // No tab to change, so just scroll. The tiny wait lets the panel start
+    // closing first.
     if (!tabId || typeof switchToTab !== 'function') {
       if (anchor) setTimeout(scrollToAnchor, 80);
       return;
@@ -564,13 +690,17 @@
     var isActive = tabEl && tabEl.classList.contains('active');
 
     if (anchor && !isActive && tabEl) {
-      // Tab transition takes ~150ms; scroll only after it fully completes
+      // Changing tabs takes about 150 thousandths of a second, and a hidden spot
+      // can't be scrolled to. So we wait for the page to say the new tab is
+      // showing. We listen only once, or it would scroll on every later change.
       tabEl.addEventListener('tabshown', function onShown() {
         tabEl.removeEventListener('tabshown', onShown);
         scrollToAnchor();
       });
     }
 
+    // Change the tab. If it was already open there's no change to wait for, so
+    // scroll after a tiny wait.
     switchToTab(tabId);
 
     if (anchor && isActive) {
@@ -578,7 +708,11 @@
     }
   }
 
-  // ─── Focus trap + keyboard ─────────────────────────────────────────────
+  // ─── Keyboard control ─────────────────────────────────────────────
+  // Keyboard control while the panel is open. Escape closes it. The Tab key moves
+  // between buttons, and we make it loop round inside the panel: after the last
+  // button it goes to the first, and Shift+Tab goes the other way. Without this,
+  // the keyboard would wander off into the page hidden behind.
   function handleKeydown(e) {
     if (e.key === 'Escape') { collapse(); return; }
     if (e.key !== 'Tab') return;
@@ -600,6 +734,9 @@
   }
 
   // ─── Scroll ───────────────────────────────────────────────────────────
+  // Scrolls the chat so a new message sits near the top of the panel, with a gap
+  // of 8 pixels above it. We wait until the browser has drawn the message, because
+  // before that it has no position to measure.
   function scrollToElement(el) {
     var scroll = document.getElementById('fd-scroll');
     if (!scroll || !el) return;

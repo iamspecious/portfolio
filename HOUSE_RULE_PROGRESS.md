@@ -20,7 +20,7 @@ This file tracks the work of bringing the repo up to the house rule in [`CLAUDE.
 ### The main site
 
 - [x] `roadmap.js`: **passes** (the Phase 2 sample)
-- [ ] `front-door.js`, `front-door.css` (Digital Spec): **partly**. The parts are labelled, but most functions don't say why they exist, and terms like "focus trap" aren't explained.
+- [x] `front-door.js`, `front-door.css` (Digital Spec): **passes**
 - [ ] `portfolio-search.js`, `portfolio-search.css`: **partly**. Good reasons given for scoring, but drawing results and keyboard control are mostly bare.
 - [ ] `portfolio.css`: **partly**. Section labels only. Nothing explains why the colours are set twice.
 - [ ] `index.html`, the script at the bottom: **partly**. The best commented script on the page, but filters and dev log buttons have no comments.
