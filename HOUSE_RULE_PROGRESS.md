@@ -32,7 +32,7 @@ This file tracks the work of bringing the repo up to the house rule in [`CLAUDE.
 
 - [x] `tools/devlogs.py`: **passes**
 - [x] `tools/audit.py`: **passes**
-- [ ] `tools/smoke-test.js`: **partly**. Labels only inside the tests.
+- [x] `tools/smoke-test.js`: **passes**
 
 ### AI tools (one page each)
 

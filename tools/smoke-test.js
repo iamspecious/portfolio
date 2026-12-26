@@ -1,29 +1,50 @@
-// Portfolio smoke test — drives the real page in headless Chromium.
+// smoke-test.js: tries out the main page the way a visitor would.
 //
-//   python3 -m http.server 8765 &        (from the repo root)
-//   (needs Playwright; the page has no third-party files besides analytics,
-//   which the test blocks)
-//   node tools/smoke-test.js [http://localhost:8765/]
+// What it does: opens the page in a real browser with no window, clicks through
+// it, and reports anything that doesn't work. "Smoke test" means a quick check
+// that nothing is on fire.
 //
-// Checks: console/page errors, failed local requests, every Digital Spec
-// lane reachable from the dialogue (and every card in it lands on a
-// visible target), every index item findable by its title in Portfolio
-// Search (and the result lands on its target), and every Projects-tab
-// filter button. Exit code 1 on any failure.
+// Why it exists: tools/audit.py reads the files. This actually uses the page, so
+// it catches things that look right but don't work.
+//
+// To run it, from the main folder, in two terminals (or add & to the first):
+//
+//     python3 -m http.server 8765
+//     node tools/smoke-test.js
+//
+// The first line serves the page on your own computer. It needs Node and
+// Playwright, a free tool that controls a browser. It takes over five minutes,
+// because it opens a fresh page for nearly every check.
+//
+// What it checks: the page loads without errors, every Digital Spec answer leads
+// to cards that work, the search finds every item, the filters and sorting work,
+// shared links land in the right place, and it all fits on a phone.
+//
+// What it connects to: index.html and everything it loads, plus
+// portfolio-index.json and front-door-config.json, to know what to expect.
+//
+// A known problem: it fails on a few consulting cards near the bottom of the
+// Projects tab. The page works for visitors. HOUSE_RULE_PROGRESS.md, bug 8, has
+// the details.
+
 const { chromium } = require('playwright');
 const fs = require('fs');
 const path = require('path');
 
+// The address to test. You can give a different one when you run it.
 const BASE = process.argv[2] || 'http://localhost:8765/';
 const ROOT = path.join(__dirname, '..');
 const index = JSON.parse(fs.readFileSync(path.join(ROOT, 'portfolio-index.json')));
 const fd = JSON.parse(fs.readFileSync(path.join(ROOT, 'front-door-config.json')));
 
+// Keep a list of what failed, and print each result as it happens.
 const failures = [];
 const fail = (m) => { failures.push(m); console.log('FAIL ' + m); };
 const ok = (m) => console.log('ok   ' + m);
 
-// Paths through the dialogue to every lane option: [[label, ...], lane]
+// Works out every way to reach a lane (a lane is one kind of visitor, with its own
+// set of cards). It follows each button from the first message, noting the labels
+// to press. "seen" stops it going round in circles.
 function lanePaths() {
   const out = [];
   const walk = (nodeId, trail, seen) => {
@@ -38,13 +59,16 @@ function lanePaths() {
   return out;
 }
 
+// Opens the page as a brand new visitor and notes anything that goes wrong: errors
+// in our scripts, and files of ours that are missing. "async" and "await" are used
+// all through this file. They mean "wait for this to finish before going on".
 async function freshPage(browser, opts = {}) {
   const ctx = await browser.newContext(opts);
   const page = await ctx.newPage();
   page.errors = [];
   page.on('pageerror', (e) => page.errors.push('pageerror: ' + e.message));
-  // "Failed to load resource" is reported separately (and only for local
-  // files) by the requestfailed/response listeners below.
+  // A missing file also shows up here, in the browser's own log. We skip those,
+  // because the two checks below catch them and say which file it was.
   page.on('console', (m) => {
     if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) page.errors.push('console: ' + m.text());
   });
@@ -54,12 +78,15 @@ async function freshPage(browser, opts = {}) {
   page.on('response', (r) => {
     if (r.url().startsWith(BASE) && r.status() >= 400) page.errors.push(`HTTP ${r.status()}: ${r.url()}`);
   });
-  // Analytics is never loaded in tests.
+  // Block the visitor counter, so tests don't count as visits.
   await page.route(/posthog\.com/, (route) => route.abort());
   await page.goto(BASE, { waitUntil: 'networkidle' });
   return page;
 }
 
+// Checks that we landed on the right spot: it exists, its tab is open, and it's in
+// the top part of the screen. If the page can't scroll any further down, lower on
+// the screen is fine too. "evaluate" runs the code inside the page itself.
 async function targetInView(page, sel) {
   return page.evaluate((s) => {
     const el = document.querySelector(s);
@@ -74,10 +101,12 @@ async function targetInView(page, sel) {
   }, sel);
 }
 
+// The tests start here.
 (async () => {
   const browser = await chromium.launch();
 
-  // ── 1. Page load ──
+  // ── 1. The page loads ──
+  // Digital Spec opens by itself on a first visit, and the search bar appears.
   let page = await freshPage(browser);
   await page.waitForSelector('#fd-overlay:not(.fd-collapsed)', { timeout: 5000 })
     .then(() => ok('Digital Spec opens on first visit'))
@@ -86,7 +115,11 @@ async function targetInView(page, sel) {
     .then(() => ok('search bar rendered'))
     .catch(() => fail('search bar did not render'));
 
-  // ── 2. Digital Spec lanes ──
+  // ── 2. Digital Spec ──
+  // Press the buttons that lead to each lane and count its cards. Then open
+  // every card, each on a fresh page, and check it lands in the right place. If
+  // two routes lead to the same lane, its cards are only checked once. The short
+  // waits let the panel finish moving.
   const laneSeen = new Set();
   for (const p of lanePaths()) {
     const key = p.labels.join(' > ');
@@ -117,6 +150,8 @@ async function targetInView(page, sel) {
       const item = index.find((x) => x.title === cards[i].title);
       await pg.locator('.fd-card').nth(i).click();
       await pg.waitForTimeout(1300);
+      // Work out where the card should land. Some long items have a part chosen
+      // for this lane.
       let sel = item.anchor.startsWith('#') ? item.anchor : item.pageAnchor;
       const secs = item.sectionsByLane && item.sectionsByLane[p.lane];
       if (secs && secs.length && item.anchor.startsWith('#')) sel = `${item.anchor}-s${secs[0]}`;
@@ -127,7 +162,10 @@ async function targetInView(page, sel) {
     }
   }
 
-  // ── 3. Search: every item findable by title, result lands ──
+  // ── 3. Search ──
+  // Search for every item by its exact title. It should be in the first three
+  // results, and picking it should land on it. "fd-state" set to "collapsed"
+  // keeps Digital Spec closed so it isn't in the way.
   for (const item of index) {
     const pg = await freshPage(browser, { storageState: undefined });
     await pg.evaluate(() => sessionStorage.setItem('fd-state', 'collapsed'));
@@ -144,6 +182,7 @@ async function targetInView(page, sel) {
       const res = await targetInView(pg, item.anchor);
       if (res !== 'ok') fail(`search -> ${item.id} (${item.anchor}): ${res}`);
     } else {
+      // Some items are separate pages. Check that the page loads.
       const [resp] = await Promise.all([
         pg.waitForNavigation({ timeout: 5000 }).catch(() => null),
         pg.locator('.pfs-result').nth(pos).click(),
@@ -155,7 +194,9 @@ async function targetInView(page, sel) {
   }
   ok(`search checked for ${index.length} items`);
 
-  // ── 4. Projects-tab filters ──
+  // ── 4. Filters and sorting ──
+  // Each filter must show at least one project. Each sort button must put the
+  // dates in the right order.
   page = await freshPage(browser);
   await page.evaluate(() => { sessionStorage.setItem('fd-state', 'collapsed'); });
   await page.reload({ waitUntil: 'networkidle' });
@@ -180,7 +221,9 @@ async function targetInView(page, sel) {
   }
   page.errors.forEach((e) => fail('page: ' + e));
 
-  // ── 5. Shareable links: index.html#<id> opens the tab and the item ──
+  // ── 5. Shared links ──
+  // A link to one exact thing should open its tab, scroll to it, and not be
+  // covered by Digital Spec. This tries one of each kind.
   const shareTargets = ['projects', 'proj-tarot-machine', 'proj-hr-webhook-integration-layer',
     'doc-voice-adaptation-showcase', 'work-phandroid-tech-writer', 'cs-denim-brand-turnaround-s5',
     'advisory-cross-border-eor'];
@@ -202,7 +245,7 @@ async function targetInView(page, sel) {
     await ctx.close();
   }
 
-  // Search updates the address bar so the result can be shared
+  // Picking a search result should change the address bar, so it can be shared.
   {
     const pg = await freshPage(browser);
     await pg.evaluate(() => sessionStorage.setItem('fd-state', 'collapsed'));
@@ -216,7 +259,7 @@ async function targetInView(page, sel) {
     await pg.context().close();
   }
 
-  // Tabs: arrow keys move between tabs and keep aria-selected in step
+  // The arrow keys should move between the tabs, for people who don't use a mouse.
   {
     const pg = await freshPage(browser);
     await pg.evaluate(() => sessionStorage.setItem('fd-state', 'collapsed'));
@@ -234,14 +277,17 @@ async function targetInView(page, sel) {
     await pg.context().close();
   }
 
-  // ── 6. Phone width: overlay fits, no horizontal scroll ──
+  // ── 6. Phones ──
+  // On a narrow screen, nothing should make the page scroll sideways.
   const phone = await freshPage(browser, { viewport: { width: 375, height: 740 } });
   await phone.waitForTimeout(800);
   const overflow = await phone.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   if (overflow > 1) fail(`phone width: page scrolls sideways by ${overflow}px`); else ok('phone width: no sideways scroll');
+  // Save a picture of the phone view, to look at by eye.
   await phone.screenshot({ path: process.env.SHOT || '/tmp/phone.png' });
 
   await browser.close();
+  // Ending with 1 tells other programs that something failed.
   console.log(`\n${failures.length} failure(s)`);
   process.exit(failures.length ? 1 : 0);
 })();
