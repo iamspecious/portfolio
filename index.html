@@ -1,6 +1,34 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+    <!-- index.html: the main page of the portfolio.
+
+         What it does: holds everything a visitor reads on the main page. The page has
+         six tabs: About Me, Work Experience, Case Studies, Playbooks, Projects and
+         Working with Spec. All six are in this one file, and only one shows at a time.
+
+         Why it exists: it's the front page of the site. There's no build step. What
+         you see here is what the visitor's browser gets.
+
+         What it connects to:
+         - vendor/bootstrap-subset.css and portfolio.css set how it looks.
+         - front-door.js and front-door.css are Digital Spec, the chat-style guide.
+         - portfolio-search.js and portfolio-search.css are the search bar.
+         - roadmap.js draws the two roadmap boards.
+         - portfolio-index.json lists every item here with tags. Digital Spec and the
+           search read that list, not this page. So a new item needs adding to both.
+           README.md has the steps.
+
+         How to read it: HTML is the language web pages are written in. Text sits
+         between tags, such as <p> for a paragraph. An "id" is a name for one spot, so
+         links can jump to it. A "class" is a style name used by the CSS files. Notes
+         like this one don't show on the page, but anyone can read them.
+
+         A trap: don't put notes like this between the entries of a dev log.
+         tools/devlogs.py tidies those and would delete them.
+
+         First, the page's details. The "description" is what search engines show. The
+         "og:" and "twitter:" lines set the preview when someone shares a link. -->
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Specious Coda Bishop — Portfolio</title>
@@ -11,13 +39,23 @@
     <meta property="og:description" content="Customer success, implementation, people ops and operations. Case studies, AI tools, writing samples and build logs from a decade of fixing what isn't working.">
     <meta property="og:url" content="https://iamspecious.github.io/portfolio/">
     <meta name="twitter:card" content="summary">
+    <!-- The styles. The order matters: when two files set the same thing, the later
+         one wins. Bootstrap is a free set of ready-made styles, and "subset" means we
+         only keep the parts this page uses. -->
     <link rel="stylesheet" href="vendor/bootstrap-subset.css">
     <link rel="stylesheet" href="portfolio.css">
     <link rel="stylesheet" href="front-door.css">
     <link rel="stylesheet" href="portfolio-search.css">
+    <!-- The scripts. "defer" means they wait until the page has loaded. -->
     <script src="front-door.js" defer></script>
     <script src="portfolio-search.js" defer></script>
     <script src="roadmap.js" defer></script>
+    <!-- Visitor counts, using a service called PostHog. The first long line is
+         PostHog's own code, copied from them, so leave it as it is. The settings after
+         it are ours. The code starting "phc_" isn't a secret: it only lets a page send
+         visits in, not read them. "identified_only" means PostHog doesn't build a
+         profile of visitors who haven't told us who they are. "eu" keeps the data on
+         PostHog's European servers. -->
     <script>
     !function(t,e){var o,n,p,r;e.__SV||(window.posthog && window.posthog.__loaded)||(window.posthog=e,e._i=[],e.init=function(i,s,a){function g(t,e){var o=e.split(".");2==o.length&&(t=t[o[0]],e=o[1]),t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}}(p=t.createElement("script")).type="text/javascript",p.crossOrigin="anonymous",p.async=!0,p.src=s.api_host.replace(".i.posthog.com","-assets.i.posthog.com")+"/static/array.js",(r=t.getElementsByTagName("script")[0]).parentNode.insertBefore(p,r);var u=e;for(void 0!==a?u=e[a]=[]:a="posthog",u.people=u.people||[],u.toString=function(t){var e="posthog";return"posthog"!==a&&(e+="."+a),t||(e+=" (stub)"),e},u.people.toString=function(){return u.toString(1)+".people (stub)"},o="ki Ci init qi Hi pr Bi zi Di capture calculateEventProperties Qi register register_once register_for_session unregister unregister_for_session Ki getFeatureFlag getFeatureFlagPayload getFeatureFlagResult getAllFeatureFlags isFeatureEnabled reloadFeatureFlags updateFlags updateEarlyAccessFeatureEnrollment getEarlyAccessFeatures on onFeatureFlags onSurveysLoaded onSessionId getSurveys getActiveMatchingSurveys renderSurvey displaySurvey cancelPendingSurvey canRenderSurvey canRenderSurveyAsync Xi identify setPersonProperties unsetPersonProperties group resetGroups setPersonPropertiesForFlags resetPersonPropertiesForFlags setGroupPropertiesForFlags resetGroupPropertiesForFlags reset shutdown setIdentity clearIdentity get_distinct_id getGroups get_session_id get_session_replay_url alias set_config startSessionRecording stopSessionRecording sessionRecordingStarted captureException addExceptionStep captureLog startExceptionAutocapture stopExceptionAutocapture loadToolbar get_property getSessionProperty Ji Gi createPersonProfile setInternalOrTestUser Yi Ai rn opt_in_capturing opt_out_capturing has_opted_in_capturing has_opted_out_capturing get_explicit_consent_status is_capturing clear_opt_in_out_capturing Vi debug mr it getPageViewId captureTraceFeedback captureTraceMetric Oi".split(" "),n=0;n<o.length;n++)g(u,o[n]);e._i.push([i,s,a])},e.__SV=1)}(document,window.posthog||[]);
     posthog.init('phc_qhAeWRuc8U2zS9E9SAvVktQo5YEcWvBuDt6vdY9j2ZSu', {
@@ -28,8 +66,12 @@
 </script>
 </head>
 <body>
+<!-- An empty marker for the top of the page. The Digital Spec project card links
+     here, which brings visitors up to where its button is easy to spot. Digital
+     Spec's panel doesn't use this: front-door.js adds that itself. -->
 <div id="fd-root" aria-hidden="true"></div>
 
+    <!-- The top of the page. pfs-root is an empty box that the search script fills. -->
     <header class="header text-center">
         <h1>Specious Coda Bishop</h1>
         <p>Customer Success · Implementation · People Ops · Operations</p>
@@ -38,6 +80,8 @@
     </header>
 
     <div class="container mt-4">
+        <!-- The tab buttons. Each one links to the tab-pane below with the same name. The
+             script at the bottom of this file makes them work. -->
         <ul class="nav nav-tabs" id="myTab" role="tablist">
             <li class="nav-item" role="presentation">
                 <a class="nav-link active" id="about-tab" href="#about" role="tab">About Me</a>
@@ -61,7 +105,7 @@
 
         <div class="tab-content mt-3" id="myTabContent">
 
-            <!-- About Me -->
+            <!-- About Me: the first tab, open when the page loads. -->
             <div class="tab-pane fade show active" id="about" role="tabpanel">
                 <div class="section">
                     <h2>About Me</h2>
@@ -96,6 +140,8 @@
                         </div>
                     </div>
 
+                    <!-- A roadmap board. roadmap.js reads the file named in data-src, fills this box
+                         and then shows it. To change what's on the board, edit that file. -->
                     <div class="roadmap-board" id="roadmap" data-src="roadmap.json" hidden>
                         <h2>Now &amp; next</h2>
                         <p class="rm-intro">What I'm working on, what's queued, and what people have asked for. Some of it isn't on the site yet; it goes up when it's ready.</p>
@@ -104,7 +150,7 @@
                 </div>
             </div>
 
-            <!-- Work Experience -->
+            <!-- Work Experience: jobs, then education, certificates and skills. -->
             <div class="tab-pane fade" id="work" role="tabpanel">
                 <div class="section">
                     <h2>Work Experience</h2>
@@ -423,7 +469,8 @@
                 </div>
             </div>
 
-            <!-- Case Studies -->
+            <!-- Case Studies. Each one sits in a case-study-block. Its data-date is when the
+                 work ended, and the script at the bottom uses that to sort them. -->
             <div class="tab-pane fade" id="case-studies" role="tabpanel">
                 <div class="section">
                     <h2>Case Studies</h2>
@@ -805,7 +852,8 @@
                 </div>
             </div>
 
-            <!-- Playbooks -->
+            <!-- Playbooks: the board, then a card for each playbook. The playbooks themselves
+                 are separate pages. tools/build-playbooks.py makes those. -->
             <div class="tab-pane fade" id="playbooks" role="tabpanel">
                 <div class="section">
                     <h2>Playbooks</h2>
@@ -1474,7 +1522,10 @@
                 </div>
             </div><!-- /tab-pane playbooks -->
 
-            <!-- Projects -->
+            <!-- Projects. Each one sits in a project-block. data-date is the day it started,
+                 used for sorting. data-category lists the filter buttons it belongs to.
+                 Inside most of them: a summary, what went well, what held it back, what's next,
+                 and a dev log (running build notes, newest first). -->
             <div class="tab-pane fade" id="projects" role="tabpanel">
                 <div class="section">
                     <h2>Projects</h2>
@@ -5936,7 +5987,7 @@
                 </div><!-- /section -->
             </div><!-- /tab-pane projects -->
 
-            <!-- Working with Spec -->
+            <!-- Working with Spec: how they work, what to expect, and how to get in touch. -->
             <div class="tab-pane fade" id="working-with-spec" role="tabpanel">
                 <div class="section">
                     <h2>Working with Spec</h2>
