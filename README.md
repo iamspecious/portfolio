@@ -143,6 +143,7 @@ Every tab and item has a shareable link: `iamspecious.github.io/portfolio/#proje
 [`audits/`](./audits/) has the audit runbook and dated reports. Two checks run from the repo root:
 
 - `python3 tools/audit.py` checks the index against the taxonomy and the page, the Digital Spec config and lanes, the search lexicon, local links, and this README.
+- `python3 tools/build-playbooks.py` rebuilds the seven playbook pages from their markdown files. Edit the markdown, never the `index.html` in a playbook's folder. Needs [pandoc](https://pandoc.org/).
 - `node tools/smoke-test.js` drives the page in a headless browser: every Digital Spec lane and card, a search for every item, and every filter. Serve the repo first with `python3 -m http.server 8765`.
 
 ---

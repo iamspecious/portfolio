@@ -1842,7 +1842,7 @@
     "audiencePin": [],
     "audienceExclude": [],
     "lensByAudience": {},
-    "notes": "Licensed CC BY-SA 4.0. Page is built from people-practice-playbook/people-practice-playbook-v0.2.md by people-practice-playbook/build.py; the markdown is offered as a download (the v0.1, v0.1.1 and v0.1.2 files are kept so older links still work) and is not separately indexed."
+    "notes": "Licensed CC BY-SA 4.0. Page is built from people-practice-playbook/people-practice-playbook-v0.2.md by tools/build-playbooks.py; the markdown is offered as a download (the v0.1, v0.1.1 and v0.1.2 files are kept so older links still work) and is not separately indexed."
   },
   {
     "id": "people-practice-playbook-vol-2",
@@ -1886,7 +1886,7 @@
     "audiencePin": [],
     "audienceExclude": [],
     "lensByAudience": {},
-    "notes": "Licensed CC BY-SA 4.0. Page is built from people-practice-playbook/vol-2/people-practice-playbook-vol2-v0.1.1.md by people-practice-playbook/vol-2/build.py; that markdown is offered as a download. The v0.1 draft and the working files (CHANGELOG, DEVLOG, RESEARCH, SOURCES) stay in the repo, are excluded from the Pages build in _config.yml, and are not indexed."
+    "notes": "Licensed CC BY-SA 4.0. Page is built from people-practice-playbook/vol-2/people-practice-playbook-vol2-v0.1.1.md by tools/build-playbooks.py; that markdown is offered as a download. The v0.1 draft and the working files (CHANGELOG, DEVLOG, RESEARCH, SOURCES) stay in the repo, are excluded from the Pages build in _config.yml, and are not indexed."
   },
   {
     "id": "people-practice-playbook-vol-3",
@@ -1931,7 +1931,7 @@
     "audiencePin": [],
     "audienceExclude": [],
     "lensByAudience": {},
-    "notes": "Licensed CC BY-SA 4.0. Page is built from people-practice-playbook/vol-3/people-practice-playbook-vol3-v0.1.1.md by people-practice-playbook/vol-3/build.py; that markdown is offered as a download. v0.1 was never published, so there is no v0.1 file; v0.1.1 stays in the repo for version history. The working files (CHANGELOG, DEVLOG, RESEARCH, SOURCES) stay in the repo, are excluded from the Pages build in _config.yml, and are not indexed. Domains people-hr + ai-engineering is a documented exception to the TAXONOMY §3 anti-rule: the volume's subject is building with AI (including prompting, section 9), so it routes to builder-technical as well as the People lanes; research dropped to stay within three domains."
+    "notes": "Licensed CC BY-SA 4.0. Page is built from people-practice-playbook/vol-3/people-practice-playbook-vol3-v0.1.1.md by tools/build-playbooks.py; that markdown is offered as a download. v0.1 was never published, so there is no v0.1 file; v0.1.1 stays in the repo for version history. The working files (CHANGELOG, DEVLOG, RESEARCH, SOURCES) stay in the repo, are excluded from the Pages build in _config.yml, and are not indexed. Domains people-hr + ai-engineering is a documented exception to the TAXONOMY §3 anti-rule: the volume's subject is building with AI (including prompting, section 9), so it routes to builder-technical as well as the People lanes; research dropped to stay within three domains."
   },
   {
     "id": "people-practice-playbook-vol-4",
@@ -1968,7 +1968,7 @@
     "audiencePin": [],
     "audienceExclude": [],
     "lensByAudience": {},
-    "notes": "Licensed CC BY-SA 4.0. Page is built from people-practice-playbook/vol-4/people-practice-playbook-vol4-v0.3.1.md by people-practice-playbook/vol-4/build.py; that markdown is offered as a download. v0.1, v0.2 and v0.3 were never published, so there are no files for them; v0.1.1 and v0.2.1 stay in the repo for version history. The working files (CHANGELOG, DEVLOG, RESEARCH, SOURCES) stay in the repo, are excluded from the Pages build in _config.yml, and are not indexed."
+    "notes": "Licensed CC BY-SA 4.0. Page is built from people-practice-playbook/vol-4/people-practice-playbook-vol4-v0.3.1.md by tools/build-playbooks.py; that markdown is offered as a download. v0.1, v0.2 and v0.3 were never published, so there are no files for them; v0.1.1 and v0.2.1 stay in the repo for version history. The working files (CHANGELOG, DEVLOG, RESEARCH, SOURCES) stay in the repo, are excluded from the Pages build in _config.yml, and are not indexed."
   },
   {
     "id": "people-practice-playbook-vol-5",
@@ -2005,7 +2005,7 @@
     "audiencePin": [],
     "audienceExclude": [],
     "lensByAudience": {},
-    "notes": "Licensed CC BY-SA 4.0. Page is built from people-practice-playbook/vol-5/people-practice-playbook-vol5-v0.1.1.md by people-practice-playbook/vol-5/build.py; that markdown is offered as a download. v0.1 was never published, so there is no v0.1 file. The working files (CHANGELOG, DEVLOG, RESEARCH, SOURCES) stay in the repo, are excluded from the Pages build in _config.yml, and are not indexed."
+    "notes": "Licensed CC BY-SA 4.0. Page is built from people-practice-playbook/vol-5/people-practice-playbook-vol5-v0.1.1.md by tools/build-playbooks.py; that markdown is offered as a download. v0.1 was never published, so there is no v0.1 file. The working files (CHANGELOG, DEVLOG, RESEARCH, SOURCES) stay in the repo, are excluded from the Pages build in _config.yml, and are not indexed."
   },
   {
     "id": "people-practice-playbook-vol-6",
@@ -2041,7 +2041,7 @@
     "audiencePin": [],
     "audienceExclude": [],
     "lensByAudience": {},
-    "notes": "Licensed CC BY-SA 4.0. Page is built from people-practice-playbook/vol-6/people-practice-playbook-vol6-v0.1.1.md by people-practice-playbook/vol-6/build.py; that markdown is offered as a download. v0.1 was never published, so there is no v0.1 file. The working files (CHANGELOG, DEVLOG, RESEARCH, SOURCES) stay in the repo, are excluded from the Pages build in _config.yml, and are not indexed. Tagged the same as Vols. 4 and 5; like them it sits outside the Digital Spec lanes (document cap) and is reached from the Playbooks tab and search."
+    "notes": "Licensed CC BY-SA 4.0. Page is built from people-practice-playbook/vol-6/people-practice-playbook-vol6-v0.1.1.md by tools/build-playbooks.py; that markdown is offered as a download. v0.1 was never published, so there is no v0.1 file. The working files (CHANGELOG, DEVLOG, RESEARCH, SOURCES) stay in the repo, are excluded from the Pages build in _config.yml, and are not indexed. Tagged the same as Vols. 4 and 5; like them it sits outside the Digital Spec lanes (document cap) and is reached from the Playbooks tab and search."
   },
   {
     "id": "crisis-playbook",
