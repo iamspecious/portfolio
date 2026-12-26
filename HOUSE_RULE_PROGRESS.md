@@ -129,7 +129,7 @@ Not fixed in Phase 3. "Tested" means seen happening.
 5. **Date proposal: broken calendar files for activities.** An event's time goes in a slot for whole-day dates, and sample events have no date at all. Tested. Cinema invites also start and end on the same day, which some calendars may reject.
 6. **Date proposal: "&" shows as `&amp;`** in one line after typing a place like "Brighton & Hove". Tested.
 7. **`morning_priority.py` only runs from its own folder.** Elsewhere it can't find `accounts.json`. Tested.
-8. **Smoke test: 4 fails on consulting cards near the bottom of the Projects tab.** The page can't scroll any further, so those cards can't reach the top. After a longer wait they're on screen. The test looks too early, so this is a test problem and not a site one.
+8. **Smoke test: 4 fails on consulting cards near the bottom of the Projects tab.** The page can't scroll any further, so those cards can't reach the top. After a longer wait they're on screen. The test looks too early, so this is a test problem and not a site one. Which cards fail changes from run to run: `optimising-cs-operations`, `niche-market-web-dev-strategy` and `leadership-coaching-project` have all done it, on the live version too.
 9. **`tools/devlogs.py` silently deletes comments between entries.** Tested.
 10. **The HR write-ups claim more than the code does.** The dev log says `next_queued()` is tested. The dev log and README say the demos call the hire flow. The README says the Ashby and HiBob clients are unit-tested. No test or demo in the repo does any of these.
 11. **Claude prices in five AI tools need checking.** Haiku is set to $0.80 and $4.00 per million tokens. I think that's an older model's price but haven't confirmed it.
