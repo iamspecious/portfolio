@@ -6068,12 +6068,20 @@
     </div>
 
     <script>
-        // Tabs. Bootstrap's script was loaded only for this, so it's done here
-        // instead. A tab shows its pane, marks itself selected, and fires a
-        // 'tabshown' event once the pane is laid out; front-door.js and the
-        // shareable-link handler below wait on that event before scrolling.
+        // This script runs the main page. It does five things: changes tabs, sorts
+        // projects, filters projects, opens older dev log entries, and handles links
+        // that point to one exact thing. Bigger features have their own files:
+        // front-door.js, portfolio-search.js and roadmap.js.
+        //
+        // ── Tabs ──
+        // A list of the tab buttons along the top. Bootstrap (a free set of ready-made
+        // page parts) used to run the tabs, but it was a whole script loaded for one
+        // job, so we do it here instead.
         const tabs = [...document.querySelectorAll('#myTab [role="tab"]')];
 
+        // Shows one tab and hides the rest. A "pane" is the content that belongs to a
+        // tab. The "aria" labels tell screen readers, which read pages aloud, which
+        // tab is open. tabIndex -1 means the keyboard's Tab key skips the closed ones.
         function switchToTab(tabId) {
             const tab = document.getElementById(tabId);
             if (!tab || tab.classList.contains('active')) return;
@@ -6086,6 +6094,10 @@
                 pane.classList.toggle('active', on);
                 pane.classList.remove('show');
             });
+            // requestAnimationFrame waits until the browser next draws the page. Then we
+            // fade the pane in and announce "tabshown". That's our own signal. Digital
+            // Spec and the link code below wait for it, because you can't scroll to
+            // something that isn't on screen yet.
             const pane = document.querySelector(tab.getAttribute('href'));
             requestAnimationFrame(() => {
                 pane.classList.add('show');
@@ -6093,6 +6105,9 @@
             });
         }
 
+        // Set up each tab: link it to its pane for screen readers, open it when it's
+        // clicked, and let the arrow keys move between tabs. Home goes to the first
+        // and End to the last. The sum with % makes it loop round at the ends.
         tabs.forEach((tab, i) => {
             const pane = document.querySelector(tab.getAttribute('href'));
             tab.setAttribute('aria-controls', pane.id);
@@ -6110,10 +6125,13 @@
             });
         });
 
-        // Projects and Case Studies sort the same way, by each block's data-date:
-        // a project's start date (never its latest dev log entry), a case study's
-        // date. Newest first by default. A block with no data-date counts as newest
-        // so a fresh addition lands on top. Each sort control sorts its own tab.
+        // ── Sorting ──
+        // Puts projects or case studies in date order. Each block on the page has a
+        // data-date label. For a project it's the day it started, not its latest dev
+        // log entry. For a case study it's when it ended. A block with no date counts
+        // as the newest, so something just added shows at the top.
+        // "dir" turns the order round. Adding a block that's already on the page moves
+        // it, so adding them all again in the right order sorts them.
         function sortBlocks(section, order) {
             const blocks = [...section.querySelectorAll(':scope > .project-block, :scope > .case-study-block')];
             const dir = order === 'oldest' ? 1 : -1;
@@ -6122,6 +6140,8 @@
                 .forEach(block => section.appendChild(block));
         }
 
+        // Start with the newest first, then sort again when a button is pressed. Each
+        // set of sort buttons only affects its own tab.
         document.querySelectorAll('.project-sort').forEach(group => {
             const section = group.closest('.section');
             sortBlocks(section, 'newest');
@@ -6136,6 +6156,10 @@
             });
         });
 
+        // ── Filters ──
+        // When a filter is pressed, mark it as the one in use and show only the blocks
+        // in that category. A block can be in more than one: its data-category label
+        // lists them with spaces between. "all" shows everything.
         document.querySelectorAll('.project-filters .filter-btn').forEach(btn => {
             btn.addEventListener('click', () => {
                 const group = btn.closest('.project-filters');
@@ -6149,6 +6173,10 @@
             });
         });
 
+        // ── Dev logs ──
+        // Shows or hides the older entries in a dev log, and changes the button's words
+        // to match. The entries sit right after the button in the page. The buttons are
+        // written by tools/devlogs.py. pregvoice.html has its own copy of this function.
         function toggleDevlog(btn) {
             const overflow = btn.nextElementSibling;
             const isOpen = overflow.classList.toggle('open');
@@ -6158,11 +6186,10 @@
                 : `+ show ${count} older ${count === 1 ? 'entry' : 'entries'}`;
         }
 
-        // Shareable links: a URL ending in a tab id (#projects) opens that tab,
-        // and one ending in an item id (#proj-tarot-machine) opens its tab and
-        // scrolls to it. Ids outside the tabs (#pfs-root) keep the browser's
-        // default jump. The address bar follows tab changes, so whatever a
-        // visitor is looking at can be copied and shared.
+        // ── Links to one exact thing ──
+        // An address can end in # and a name, which points at one spot on the page.
+        // #projects opens that tab. #proj-tarot-machine opens its tab and scrolls to
+        // it. Names outside the tabs are left to the browser to handle as normal.
         function openFromHash() {
             const id = decodeURIComponent(location.hash.slice(1));
             const el = id && document.getElementById(id);
@@ -6170,20 +6197,25 @@
             const pane = el.classList.contains('tab-pane') ? el : el.closest('.tab-pane');
             if (!pane) return;
 
+            // If a filter is hiding the item, press "all" first so it can be seen.
             const block = el.closest('.project-block');
             if (block && block.style.display === 'none') {
                 const all = block.closest('.section').querySelector('.project-filters .filter-btn[data-filter="all"]');
                 if (all) all.click();
             }
 
-            // Jump once the tab has laid out (two frames after it's shown);
-            // a smooth scroll started any earlier aims at a stale position.
+            // What tripped us up: scrolling too early lands in the wrong place, because
+            // the new tab is still being laid out and things are moving. So we wait for
+            // the browser to draw the page twice, then jump straight there.
             const scroll = () => {
                 if (el === pane) return;
                 requestAnimationFrame(() => requestAnimationFrame(() => {
                     el.scrollIntoView({ block: 'start', behavior: 'instant' });
                 }));
             };
+            // If the item is in another tab, open that tab and scroll once it's showing.
+            // We listen for "tabshown" only once, or it would scroll on every later
+            // change of tab. If the tab is already open, just scroll.
             const trigger = document.querySelector('#myTab a[href="#' + pane.id + '"]');
             if (trigger && !pane.classList.contains('active')) {
                 trigger.addEventListener('tabshown', function onShown() {
@@ -6196,6 +6228,11 @@
             }
         }
 
+        // ── Start ──
+        // When the page is ready: keep the address bar in step with the open tab, so
+        // whatever someone is looking at can be copied and shared. Then check whether
+        // the visitor arrived by a link to something. The last line does the same check
+        // if the address changes while they're here.
         document.addEventListener('DOMContentLoaded', () => {
             tabs.forEach(tab => {
                 tab.addEventListener('tabshown', () => {

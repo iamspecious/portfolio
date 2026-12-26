@@ -23,7 +23,7 @@ This file tracks the work of bringing the repo up to the house rule in [`CLAUDE.
 - [x] `front-door.js`, `front-door.css` (Digital Spec): **passes**
 - [x] `portfolio-search.js`, `portfolio-search.css`: **passes**
 - [x] `portfolio.css`: **passes**
-- [ ] `index.html`, the script at the bottom: **partly**. The best commented script on the page, but filters and dev log buttons have no comments.
+- [x] `index.html`, the script at the bottom: **passes**
 - [ ] `index.html`, the page itself: **partly**. Blocks are labelled, but there's no opening note and the analytics code isn't explained.
 - [ ] `_config.yml` (site build settings): **partly**. Doesn't say what the theme lines do.
 - [ ] `proxy/worker.js`: **partly**. Says why it exists, but assumes you know what CORS and a preflight are.

@@ -35,7 +35,7 @@ body { background-color: #f8f9fa; }
 .project { margin-bottom: 28px; }
 
 /* Dev logs: the running build notes under each project. They look like a code
-   editor on purpose: dark, with letters that are all the same width.
+   editor: dark, with letters that are all the same width.
    tools/devlogs.py keeps their HTML tidy. */
 .devlog {
     background: #1a1a2e;
