@@ -67,6 +67,8 @@ The playbook promised a full review every six months. I don't want a fixed date 
 - Decide how playbooks get audited: an agent or bot that checks each playbook for new research, changed standards and dead links. Not for now.
 - Any open item from earlier entries that says "at the six-month review" now means "at the next review".
 
+---
+
 ## Entry 007: People Practice Playbook v0.1.1, link fixes
 
 **Date:** 6 November 2026
