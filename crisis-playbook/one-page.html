@@ -1,10 +1,21 @@
 <!DOCTYPE html>
+<!-- crisis-playbook/one-page.html: the crisis playbook on a single sheet, for printing.
+
+     What it does: lists what to do in the first hour of a crisis. It's meant to be printed and pinned up
+     before you need it.
+
+     Why it exists: nobody reads a long guide in an emergency.
+
+     What it connects to: the full playbook, index.html in this folder. That page is made by a script
+     (tools/build-playbooks.py), but this one is written by hand. So if the playbook changes, check whether
+     this needs to change too. -->
 <html lang="en-GB">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Crisis Response: One Page · Specious Coda-Bishop</title>
     <meta name="description" content="Printable one-page quick reference for the first 60 minutes of a crisis: first 60 minutes, classification table, statement order, do-not list, hours 1 to 24, roles card. From Surviving Cancellation: A Crisis Playbook.">
+    <!-- "og:" lines make the preview card that shows when someone shares the link. -->
     <meta property="og:type" content="article">
     <meta property="og:site_name" content="Specious Coda Bishop, Portfolio">
     <meta property="og:title" content="Crisis Response: One Page">
@@ -13,8 +24,11 @@
     <meta name="twitter:card" content="summary">
     <link rel="license" href="https://creativecommons.org/licenses/by/4.0/">
     <style>
+        /* Browsers add their own gaps around things. This clears them, so ours are the only ones.
+           "border-box" makes a box's width include its padding and border. */
         * { box-sizing: border-box; margin: 0; padding: 0; }
 
+        /* The dark background and main font for the whole page. */
         body {
             background: #0d1117;
             color: #c9d1d9;
@@ -23,6 +37,7 @@
             font-size: 15px;
         }
 
+        /* The row above the sheet: a link back, and a print button. */
         .page-chrome {
             max-width: 720px;
             margin: 0 auto;
@@ -34,6 +49,7 @@
             flex-wrap: wrap;
         }
 
+        /* The link back to this page's card on the main site. */
         .back-link {
             color: #b392f0;
             text-decoration: none;
@@ -52,6 +68,7 @@
         }
         .print-btn:hover { background: #30363d; color: #e6edf3; }
 
+        /* The sheet itself. */
         .card {
             max-width: 720px;
             margin: 20px auto 60px;
@@ -89,6 +106,7 @@
         }
         .card-byline em { color: #8b949e; }
 
+        /* A heading for each part. */
         h2.block-title {
             font-size: 0.78rem;
             font-weight: 700;
@@ -101,6 +119,7 @@
         }
         h2.block-title:first-of-type { margin-top: 0; }
 
+        /* A list of things to tick off. The square is a small empty box, so you can tick it with a pen. */
         ol.checklist, ul.checklist {
             list-style: none;
             margin: 0 0 4px;
@@ -126,6 +145,7 @@
             border-radius: 2px;
         }
 
+        /* The table for deciding what kind of crisis it is. It scrolls sideways if the screen is too narrow. */
         .doc-table-wrap { overflow-x: auto; margin: 4px 0 4px; border: 1px solid #30363d; border-radius: 6px; }
         table.doc-table { width: 100%; border-collapse: collapse; font-size: 0.78rem; }
         table.doc-table th {
@@ -136,6 +156,7 @@
         table.doc-table td { padding: 7px 10px; border-bottom: 1px solid #1c2128; color: #c9d1d9; vertical-align: top; line-height: 1.45; }
         table.doc-table tr:last-child td { border-bottom: none; }
 
+        /* Small notes, and the plain lists further down. */
         .rule-note {
             font-size: 0.78rem;
             font-style: italic;
@@ -165,6 +186,7 @@
             padding: 3px 0;
         }
 
+        /* The small print at the bottom. */
         .card-footer {
             margin-top: 26px;
             padding-top: 16px;
@@ -174,12 +196,13 @@
             line-height: 1.6;
         }
 
+        /* On a phone: less empty space round the edges. */
         @media (max-width: 600px) {
             .card { padding: 24px 18px 20px; margin: 14px 12px 40px; }
             .card-title { font-size: 1.25rem; }
         }
 
-        /* Print */
+        /* On paper: black on white to save ink, smaller text, and no buttons or borders. */
         @media print {
             body { background: #fff; color: #111; font-size: 11.5px; }
             .page-chrome { display: none; }
@@ -201,6 +224,8 @@
 </head>
 <body>
 
+<!-- The link and the print button. They don't show on paper. window.print() opens the browser's own
+     print window. -->
 <div class="page-chrome">
     <a class="back-link" href="index.html">&larr; Full playbook</a>
     <button class="print-btn" onclick="window.print()">Print this page</button>

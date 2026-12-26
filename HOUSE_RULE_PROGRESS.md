@@ -52,7 +52,7 @@ This file tracks the work of bringing the repo up to the house rule in [`CLAUDE.
 ### Playbooks
 
 - [x] `tools/build-playbooks.py`: **passes**. Replaced the seven `build.py` scripts (simpler item 1).
-- [ ] `crisis-playbook/one-page.html`: **fails**. Written by hand, with one comment.
+- [x] `crisis-playbook/one-page.html`: **passes**
 
 ### HR webhook project (`hr-webhook-integration-layer/`)
 
