@@ -1,21 +1,29 @@
 """
-The webhook receiver.
+The front door for messages from three HR systems.
 
-Three routes, three signature schemes, one shared rule: verify before you
-parse, and return 200 the instant the signature checks out — everything
-after that (parsing, dedup, queueing) happens after the platform has
-already been told "got it." A slow database write or a bug in the fan-out
-logic should never turn into a webhook timeout, because a webhook timeout
-looks identical to a dropped event to every one of these three platforms
-in a slightly different, unhelpful way (see RESEARCH.md).
+What it does: a "webhook" is a message one system sends another when something
+happens, such as "this person was hired". This runs a small web server that takes
+those messages, checks they're real, and puts them in a queue to be dealt with.
 
-Routes:
+Why it's built this way: check first, then say "got it" straight away, and only then
+do the slow work. If we took too long to reply, the sender might count it as a
+failure. Each of the three systems reacts to a failure in its own unhelpful way. See
+RESEARCH.md.
+
+It listens at three addresses:
   POST /webhooks/remote
   POST /webhooks/ashby
   POST /webhooks/hibob
 
-Run:
+What it connects to: config.py (settings), signatures.py (is it real?), queue.py (the
+waiting list), db.py (storage), and the helpers in simulators/ that pick the useful
+parts out of a message.
+
+To run it, from the project folder:
   python -m receiver.app
+
+Known problem: it crashes if a system's secret isn't set. See HOUSE_RULE_PROGRESS.md
+in the main folder.
 """
 
 import json
@@ -27,13 +35,16 @@ from receiver.simulators import ashby_payloads, hibob_payloads
 
 
 class WebhookHandler(BaseHTTPRequestHandler):
+    """Deals with one incoming message. Python makes a new one of these each time."""
+
     config = None  # set by serve() before the server starts
 
-    # Silence the default per-request stderr line in favour of our own.
     def log_message(self, fmt, *args):
+        """Stays quiet. Python normally prints a line per request, and we print our own."""
         pass
 
     def do_POST(self):
+        """Looks at the address and passes the message to the right helper."""
         if self.path == "/webhooks/remote":
             self._handle_remote()
         elif self.path == "/webhooks/ashby":
@@ -46,10 +57,18 @@ class WebhookHandler(BaseHTTPRequestHandler):
     # ---- Remote ----
 
     def _handle_remote(self):
+        """
+        Checks and stores a message from Remote.
+
+        The other two helpers below work the same way. They're kept apart, and not merged into
+        one, because each system signs its messages differently.
+        """
         raw_body = self._read_body()
         signature = self.headers.get("X-Remote-Signature")
         timestamp = self.headers.get("X-Remote-Timestamp")
 
+        # Is it really from Remote? A missing signature gets 400 (bad request). A wrong one
+        # gets 401 (not allowed). Either way, we stop here.
         try:
             valid = signatures.verify_remote(
                 raw_body, timestamp, signature, self.config.remote_webhook_secret
@@ -64,14 +83,11 @@ class WebhookHandler(BaseHTTPRequestHandler):
             self._respond(401, {"error": "invalid signature"})
             return
 
-        # Signature verified. Respond 200 now, before doing anything else —
-        # Remote treats a 4xx/5xx as "delivered" either way (see
-        # RESEARCH.md), so there is no reliability upside to holding the
-        # response open while we parse and queue. There is only downside:
-        # a slow queue write turning into a timeout, which reads to Remote
-        # exactly like a rejection.
+        # It's real, so say "got it" now, before the slow work. Remote counts even an error
+        # as "delivered" (see RESEARCH.md), so holding on wouldn't earn us a second try.
         self._respond(200, {"received": True})
 
+        # A "ping" is only a test message, so there's nothing to store.
         event = json.loads(raw_body)
         if event.get("type") == "ping":
             print("[remote] ping/validation event received — no-op")
@@ -87,6 +103,7 @@ class WebhookHandler(BaseHTTPRequestHandler):
     # ---- Ashby ----
 
     def _handle_ashby(self):
+        """Checks and stores a message from Ashby. Same steps as Remote."""
         raw_body = self._read_body()
         sig_header = self.headers.get("Ashby-Signature")
 
@@ -102,12 +119,9 @@ class WebhookHandler(BaseHTTPRequestHandler):
             self._respond(401, {"error": "invalid signature"})
             return
 
-        # Respond 200 immediately. This one matters even more than Remote's:
-        # Ashby DISABLES the webhook subscription entirely on a >=400
-        # response (including from the very first ping). There's no retry
-        # tier to fall back on — a slow or buggy handler here doesn't just
-        # lose one event, it silently turns off every future one until a
-        # human notices and re-enables it in the Ashby admin UI.
+        # Say "got it" straight away. It matters most here. If Ashby gets an error, it can
+        # switch the whole connection off, and nothing arrives until a person notices and
+        # turns it back on.
         self._respond(200, {"received": True})
 
         event = json.loads(raw_body)
@@ -115,6 +129,8 @@ class WebhookHandler(BaseHTTPRequestHandler):
             print("[ashby] ping/validation event received — no-op")
             return
 
+        # One hire sends three messages. "fan_out" is what they share, so the queue can tell
+        # they belong together (see queue.py).
         event_id = ashby_payloads.extract_event_id(event)
         fan_out_key = ashby_payloads.extract_fan_out_key(event)
         event_type = event.get("action", "unknown")
@@ -127,6 +143,7 @@ class WebhookHandler(BaseHTTPRequestHandler):
     # ---- HiBob ----
 
     def _handle_hibob(self):
+        """Checks and stores a message from HiBob. Same steps as Remote."""
         raw_body = self._read_body()
         sig_header = self.headers.get("Bob-Signature")
 
@@ -142,10 +159,8 @@ class WebhookHandler(BaseHTTPRequestHandler):
             self._respond(401, {"error": "invalid signature"})
             return
 
-        # Respond 200 immediately, same reasoning as the other two — and
-        # HiBob is the platform most tolerant of a slow receiver (3 days of
-        # retries before deactivation, see RESEARCH.md), but there's no
-        # reason to rely on that tolerance when it costs nothing to not.
+        # Say "got it" straight away. HiBob is the most patient of the three and keeps trying
+        # for three days, but being quick costs us nothing.
         self._respond(200, {"received": True})
 
         event = json.loads(raw_body)
@@ -163,10 +178,12 @@ class WebhookHandler(BaseHTTPRequestHandler):
     # ---- plumbing ----
 
     def _read_body(self) -> bytes:
+        """Reads the message exactly as it arrived. The signature check needs every byte the same."""
         length = int(self.headers.get("Content-Length", 0))
         return self.rfile.read(length) if length else b""
 
     def _respond(self, status: int, body: dict):
+        """Sends a short answer back, with a number that says how it went. 200 means fine."""
         payload = json.dumps(body).encode("utf-8")
         self.send_response(status)
         self.send_header("Content-Type", "application/json")
@@ -176,10 +193,12 @@ class WebhookHandler(BaseHTTPRequestHandler):
 
 
 def serve():
+    """Gets everything ready, then listens until you press Ctrl+C."""
     config = load_config()
     db.init_db(config.db_path)
     WebhookHandler.config = config
 
+    # "Threading" means it can take several messages at once.
     server = ThreadingHTTPServer((config.receiver_host, config.receiver_port), WebhookHandler)
     print(
         f"Receiver listening on {config.receiver_host}:{config.receiver_port} "

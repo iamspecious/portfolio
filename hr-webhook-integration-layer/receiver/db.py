@@ -1,20 +1,25 @@
 """
-SQLite schema and connection helper.
+Where everything is stored.
 
-One file, three tables:
-  - webhook_events   — durable queue + dedup ledger (queue.py)
-  - person_mapping    — one row per human (person_mapping.py)
-  - idempotent_calls    — outbound-call ledger keyed by idempotency key (flows/)
+What it does: sets up a small database, and opens and closes it safely. A database is a
+set of tables, a bit like a spreadsheet with several sheets. We use SQLite, which keeps it
+all in one file and comes with Python.
 
-SQLite is enough here. This is a portfolio-scale demo, not a production
-queue — the point being demonstrated is the dedup/idempotency logic itself,
-not the storage engine. Swapping in Postgres later changes nothing above
-this file.
+Why SQLite: this is a demo, and the point is the logic, not the storage. A bigger database
+could replace it later by changing this file.
+
+The three tables:
+  - webhook_events: every message received, and what became of it (used by queue.py)
+  - person_mapping: one row per person (used by person_mapping.py)
+  - idempotent_calls: what we've already sent, so we never send it twice (used by flows/)
 """
 
 import sqlite3
 from contextlib import contextmanager
 
+# The tables, written in SQL, the language databases use. "PRIMARY KEY" means no two rows
+# can have the same value there. An "INDEX" makes a column quick to search.
+# "fan_out_key" is what related messages share. Ashby sends three for one hire.
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS webhook_events (
     event_id        TEXT PRIMARY KEY,
@@ -67,6 +72,7 @@ CREATE TABLE IF NOT EXISTS idempotent_calls (
 
 
 def connect(db_path: str) -> sqlite3.Connection:
+    """Opens the database. "Row" lets us ask for a column by name, not by number."""
     conn = sqlite3.connect(db_path)
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA foreign_keys = ON")
@@ -74,6 +80,7 @@ def connect(db_path: str) -> sqlite3.Connection:
 
 
 def init_db(db_path: str) -> None:
+    """Creates the tables. Safe to run every time, because it skips any that already exist."""
     conn = connect(db_path)
     try:
         conn.executescript(SCHEMA)
@@ -84,6 +91,10 @@ def init_db(db_path: str) -> None:
 
 @contextmanager
 def cursor(db_path: str):
+    """
+    Lends out the database for one job, then saves and closes it. If the job fails, nothing
+    is saved. Use it like this: with db.cursor(path) as cur.
+    """
     conn = connect(db_path)
     try:
         cur = conn.cursor()

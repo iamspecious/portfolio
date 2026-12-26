@@ -1,25 +1,22 @@
 """
-The person-mapping table. One row per human.
+One row per person, however many systems they're in.
 
-Identity resolution goes through this table only — never by matching email
-inside a workflow. Emails change (personal → work, maiden → married, a typo
-fixed six months in), and using them as a join key means a workflow that was
-correct in March silently starts creating duplicate people in September.
-The canonical_id is the one thing that's never supposed to change; every
-platform-specific ID hangs off it.
+What it does: each HR system has its own ID for the same person. This table links them all to
+one ID of ours, the "canonical_id", which should never change.
 
-`merged_into` exists for the case where two rows turn out to be the same
-person — e.g. a candidate who was rejected, re-applied under a slightly
-different name, and got hired the second time, producing two Ashby
-candidate IDs for one eventual employee. Rather than delete a row (losing
-the audit trail of "we once thought these were different people"), the
-older row's status becomes 'merged' and merged_into points at the surviving
-canonical_id. Every lookup function below follows a merge automatically so
-callers never have to think about it.
+Why not match people by email: emails change. People marry, fix a typo, or move from a personal
+address to a work one. Matching by email works at first, then quietly starts making duplicates.
+
+What it connects to: db.py for storage. Nothing in the receiver calls it yet. The tests do.
+
+Sometimes two rows turn out to be one person, for example if someone applied twice. We don't
+delete either row, because we'd lose the history. We mark the old one "merged" and point it at
+the one we're keeping. Every search here follows that pointer for you.
 """
 
 from receiver import db
 
+# The IDs you can search by. Nothing uses this list. The function below has its own.
 LOOKUP_COLUMNS = {
     "hibob_employee_id": "hibob_employee_id",
     "ashby_candidate_id": "ashby_candidate_id",
@@ -31,9 +28,8 @@ LOOKUP_COLUMNS = {
 def find_canonical_id(db_path: str, *, hibob_employee_id=None, ashby_candidate_id=None,
                        ashby_application_id=None, remote_employment_id=None) -> str | None:
     """
-    Looks up a canonical_id by whichever platform ID is known, and follows
-    merge chains to the current record. Returns None if no row matches —
-    the caller then knows to create a new person rather than guessing.
+    Finds a person by any ID we know. Gives back None if we don't have them, so the caller knows
+    to add a new person and not guess.
     """
     lookups = {
         "hibob_employee_id": hibob_employee_id,
@@ -56,6 +52,12 @@ def find_canonical_id(db_path: str, *, hibob_employee_id=None, ashby_candidate_i
 
 
 def _follow_merge(cur, row, _depth=0):
+    """
+    Follows the pointers until it reaches a row that hasn't been merged.
+
+    If it takes more than ten steps, two rows probably point at each other. We stop with an error,
+    because otherwise it would go round forever.
+    """
     if _depth > 10:
         raise RuntimeError("merged_into chain too deep — likely a cycle in person_mapping.")
     if row["merged_into"]:
@@ -70,6 +72,12 @@ def _follow_merge(cur, row, _depth=0):
 
 
 def create_person(db_path: str, canonical_id: str, **fields) -> None:
+    """
+    Adds a person, with whatever IDs and details we have.
+
+    The "?" marks keep the values apart from the command. That way, text from outside can never be
+    run as part of it.
+    """
     columns = ["canonical_id"] + list(fields.keys())
     placeholders = ", ".join("?" for _ in columns)
     values = [canonical_id] + list(fields.values())
@@ -81,6 +89,7 @@ def create_person(db_path: str, canonical_id: str, **fields) -> None:
 
 
 def update_person(db_path: str, canonical_id: str, **fields) -> None:
+    """Changes some of a person's details."""
     if not fields:
         return
     set_clause = ", ".join(f"{k} = ?" for k in fields)
@@ -95,10 +104,8 @@ def update_person(db_path: str, canonical_id: str, **fields) -> None:
 
 def merge(db_path: str, losing_canonical_id: str, winning_canonical_id: str, reason: str) -> None:
     """
-    Marks losing_canonical_id as merged into winning_canonical_id. Does not
-    delete or move data — the losing row's platform IDs stay in place so a
-    future lookup by that old Ashby candidate ID still resolves (via the
-    merge chain) to the current person.
+    Marks one row as merged into another. Nothing is deleted, so an old ID still finds the right
+    person. "reason" isn't saved anywhere yet.
     """
     if losing_canonical_id == winning_canonical_id:
         raise ValueError("Cannot merge a canonical_id into itself.")

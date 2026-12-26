@@ -56,7 +56,7 @@ This file tracks the work of bringing the repo up to the house rule in [`CLAUDE.
 
 ### HR webhook project (`hr-webhook-integration-layer/`)
 
-- [ ] `receiver/`, the core files: **partly**. Every file says why it exists, but in expert language.
+- [x] `receiver/`, the core files: **passes**
 - [ ] `receiver/platforms/` and `receiver/flows/`: **partly**. Same.
 - [ ] `receiver/simulators/` and `receiver/failure_demo.py`: **partly**. Same.
 - [ ] `tests/`: **partly**. Opening notes, but most tests don't say what they prove.

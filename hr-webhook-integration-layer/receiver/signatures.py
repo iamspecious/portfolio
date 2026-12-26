@@ -1,14 +1,18 @@
 """
-Three webhook signature schemes, verified three different ways, on purpose.
+Checks that a message really came from who it says.
 
-The point of this module is that these functions are NOT interchangeable.
-A shared verify_signature(algorithm, ...) helper was the obvious first
-instinct and was deliberately not built — see DEVLOG.md. Each platform
-signs a different thing, over a different encoding, with a different
-header shape. Collapsing that into one function hides exactly the detail
-that matters.
+What it does: each system signs its messages. It mixes the message with a secret that only it and
+we know, and sends the result along. We do the same sum. If the answers match, the message is real
+and nobody has changed it. The sum is called an "HMAC".
 
-All three comparisons use hmac.compare_digest — never `==` on a signature.
+Why there are three functions: the systems each do it differently. They sign different things and
+write the answer in different ways. One shared function would hide the very details you need to get
+right. DEVLOG.md has more on this.
+
+What it connects to: app.py calls these before it trusts anything.
+
+All three compare with hmac.compare_digest, never "==". An ordinary check stops at the first wrong
+letter. By timing it, an attacker could work out the answer one letter at a time.
 """
 
 import hashlib
@@ -16,21 +20,20 @@ import hmac
 
 
 class SignatureError(Exception):
+    """Raised when the signature is missing or in the wrong shape, so we can't even check it."""
     pass
 
 
 def verify_remote(raw_body: bytes, timestamp: str, signature: str, secret: str) -> bool:
     """
-    Remote: HMAC-SHA256, base16 (hex), computed over `raw_body + ":" + timestamp`.
-    Header: X-Remote-Signature (signature), X-Remote-Timestamp (timestamp).
+    Remote signs the message, then a colon, then the time. Written in hex (0-9 and a-f).
 
-    Per Remote's docs (developer.remote.com/docs/verifying-webhooks), the
-    timestamp is the time of the FIRST delivery attempt — a retried webhook
-    for the same event keeps its original timestamp, which is what lets a
-    receiver tell "old retry" from "genuinely new event" apart. Freshness
-    checking (rejecting a timestamp older than some window) is the caller's
-    job, not this function's — this function only proves the payload wasn't
-    tampered with and did come from Remote.
+    It uses two headers (labels sent with the message): X-Remote-Signature and X-Remote-Timestamp.
+
+    The time is when Remote first tried, and it stays the same if it tries again. This function doesn't
+    turn away old messages, and nothing else does at the moment. It only proves the message is from Remote.
+
+    From Remote's docs: developer.remote.com/docs/verifying-webhooks
     """
     if not signature or not timestamp:
         raise SignatureError("Missing X-Remote-Signature or X-Remote-Timestamp header.")
@@ -42,11 +45,12 @@ def verify_remote(raw_body: bytes, timestamp: str, signature: str, secret: str) 
 
 def verify_ashby(raw_body: bytes, header_value: str, secret: str) -> bool:
     """
-    Ashby: HMAC-SHA256, hex, sent as "sha256=<hex>" in the Ashby-Signature header.
-    Computed over the exact raw request bytes — not the parsed/re-serialised JSON,
-    which can differ in whitespace and key order from what was actually signed.
+    Ashby signs the message alone. The header is Ashby-Signature, and it starts with "sha256=".
 
-    Per developers.ashbyhq.com/docs/authenticating-webhooks.
+    We must use the message exactly as it arrived. If we read it and wrote it out again, a space could
+    move, and the answer wouldn't match.
+
+    From Ashby's docs: developers.ashbyhq.com/docs/authenticating-webhooks
     """
     if not header_value:
         raise SignatureError("Missing Ashby-Signature header.")
@@ -60,11 +64,10 @@ def verify_ashby(raw_body: bytes, header_value: str, secret: str) -> bool:
 
 def verify_hibob(raw_body: bytes, header_value: str, secret: str) -> bool:
     """
-    HiBob: HMAC-SHA512, base64, in the Bob-Signature header. No algorithm
-    prefix to strip — the header is the raw base64 digest, computed over
-    the raw request body.
+    HiBob signs the message with a longer sum (sha512) and writes it in base64, another way to write
+    data as plain text. The header is Bob-Signature, with nothing in front to remove.
 
-    Per apidocs.hibob.com/reference/getting-started-webhooks.
+    From HiBob's docs: apidocs.hibob.com/reference/getting-started-webhooks
     """
     if not header_value:
         raise SignatureError("Missing Bob-Signature header.")
@@ -73,6 +76,4 @@ def verify_hibob(raw_body: bytes, header_value: str, secret: str) -> bool:
 
     expected = hmac.new(secret.encode("utf-8"), raw_body, hashlib.sha512).digest()
     expected_b64 = base64.b64encode(expected).decode("ascii")
-    # compare_digest works fine on equal-length strings; base64 digests of a
-    # fixed-length HMAC are always the same length, so this is safe.
     return hmac.compare_digest(expected_b64, header_value)

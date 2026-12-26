@@ -1,25 +1,29 @@
 """
-Idempotency keys for outbound calls.
+Makes sure we never do the same thing twice.
 
-Key = sha256(event_id + ":" + target_system + ":" + operation), truncated to
-32 hex chars for readability in logs. Deterministic on purpose: the same
-event replayed against the same target for the same operation always
-produces the same key, so a crashed-and-retried flow can check "have I
-already done this" before making the call again, and a genuine Remote
-replay (see RESEARCH.md — replay is Remote's only recovery path for a
-silently-dropped event) doesn't double-create an employment.
+What it does: turns a job into a short code. The same job always gives the same code. Before
+sending something, we check if we've used that code. If we have, we don't send it again.
+("Idempotent" means doing it twice has the same effect as doing it once.)
 
-This key is NOT the same thing as the queue's dedup-by-event-id (queue.py).
-That dedupes inbound deliveries — three Ashby events for one hire collapsing
-to one queued job. This key guards outbound calls — the one queued job
-possibly being processed more than once (worker crash, at-least-once retry)
-without hitting Remote twice.
+Why it exists: a program can crash halfway and start again, or Remote can send us an old
+message again. Without this, one person could be set up as an employee twice.
+
+What it connects to: flows/hire_flow.py makes the code here, and keeps a list of used ones.
+
+It's easy to mix this up with queue.py. That one spots repeats coming in. This one stops
+repeats going out.
 """
 
 import hashlib
 
 
 def make_idempotency_key(event_id: str, target_system: str, operation: str) -> str:
+    """
+    Makes the code from three things: which message, which system, and what we're doing.
+
+    "sha256" scrambles text into a fixed-length code. We keep the first 32 letters, so it's
+    easier to read in the logs.
+    """
     if not event_id or not target_system or not operation:
         raise ValueError("event_id, target_system, and operation are all required.")
     raw = f"{event_id}:{target_system}:{operation}"

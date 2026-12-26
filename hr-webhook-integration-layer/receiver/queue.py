@@ -1,21 +1,23 @@
 """
-Durable queue with dedup by event ID.
+The waiting list for messages, which also spots repeats.
 
-The case this exists to handle: Ashby fires candidateHire, applicationUpdate,
-and candidateStageChange for a single hire action — three deliveries, three
-distinct event IDs, one real-world event. Dedup by event ID alone doesn't
-collapse that; each of the three has a unique ID and would sail through.
+What it does: stores every message, and decides if it needs dealing with.
 
-So dedup here works at two levels:
-  1. event_id is the primary key — a literal redelivery of the exact same
-     event (Ashby's own retry, or Remote replaying an event you already
-     processed) is a no-op insert, caught by SQLite's PK constraint.
-  2. fan_out_key groups distinct-but-related events that should collapse to
-     one downstream run. For Ashby's three-event hire fan-out, the fan_out
-     key is the applicationId — all three events carry it, so all three
-     enqueue as separate rows (for audit — you can see all three arrived)
-     but only the FIRST one to arrive for a given fan_out_key is marked
-     ready for processing; the other two are recorded and skipped.
+Why it exists: when someone is hired, Ashby sends three separate messages about it, each with
+its own ID. Without this, we'd set the same person up three times.
+
+What it connects to: app.py adds messages, and db.py stores them. Nothing takes messages off
+the list yet. That's the next piece to build (see the README).
+
+It checks for repeats in two ways:
+  1. The same ID twice means it's the same message, sent again. We ignore it.
+  2. A different ID but the same "fan_out_key" means it's about the same thing. For Ashby
+     that key is the job application's ID. We store all of them, for the record, but only the
+     first is marked to be dealt with.
+
+Known problems, in HOUSE_RULE_PROGRESS.md in the main folder: messages that arrive at the very
+same moment can slip past the check. And any earlier message about an application makes us skip
+the hire itself.
 """
 
 from receiver import db
@@ -24,16 +26,18 @@ from receiver import db
 def enqueue(db_path: str, event_id: str, platform: str, event_type: str,
             payload_json: str, fan_out_key: str | None = None) -> str:
     """
-    Returns one of: 'queued' (new event, ready to process),
-                     'duplicate' (exact event_id already seen),
-                     'fan_out_skip' (new event_id, but its fan_out_key
-                                     already has a queued/processed sibling).
+    Adds a message to the list. Gives back one of these:
+      'queued'        new, and ready to be dealt with
+      'duplicate'     we've already had this exact message
+      'fan_out_skip'  new, but we already have one about the same thing
     """
+    # Check 1: have we had this exact message?
     with db.cursor(db_path) as cur:
         cur.execute("SELECT 1 FROM webhook_events WHERE event_id = ?", (event_id,))
         if cur.fetchone():
             return "duplicate"
 
+        # Check 2: do we already have one about the same thing?
         status = "queued"
         if fan_out_key:
             cur.execute(
@@ -53,6 +57,7 @@ def enqueue(db_path: str, event_id: str, platform: str, event_type: str,
 
 
 def next_queued(db_path: str) -> "sqlite3.Row | None":
+    """Gets the oldest message still waiting, or None."""
     with db.cursor(db_path) as cur:
         cur.execute(
             "SELECT * FROM webhook_events WHERE status = 'queued' "
@@ -62,6 +67,7 @@ def next_queued(db_path: str) -> "sqlite3.Row | None":
 
 
 def mark_processed(db_path: str, event_id: str) -> None:
+    """Marks a message as done."""
     with db.cursor(db_path) as cur:
         cur.execute(
             "UPDATE webhook_events SET status = 'processed', "
@@ -71,6 +77,7 @@ def mark_processed(db_path: str, event_id: str) -> None:
 
 
 def mark_failed(db_path: str, event_id: str, reason: str = "") -> None:
+    """Marks a message as failed. "reason" isn't saved anywhere yet."""
     with db.cursor(db_path) as cur:
         cur.execute(
             "UPDATE webhook_events SET status = 'failed', "
