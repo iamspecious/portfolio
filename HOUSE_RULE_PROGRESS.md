@@ -1,0 +1,161 @@
+# House rule progress
+
+This file tracks the work of bringing the repo up to the house rule in [`CLAUDE.md`](./CLAUDE.md). A new session should be able to read it and carry on.
+
+**Where we are:** Phase 2. The rule is written and one sample file is done. Waiting for Spec's OK before Phase 3.
+
+**Branch:** `claude/house-rule-plain-code`. Nothing goes to `main` until Spec says so.
+
+## The phases
+
+1. Write the rule in `CLAUDE.md`. Done.
+2. Make this checklist and one sample. Done, waiting for an OK.
+3. Add or fix comments, one section at a time. No behaviour changes. One commit per section. Stop when every section is ticked.
+4. Go through "Could be simpler" one item at a time. Each needs a yes from Spec first.
+
+## Checklist
+
+**Passes** means it meets the rule. **Partly** means it has useful comments with gaps, or comments written for programmers. **Fails** means it has almost none. Each section below is one commit.
+
+### The main site
+
+- [x] `roadmap.js`: **passes** (the Phase 2 sample)
+- [ ] `front-door.js`, `front-door.css` (Digital Spec): **partly**. The parts are labelled, but most functions don't say why they exist, and terms like "focus trap" aren't explained.
+- [ ] `portfolio-search.js`, `portfolio-search.css`: **partly**. Good reasons given for scoring, but drawing results and keyboard control are mostly bare.
+- [ ] `portfolio.css`: **partly**. Section labels only. Nothing explains why the colours are set twice.
+- [ ] `index.html`, the script at the bottom: **partly**. The best commented script on the page, but filters and dev log buttons have no comments.
+- [ ] `index.html`, the page itself: **partly**. Blocks are labelled, but there's no opening note and the analytics code isn't explained.
+- [ ] `_config.yml` (site build settings): **partly**. Doesn't say what the theme lines do.
+- [ ] `proxy/worker.js`: **partly**. Says why it exists, but assumes you know what CORS and a preflight are.
+
+### Tools that check the site
+
+- [ ] `tools/devlogs.py`: **partly**. Strong opening note. The pattern matching is hard to follow.
+- [ ] `tools/audit.py`: **partly**. Parts are labelled, but the dense blocks inside aren't explained. The opening note lists 8 checks and it runs 10.
+- [ ] `tools/smoke-test.js`: **partly**. Labels only inside the tests.
+
+### AI tools (one page each)
+
+- [ ] `creator-tool.html`: **partly**. Labels, but few reasons.
+- [ ] `lore-checker.html`: **partly**. Three comments in about 225 lines of script.
+- [ ] `debug-helper.html`: **fails**. No comments.
+- [ ] `error-interpreter.html`: **fails**. No comments.
+- [ ] `faq-chatbot.html`: **fails**. One comment.
+- [ ] `support-triage.html`: **fails**. No comments.
+- [ ] `posthog-cs-copilot.html`: **fails**. No comments in the script.
+
+### Other browser tools
+
+- [ ] `thumbnail-maker/index.html`: **partly**, and very close. The best example in the repo. It needs an opening note and a few gaps filled.
+- [ ] `date-proposal/index.html`: **partly**. Labels, but almost no reasons in about 950 lines of script.
+
+### Playbooks
+
+- [ ] The seven `build.py` scripts (`crisis-playbook/`, `people-practice-playbook/` and `vol-2/` to `vol-6/`): **partly**. Good reasons given, but written for programmers. See "Could be simpler" item 1 first.
+- [ ] `crisis-playbook/one-page.html`: **fails**. Written by hand, with one comment.
+
+### HR webhook project (`hr-webhook-integration-layer/`)
+
+- [ ] `receiver/`, the core files: **partly**. Every file says why it exists, but in expert language.
+- [ ] `receiver/platforms/` and `receiver/flows/`: **partly**. Same.
+- [ ] `receiver/simulators/` and `receiver/failure_demo.py`: **partly**. Same.
+- [ ] `tests/`: **partly**. Opening notes, but most tests don't say what they prove.
+- [ ] `.env.example`, `docker-compose.yml`, `requirements.txt`, `.gitignore`: **partly**. Well explained, except `.gitignore`.
+- [ ] The JSON files: **partly**. The README mentions them but doesn't say what's inside.
+
+### PostHog health prototype
+
+- [ ] `posthog-cs-health-intelligence/prototype/morning_priority.py`: **partly**. Short notes on some checks, no opening note.
+
+### Document pages
+
+These are writing samples. Only the page code needs comments. The words stay as they are.
+
+- [ ] `pregvoice.html`: **partly**
+- [ ] `posthog-first-run-audit.html`: **fails**
+- [ ] `support-guide.html`, `technical-writing-portfolio.html`: **partly**
+- [ ] `cat-api-documentation.html`: **partly**
+- [ ] `voice-and-tone-guide.html`, `voice-adaptation-showcase.html`: **partly**
+
+### JSON files, explained in the main README
+
+JSON can't hold comments.
+
+- [ ] `roadmap.json`, `playbooks-roadmap.json`: **passes**, already explained in the README
+- [ ] `portfolio-index.json`, `lanes.json`, `front-door-config.json`, `tools/search-lexicon.json`: **partly**. The README names them but doesn't walk through an entry.
+
+## Files to skip
+
+| Files | Why |
+|---|---|
+| `crisis-playbook/index.html` and the six playbook `index.html` pages | Generated by the `build.py` scripts. Comment those instead. |
+| `vendor/bootstrap-subset.css` | Other people's code. |
+| The PostHog snippet at the top of `index.html` | Other people's code. We put a note above it and leave it alone. |
+| `tools/__pycache__/` | Made automatically by Python. |
+| Empty `__init__.py` files | They only tell Python "this folder holds code". The HR README can say so. |
+| Markdown files (READMEs, dev logs, playbooks, audits, research) | Writing, not code. |
+| `CLAUDE_CODE_PROMPT.md` | Kept word for word on purpose. |
+| `sample_output.txt`, images | Output and pictures. |
+
+## Traps to know about
+
+- **No comments between dev log entries.** `tools/devlogs.py` rebuilds those blocks and deletes anything it doesn't recognise. Tested on a copy: the comment vanished.
+- **`tools/audit.py` reads `portfolio-search.js` as text.** Don't put example synonyms in quotes inside its `TAG_SYNONYMS` list, or the audit may count them as real.
+- **The playbook builds stop if the page contains an em dash.** That includes comments inside the page template.
+- **`index.html` has a size budget.** It's 138 KB compressed, and the audit warns at 160 KB. Comments count.
+- **Comments are public.** Anyone can read them by viewing the page source.
+
+## How to check a section
+
+Before any changes, this was the result:
+
+- `python3 tools/audit.py`: 0 fails, 83 warnings
+- `python3 tools/devlogs.py --check`: clean
+- HR tests, run from `hr-webhook-integration-layer/` with `python3 -m unittest discover -s tests`: 16 pass
+- All seven `build.py` scripts: rebuild their pages exactly
+- `morning_priority.py`: matches its sample output
+- `node tools/smoke-test.js`: 4 fails (bug 8 below)
+
+After each section, compare the code with comments removed to the version before, then run the checks that cover it. The smoke test takes over 5 minutes in one go.
+
+## Bugs found
+
+Not fixed in Phase 3. "Tested" means seen happening.
+
+1. **FAQ Chatbot can't reach Claude from a browser.** `faq-chatbot.html` sends a header (a label on the request) ending in `-calls`. It should end in `-access`, as in `creator-tool.html`. Tested: Anthropic refuses the browser's permission check with the first and accepts the second.
+2. **FAQ Chatbot's copy button never works.** Quote marks in the answer cut the button's code short. The answer is also put into the page's code without being made safe. Tested.
+3. **HR receiver can process one hire more than once.** If Ashby's three messages arrive together, each can miss the others. Tested: 33 of 100 tries. This matters because the project is about preventing it.
+4. **HR receiver crashes if a webhook secret isn't set.** It should refuse with a clear message. Tested.
+5. **Date proposal: broken calendar files for activities.** An event's time goes in a slot for whole-day dates, and sample events have no date at all. Tested. Cinema invites also start and end on the same day, which some calendars may reject.
+6. **Date proposal: "&" shows as `&amp;`** in one line after typing a place like "Brighton & Hove". Tested.
+7. **`morning_priority.py` only runs from its own folder.** Elsewhere it can't find `accounts.json`. Tested.
+8. **Smoke test: 4 fails on consulting cards near the bottom of the Projects tab.** The page can't scroll any further, so those cards can't reach the top. After a longer wait they're on screen. The test looks too early, so this is a test problem and not a site one.
+9. **`tools/devlogs.py` silently deletes comments between entries.** Tested.
+10. **HR dev log says `next_queued()` is tested, and that the demos call the hire flow.** No test or demo in the repo does either.
+11. **Claude prices in five AI tools need checking.** Haiku is set to $0.80 and $4.00 per million tokens. I think that's an older model's price but haven't confirmed it.
+12. **Stray quote mark** in the drafted reply panel of `creator-tool.html`. Browsers ignore it.
+
+## Could be simpler
+
+For Phase 4. Biggest gain first. Nothing changes without a yes.
+
+| # | What it does now | Simpler version | What could break |
+|---|---|---|---|
+| 1 | Seven playbook `build.py` scripts, about 2,470 lines, mostly copies. A style fix has to be made seven times. | One shared script, plus a short settings block for each playbook. | Small differences between volumes could get lost. Easy to check, because all seven pages should come out exactly the same. |
+| 2 | `portfolio.css` sets a light theme, then a dark theme on top. 51 of the dark theme's 171 settings replace a light one that nobody sees. | One dark theme, each colour set once. | Colours could shift. Check with before and after screenshots of every tab. |
+| 3 | Seven AI tools each carry their own copy of the same helpers: calling Claude, error messages, making text safe. | One shared script file. Or leave it. | One mistake could break all seven, and each page would stop being a single file you can copy. **I'd leave this one.** |
+| 4 | `date-proposal/index.html` has four near-identical loaders (food, coffee, events, films). | One loader that is told what to load. | One of the four routes. Each needs a click-through. |
+| 5 | Digital Spec's rules for choosing cards are written twice: in `front-door.js` and `tools/audit.py`. | Keep one, and let the smoke test check the real page. | The audit would stop listing cards hidden by a limit. |
+| 6 | `lanes.json` has a "sort" setting in every lane that no code reads. | Delete it. | Nothing I can find. |
+| 7 | The HR project has unused parts: `LOOKUP_COLUMNS`, and a `reason` that `mark_failed` ignores. | Delete the first. Save the reason, or drop it. | Nothing calls either. |
+| 8 | `morning_priority.py` builds two lists for the "OK" group and barely uses them. | Delete them. | The printed list. Compare it with `sample_output.txt`. |
+| 9 | `_config.yml` lists 28 files to keep off the site, one by one. | A few patterns, such as "every `DEVLOG.md`". | More files would be hidden than now, such as Vol. 1's dev log. |
+| 10 | `tools/audit.py` is one long run of about 550 lines. | One named function per check. No new files. | A check could get skipped. Compare the full printout before and after. |
+| 11 | A leftover Python file is saved in `tools/__pycache__/`. | Delete it, and tell git to ignore that folder. | Nothing. Python remakes it. |
+
+**Left alone on purpose:** the three separate signature checks in the HR project. They look repetitive, but the file says why they're apart, and the reason is good.
+
+## Questions for Spec
+
+1. **Do simpler item 1 before commenting the build scripts?** Otherwise the same comments get written seven times, then six copies get deleted. I'd do it first.
+2. **Keep `CLAUDE.md` and this file off the live site?** GitHub Pages can turn Markdown files into web pages. Two lines in `_config.yml` would stop that. Both can still be read on GitHub, because the repo is public.
