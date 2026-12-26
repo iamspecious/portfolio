@@ -1,5 +1,14 @@
+# .gitignore: files that git should never save to the repo.
+
+# Your real passwords and keys.
 .env
+
+# The database the receiver makes. It holds the messages it was sent.
 *.sqlite3
+
+# Files Python makes to start faster. It can always make them again.
 __pycache__/
 *.pyc
+
+# n8n's own settings folder.
 .n8n/

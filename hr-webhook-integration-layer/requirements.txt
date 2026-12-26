@@ -1,7 +1,6 @@
-# The receiver and platform wrappers are written against the Python
-# standard library only — http.server, hmac, hashlib, sqlite3, urllib —
-# on purpose, the same "no external dependencies" choice made in
-# posthog-cs-health-intelligence/. There is nothing to install here.
+# requirements.txt: normally a list of add-ons to install for a Python project.
 #
-# n8n itself is not a Python dependency — it runs separately via Docker.
-# See docker-compose.yml and README.md.
+# This one is empty on purpose. The receiver only uses what comes with Python, so
+# there's nothing to install. posthog-cs-health-intelligence/ made the same choice.
+#
+# n8n isn't a Python add-on. It runs separately, in Docker. See docker-compose.yml.

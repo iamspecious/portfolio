@@ -1,18 +1,25 @@
-# Self-hosted n8n for the workflow layer. The exported workflow JSON in
-# n8n/workflows/ imports into this instance.
+# docker-compose.yml: starts n8n on your own computer.
 #
-# Run:  docker compose up -d
-# UI:   http://localhost:5678
+# What it does: n8n is a tool for joining steps together by drawing them as a
+# flowchart. This tells Docker how to run it. Docker runs a program in its own
+# sealed box, so you don't have to install it.
 #
-# n8n's own webhook URLs (used to register with Remote/Ashby/HiBob during
-# development) need to be reachable from outside this machine — that's
-# what ngrok is for locally. See README.md for the "free ngrok is fine for
-# dev, not for anything real" note.
+# Why it exists: to try out the two flowcharts in n8n/workflows/.
+#
+# To start it:  docker compose up -d
+# To open it:   http://localhost:5678
+#
+# Watch out: the flowcharts have never been run. They call addresses on the receiver
+# that don't exist yet. See HOUSE_RULE_PROGRESS.md in the main folder.
+#
+# For another system to reach it, your computer needs a public address. ngrok gives
+# you one for testing. README.md says why not to use that for real data.
 
 services:
   n8n:
     image: n8nio/n8n:latest
     restart: unless-stopped
+    # Your computer's door 5678 leads to door 5678 inside the box.
     ports:
       - "5678:5678"
     environment:
@@ -21,9 +28,12 @@ services:
       - N8N_PROTOCOL=http
       - GENERIC_TIMEZONE=Europe/Berlin
       - TZ=Europe/Berlin
-      # n8n encrypts stored credentials with this key. Generate a real one
-      # locally (e.g. `openssl rand -hex 32`) — do not commit it.
+      # n8n locks up saved passwords with this key. Make your own, for example with
+      # "openssl rand -hex 32", and never save it in the repo. If it's missing, Docker
+      # stops and tells you.
       - N8N_ENCRYPTION_KEY=${N8N_ENCRYPTION_KEY:?set N8N_ENCRYPTION_KEY in your shell or .env}
+    # Folders the box can see: one to keep n8n's data after a restart, and our
+    # flowcharts. "ro" means it can read them but not change them.
     volumes:
       - n8n_data:/home/node/.n8n
       - ./n8n/workflows:/workflows:ro
