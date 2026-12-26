@@ -1,10 +1,27 @@
 <!DOCTYPE html>
+<!-- lore-checker.html: tests a Kingdom Hearts theory before it goes in a video.
+
+     What it does: you paste a theory, and it looks for clashes with the story, weak
+     spots and questions to answer. You can add links or facts that count as true, and
+     "anchors", which are facts the theory must never go against.
+
+     Why it exists: to catch mistakes before viewers do.
+
+     What it connects to: Claude, the AI made by Anthropic, through proxy/worker.js.
+     That's a small go-between, needed because a browser may block a page from calling
+     another website directly. Jina Reader, a free service, turns the links into plain
+     text. index.html links here.
+
+     The visitor uses their own Claude key. We never save it. It passes through the
+     proxy on its way to Claude. Everything is in this one file: looks first, then the
+     page, then the script. -->
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>KH Lore Consistency Checker — LorebySpec</title>
     <meta name="description" content="A Kingdom Hearts theory stress-tester: paste a theory and wiki links, get contradictions, weak points, clarifying questions and a verdict.">
+    <!-- "og:" lines make the preview card that shows when someone shares the link. -->
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="Specious Coda Bishop — Portfolio">
     <meta property="og:title" content="KH Lore Consistency Checker — LorebySpec">
@@ -12,6 +29,8 @@
     <meta property="og:url" content="https://iamspecious.github.io/portfolio/lore-checker.html">
     <meta name="twitter:card" content="summary">
     <style>
+        /* The page's colours, each with a name. Change one here and it changes
+           everywhere it's used. */
         :root {
             --bg: #0a0a14;
             --surface: #111122;
@@ -26,8 +45,12 @@
             --success: #27ae60;
         }
 
+        /* Browsers add their own gaps around things. This clears them, so ours are the
+           only ones. "border-box" makes a box's width include its padding and border. */
         * { box-sizing: border-box; margin: 0; padding: 0; }
 
+        /* The whole page is a stack: header, main part, footer. "100vh" means at least
+           as tall as the screen. */
         body {
             background: var(--bg);
             color: var(--text);
@@ -37,6 +60,7 @@
             flex-direction: column;
         }
 
+        /* The strip across the top: title on the left, link home on the right. */
         header {
             background: linear-gradient(135deg, #0d0d22 0%, #1a1040 50%, #0d0d22 100%);
             border-bottom: 1px solid var(--border);
@@ -61,9 +85,11 @@
         }
         header a:hover { color: var(--text); border-color: var(--accent); }
 
+        /* The main part stretches to fill the gap, so the footer sits at the bottom even
+           when there isn't much on the page. */
         main { flex: 1; max-width: 900px; margin: 0 auto; padding: 40px 24px; width: 100%; }
 
-        /* API bar */
+        /* The box for the visitor's Claude key. */
         .api-bar {
             background: var(--surface);
             border: 1px solid var(--border);
@@ -88,7 +114,8 @@
         .api-bar input:focus { outline: none; border-color: var(--accent); }
         .api-bar .api-hint { font-size: 0.7rem; color: var(--muted); white-space: nowrap; }
 
-        /* Model selector */
+        /* The choice between two Claude models: one cheap and quick, one slower and more
+           careful. */
         .model-bar {
             background: var(--surface);
             border: 1px solid var(--border);
@@ -118,7 +145,8 @@
         .model-option:has(input:checked) .model-price { color: var(--accent-light); }
         .model-rec { font-size: 0.65rem; background: #1a3a1a; color: #5dbb8a; padding: 1px 6px; border-radius: 3px; font-family: monospace; }
 
-        /* Panels */
+        /* Two boxes side by side, with the theory across the full width below. On a phone
+           they go one under the other. */
         .panel-grid {
             display: grid;
             grid-template-columns: 1fr 1fr;
@@ -127,6 +155,7 @@
         }
         @media (max-width: 680px) { .panel-grid { grid-template-columns: 1fr; } }
 
+        /* A box with a title strip along the top and a typing area below. */
         .panel {
             background: var(--surface);
             border: 1px solid var(--border);
@@ -160,6 +189,7 @@
             font-family: monospace;
         }
 
+        /* The typing areas. The visitor can drag them taller, but not wider. */
         .panel textarea {
             width: 100%;
             background: var(--surface);
@@ -175,7 +205,7 @@
         .panel textarea:focus { outline: none; }
         .panel textarea::placeholder { color: var(--muted); font-style: italic; }
 
-        /* URL inputs */
+        /* The links. Each row has the link and a short result next to it. */
         .url-list { padding: 12px 14px; border-bottom: 1px solid var(--border); }
 
         .url-row {
@@ -249,7 +279,8 @@
         .theory-panel { grid-column: 1 / -1; }
         .theory-panel textarea { min-height: 140px; }
 
-        /* Token estimate */
+        /* A line for how much text there is. The page has a spot for it, but nothing fills
+           it in at the moment. */
         .token-hint {
             font-size: 0.68rem;
             font-family: monospace;
@@ -261,7 +292,7 @@
         .token-hint.warn { color: var(--warning); }
         .token-hint.danger { color: var(--danger); }
 
-        /* Actions */
+        /* The row with the main button, the clear button and the status text. */
         .actions { display: flex; gap: 12px; align-items: center; margin-bottom: 32px; }
 
         button {
@@ -279,6 +310,7 @@
         button:hover { background: var(--accent-light); }
         button:disabled { background: var(--border); cursor: not-allowed; opacity: 0.6; }
 
+        /* The quieter button, for things like Clear. */
         .btn-secondary {
             background: transparent;
             border: 1px solid var(--border);
@@ -287,9 +319,10 @@
         }
         .btn-secondary:hover { border-color: var(--accent); color: var(--text); background: transparent; }
 
+        /* Small grey text that says what's happening. */
         .status { font-size: 0.78rem; color: var(--muted); font-family: monospace; margin-left: auto; }
 
-        /* Results */
+        /* The answer. Hidden until there is one. */
         .results { display: none; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
         .results.visible { display: block; }
 
@@ -305,6 +338,7 @@
 
         .results-body { padding: 24px; }
 
+        /* One part of the answer, with a small coloured heading. */
         .result-section { margin-bottom: 24px; }
         .result-section:last-child { margin-bottom: 0; }
 
@@ -327,6 +361,7 @@
         .result-section ul { padding-left: 20px; }
         .result-section li { margin-bottom: 8px; }
 
+        /* A small ring that turns while we wait for an answer. */
         .spinner {
             display: inline-block;
             width: 14px; height: 14px;
@@ -337,6 +372,7 @@
         }
         @keyframes spin { to { transform: rotate(360deg); } }
 
+        /* The red box for problems. */
         .error-banner {
             background: #2a0d0d;
             border: 1px solid var(--danger);
@@ -349,9 +385,11 @@
             display: none;
         }
 
+        /* A plain version, for an answer that isn't laid out the way we asked. */
         .raw-output { font-size: 0.88rem; line-height: 1.7; white-space: pre-wrap; color: var(--text); }
         .raw-output strong { color: var(--gold); }
 
+        /* The line at the very bottom. */
         footer {
             border-top: 1px solid var(--border);
             padding: 16px 32px;
@@ -373,6 +411,8 @@
 </header>
 
 <main>
+    <!-- Where the visitor pastes their own Claude key. type="password" shows dots, so
+         nobody can read it over their shoulder. -->
     <div class="api-bar">
         <label>ANTHROPIC API KEY</label>
         <input type="password" id="apiKey" placeholder="sk-ant-..." autocomplete="off">
@@ -396,7 +436,7 @@
 
     <div class="panel-grid">
 
-        <!-- Lore Context panel -->
+        <!-- Facts we treat as true. Links, pasted text, or both. -->
         <div class="panel">
             <div class="panel-header">
                 <span class="icon">📖</span>
@@ -443,6 +483,7 @@
         </div>
 
         <!-- Theory panel -->
+        <!-- The theory itself. The only box you have to fill in. -->
         <div class="panel theory-panel">
             <div class="panel-header">
                 <span class="icon">✦</span>
@@ -453,6 +494,7 @@
 
     </div>
 
+    <!-- Hidden until something goes wrong. Then the script writes the message in here. -->
     <div class="error-banner" id="errorBanner"></div>
 
     <div class="actions">
@@ -461,6 +503,7 @@
         <span class="status" id="statusText"></span>
     </div>
 
+    <!-- Hidden until there's an answer. The script fills it in. -->
     <div class="results" id="results">
         <div class="results-header">
             <h2>analysis</h2>
@@ -474,15 +517,21 @@
 </footer>
 
 <script>
+    // What each Claude model costs, in US dollars per million tokens. A token is a
+    // chunk of text, about four letters long. "input" is what we send and "output" is
+    // what comes back. Prices change, so check them now and then.
     const MODEL_PRICING = {
         'claude-haiku-4-5-20251001': { input: 0.80, output: 4.00, label: 'Haiku 4.5' },
         'claude-sonnet-4-6':         { input: 3.00, output: 15.00, label: 'Sonnet 4.6' }
     };
 
+    // Which model is the visitor using?
     function selectedModel() {
         return document.querySelector('input[name="model"]:checked').value;
     }
 
+    // Guesses the cost before we send anything, in US dollars. About four letters make
+    // one token.
     function estimateCost(inputChars, outputTokens) {
         const model = MODEL_PRICING[selectedModel()];
         const inputTokens = Math.round(inputChars / 4);
@@ -491,6 +540,7 @@
         return { inputTokens, total: inputCost + outputCost };
     }
 
+    // Adds another empty link row, for the "+ add link" buttons.
     function addUrl(listId, cssClass) {
         const list = document.getElementById(listId);
         const row = document.createElement('div');
@@ -499,17 +549,22 @@
         list.appendChild(row);
     }
 
+    // Collects the links, leaving out empty rows.
     function getUrls(cssClass) {
         return [...document.querySelectorAll(`.${cssClass}`)]
             .map(el => el.value.trim())
             .filter(Boolean);
     }
 
+    // Collects the little result spot next to every link row, empty ones included.
     function getUrlStatuses(cssClass) {
         return [...document.querySelectorAll(`.${cssClass}`)]
             .map(el => el.closest('.url-row').querySelector('.url-status'));
     }
 
+    // Gets the plain text of one page, and shows if it worked. A page that fails gives
+    // back nothing, and we carry on without it. "async" and "await" mean "wait for the
+    // reply before going on".
     async function fetchLoreUrl(url, statusEl) {
         if (statusEl) { statusEl.textContent = 'fetching…'; statusEl.className = 'url-status fetching'; }
         try {
@@ -519,7 +574,8 @@
             if (!res.ok) throw new Error(`HTTP ${res.status}`);
             const text = await res.text();
             if (statusEl) { statusEl.textContent = '✓ ok'; statusEl.className = 'url-status ok'; }
-            // 3,500 chars (~875 words) per URL — enough for relevant lore, keeps costs low
+            // Only the first 3,500 characters of each page, about 875 words. That's enough
+            // for the useful facts and keeps the cost down.
             return text.slice(0, 3500);
         } catch (err) {
             if (statusEl) { statusEl.textContent = '✗ failed'; statusEl.className = 'url-status err'; }
@@ -527,7 +583,12 @@
         }
     }
 
+    // The main button. It checks the form, gets the pages, sends everything to Claude
+    // and shows the answer.
     async function checkTheory() {
+        // A pasted key can carry hidden characters that browsers refuse to send. That broke
+        // this tool once, with a confusing error about "ISO-8859-1". So we keep only
+        // plain characters.
         const rawKey = document.getElementById('apiKey').value;
         const apiKey = rawKey.replace(/[^\x20-\x7E]/g, '').trim();
         const theory = document.getElementById('theory').value.trim();
@@ -548,7 +609,8 @@
         checkBtn.disabled = true;
         results.classList.remove('visible');
 
-        // Step 1: fetch any URLs
+        // Step 1: get the text of every link. They're all fetched at the same time, which
+        // is quicker than one after another.
         const loreUrls = getUrls('lore-url');
         const anchorUrls = getUrls('anchor-url');
         const loreStatuses = getUrlStatuses('lore-url');
@@ -571,7 +633,8 @@
             fetchedAnchors = anchorResults.filter(Boolean).join('\n\n---\n\n');
         }
 
-        // Step 2: assemble message
+        // Step 2: put it all into one message, with a heading over each part so Claude
+        // knows what's fact and what's theory.
         let userMessage = '';
         const fullLore = [fetchedLore, loreContextText].filter(Boolean).join('\n\n');
         const fullAnchors = [fetchedAnchors, anchorsText].filter(Boolean).join('\n\n');
@@ -580,6 +643,7 @@
         if (fullAnchors) userMessage += `## Hard Anchors (must not be contradicted)\n${fullAnchors}\n\n`;
         userMessage += `## Theory to Stress-Test\n${theory}`;
 
+        // Show a guess at the cost while we wait.
         const { inputTokens: estTokens, total: estCostNum } = estimateCost(userMessage.length, 900);
         const estCost = estCostNum.toFixed(4);
         const modelLabel = MODEL_PRICING[selectedModel()].label;
@@ -587,6 +651,8 @@
         statusText.innerHTML = `<span class="spinner"></span> analysing… (~${estTokens.toLocaleString()} tokens · ~$${estCost} · ${modelLabel})`;
 
         try {
+            // Step 3: send it to Claude. "system" holds our instructions: who to be, and the
+            // four headings to answer under.
             const response = await fetch('https://anthropic-proxy.work-specious.workers.dev', {
                 method: 'POST',
                 headers: {
@@ -619,6 +685,7 @@ Be direct. Don't pad. Write as a collaborator, not a judge.`,
                 })
             });
 
+            // Something went wrong. Turn the error number into words that help.
             if (!response.ok) {
                 const err = await response.json().catch(() => ({}));
                 throw new Error(err.error?.message || `API error ${response.status}`);
@@ -638,6 +705,9 @@ Be direct. Don't pad. Write as a collaborator, not a judge.`,
         }
     }
 
+    // Turns Claude's reply into the coloured sections on the page. We asked for headings
+    // that start with "##", so we cut the reply up at each one. If there aren't any, we
+    // show the whole reply as plain text.
     function renderMarkdown(text) {
         const sectionMap = {
             'Contradictions Found': 'contradictions',
@@ -658,6 +728,8 @@ Be direct. Don't pad. Write as a collaborator, not a judge.`,
             const body = lines.slice(1).join('\n').trim();
             const cssClass = sectionMap[title] || '';
 
+            // A line starting with a dash or a number is part of a list. Any other line is
+            // a paragraph. **Stars** become bold.
             const renderedBody = body.split('\n').map(line => {
                 line = line.trim();
                 if (!line) return '';
@@ -667,6 +739,7 @@ Be direct. Don't pad. Write as a collaborator, not a judge.`,
                 return isBullet ? `<li>${content}</li>` : `<p>${content}</p>`;
             }).join('');
 
+            // Put a list wrapper round each run of list lines.
             const hasBullets = renderedBody.includes('<li>');
             const wrapped = hasBullets
                 ? renderedBody.replace(/(<li>.*?<\/li>)+/gs, m => `<ul>${m}</ul>`)
@@ -676,16 +749,20 @@ Be direct. Don't pad. Write as a collaborator, not a judge.`,
         }).join('');
     }
 
+    // Makes text safe to put on the page. Without this, a "<" in the text would be
+    // read as code. That could break the page, or let someone else's code run.
     function escapeHtml(str) {
         return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
     }
 
+    // Shows a problem in the red box, in plain words.
     function showError(msg) {
         const banner = document.getElementById('errorBanner');
         banner.textContent = msg;
         banner.style.display = 'block';
     }
 
+    // Empties the form and hides the answer.
     function clearAll() {
         document.getElementById('theory').value = '';
         document.getElementById('loreContext').value = '';

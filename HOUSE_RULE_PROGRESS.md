@@ -37,7 +37,7 @@ This file tracks the work of bringing the repo up to the house rule in [`CLAUDE.
 ### AI tools (one page each)
 
 - [x] `creator-tool.html`: **passes**
-- [ ] `lore-checker.html`: **partly**. Three comments in about 225 lines of script.
+- [x] `lore-checker.html`: **passes**
 - [ ] `debug-helper.html`: **fails**. No comments.
 - [ ] `error-interpreter.html`: **fails**. No comments.
 - [ ] `faq-chatbot.html`: **fails**. One comment.
