@@ -103,5 +103,27 @@ class TestHiBobSignature(unittest.TestCase):
             signatures.verify_hibob(b"{}", "", "secret")
 
 
+class TestNoSecret(unittest.TestCase):
+    """If we have no secret, nothing can be checked, so nothing gets in."""
+
+    def test_missing_or_blank_secret_is_refused(self):
+        """
+        Each message here is signed with a blank secret, which anyone could do. These used to be accepted. A
+        secret that was never set (None) used to crash.
+        """
+        body = b"{}"
+        remote = hmac.new(b"", body + b":123", hashlib.sha256).hexdigest()
+        ashby = "sha256=" + hmac.new(b"", body, hashlib.sha256).hexdigest()
+        hibob = base64.b64encode(hmac.new(b"", body, hashlib.sha512).digest()).decode()
+
+        for secret in (None, ""):
+            with self.assertRaises(signatures.MissingSecretError):
+                signatures.verify_remote(body, "123", remote, secret)
+            with self.assertRaises(signatures.MissingSecretError):
+                signatures.verify_ashby(body, ashby, secret)
+            with self.assertRaises(signatures.MissingSecretError):
+                signatures.verify_hibob(body, hibob, secret)
+
+
 if __name__ == "__main__":
     unittest.main()

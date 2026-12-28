@@ -8,7 +8,7 @@ tucked inside the message as "success": false. This file checks for that every t
 has to remember to.
 
 Has it been used for real? No. Ashby has no practice system to test on, so this is written from its
-public docs. Nothing in the repo calls it yet.
+public docs. Only the tests call it, with made-up answers.
 
 What it connects to: config.py for the key.
 """

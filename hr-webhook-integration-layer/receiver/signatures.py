@@ -24,6 +24,23 @@ class SignatureError(Exception):
     pass
 
 
+class MissingSecretError(Exception):
+    """Raised when we don't have the secret ourselves. That's our mistake, not the sender's."""
+    pass
+
+
+def _require_secret(secret: str, setting_name: str) -> None:
+    """
+    Stops the check if we have no secret to check with.
+
+    What tripped us up: a secret that was never set crashed the receiver. A blank one was worse. The sum
+    still works with a blank secret, and anyone can do it, so a fake message passed as real. The example
+    settings file leaves the secrets blank, so this was easy to walk into. Now both are refused.
+    """
+    if not secret:
+        raise MissingSecretError(f"{setting_name} is not set, so this message can't be checked.")
+
+
 def verify_remote(raw_body: bytes, timestamp: str, signature: str, secret: str) -> bool:
     """
     Remote signs the message, then a colon, then the time. Written in hex (0-9 and a-f).
@@ -35,6 +52,7 @@ def verify_remote(raw_body: bytes, timestamp: str, signature: str, secret: str) 
 
     From Remote's docs: developer.remote.com/docs/verifying-webhooks
     """
+    _require_secret(secret, "REMOTE_WEBHOOK_SECRET")
     if not signature or not timestamp:
         raise SignatureError("Missing X-Remote-Signature or X-Remote-Timestamp header.")
 
@@ -52,6 +70,7 @@ def verify_ashby(raw_body: bytes, header_value: str, secret: str) -> bool:
 
     From Ashby's docs: developers.ashbyhq.com/docs/authenticating-webhooks
     """
+    _require_secret(secret, "ASHBY_WEBHOOK_SECRET")
     if not header_value:
         raise SignatureError("Missing Ashby-Signature header.")
     if not header_value.startswith("sha256="):
@@ -69,6 +88,7 @@ def verify_hibob(raw_body: bytes, header_value: str, secret: str) -> bool:
 
     From HiBob's docs: apidocs.hibob.com/reference/getting-started-webhooks
     """
+    _require_secret(secret, "HIBOB_WEBHOOK_SECRET")
     if not header_value:
         raise SignatureError("Missing Bob-Signature header.")
 

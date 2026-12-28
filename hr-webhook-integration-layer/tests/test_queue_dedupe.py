@@ -124,6 +124,14 @@ class TestQueueDedupe(unittest.TestCase):
         self.assertEqual(r1, "queued")
         self.assertEqual(r2, "queued")
 
+    def test_next_queued_gives_waiting_messages_only(self):
+        """It hands over a message that's waiting, and nothing once that one is marked as done."""
+        queue.enqueue(self.db_path, "evt_1", "hibob", "employee.hired", "{}")
+        self.assertEqual(queue.next_queued(self.db_path)["event_id"], "evt_1")
+
+        queue.mark_processed(self.db_path, "evt_1")
+        self.assertIsNone(queue.next_queued(self.db_path))
+
 
 if __name__ == "__main__":
     unittest.main()

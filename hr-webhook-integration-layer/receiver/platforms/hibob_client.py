@@ -11,7 +11,7 @@ that keeps retrying would hit the limit in seconds. The figure we were given is 
 seconds. HiBob's public docs don't confirm it (see RESEARCH.md), but stopping is right whatever the number.
 
 Has it been used for real? No. HiBob has no practice system to test on, so this is written from its public
-docs. Nothing in the repo calls it yet.
+docs. Only the tests call it, with made-up answers.
 
 What it connects to: config.py for the login.
 """

@@ -4,7 +4,8 @@ Talks to Remote, a system for employing people in other countries.
 What it does: logs in, sends requests, and checks the answers.
 
 Has it been used for real? This is the one of the three that can be. Remote has a public practice system,
-the "sandbox". You need your own login for it.
+the "sandbox". You need your own login for it, and there's no record in this repo of a run with one. The tests use
+made-up answers.
 
 How logging in works: we swap our ID and secret for a "token", a pass that runs out after a while. We keep
 it and use it until then.

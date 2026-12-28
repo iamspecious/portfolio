@@ -9,11 +9,11 @@
 # To start it:  docker compose up -d
 # To open it:   http://localhost:5678
 #
-# Watch out: the flowcharts have never been run. They call addresses on the receiver
-# that don't exist yet. See HOUSE_RULE_PROGRESS.md in the main folder.
+# Watch out: the flowcharts are a sketch and don't work yet. README.md lists what's
+# missing, under Constraints.
 #
-# For another system to reach it, your computer needs a public address. ngrok gives
-# you one for testing. README.md says why not to use that for real data.
+# Never give n8n a public address. It doesn't check that a message is real. Only the
+# receiver does, so outside messages must go there first.
 
 services:
   n8n:

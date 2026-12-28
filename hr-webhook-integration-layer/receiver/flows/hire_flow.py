@@ -10,6 +10,9 @@ The steps:
 Why "dry run" is on by default: it does every step except the last, and prints what it would have
 sent. That proves the details are right without touching anything. Set DRY_RUN=false to send for real.
 
+One gap: we note that a hire is done after Remote answers. If the program crashes between the two, a second try
+would create the person again. That isn't fixed yet.
+
 What it connects to: platforms/remote_client.py talks to Remote, idempotency.py stops us doing it
 twice, and db.py keeps the record. Nothing in the repo starts this yet. The README's roadmap covers
 the missing piece.

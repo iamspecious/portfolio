@@ -22,8 +22,8 @@ parts out of a message.
 To run it, from the project folder:
   python -m receiver.app
 
-Known problem: it crashes if a system's secret isn't set. See HOUSE_RULE_PROGRESS.md
-in the main folder.
+If a system's secret isn't set, its messages are turned away, because we couldn't tell a
+real one from a fake. The other systems carry on as normal.
 """
 
 import json
@@ -68,11 +68,15 @@ class WebhookHandler(BaseHTTPRequestHandler):
         timestamp = self.headers.get("X-Remote-Timestamp")
 
         # Is it really from Remote? A missing signature gets 400 (bad request). A wrong one
-        # gets 401 (not allowed). Either way, we stop here.
+        # gets 401 (not allowed). If we never set the secret, that's our fault, so it gets 503
+        # (not ready). In every case, we stop here.
         try:
             valid = signatures.verify_remote(
                 raw_body, timestamp, signature, self.config.remote_webhook_secret
             )
+        except signatures.MissingSecretError as e:
+            self._refuse_not_set_up("remote", e)
+            return
         except signatures.SignatureError as e:
             print(f"[remote] rejected — {e}")
             self._respond(400, {"error": str(e)})
@@ -109,6 +113,9 @@ class WebhookHandler(BaseHTTPRequestHandler):
 
         try:
             valid = signatures.verify_ashby(raw_body, sig_header, self.config.ashby_webhook_secret)
+        except signatures.MissingSecretError as e:
+            self._refuse_not_set_up("ashby", e)
+            return
         except signatures.SignatureError as e:
             print(f"[ashby] rejected — {e}")
             self._respond(400, {"error": str(e)})
@@ -149,6 +156,9 @@ class WebhookHandler(BaseHTTPRequestHandler):
 
         try:
             valid = signatures.verify_hibob(raw_body, sig_header, self.config.hibob_webhook_secret)
+        except signatures.MissingSecretError as e:
+            self._refuse_not_set_up("hibob", e)
+            return
         except signatures.SignatureError as e:
             print(f"[hibob] rejected — {e}")
             self._respond(400, {"error": str(e)})
@@ -177,6 +187,16 @@ class WebhookHandler(BaseHTTPRequestHandler):
 
     # ---- plumbing ----
 
+    def _refuse_not_set_up(self, platform: str, error: Exception):
+        """
+        Turns a message away because we haven't set that system's secret.
+
+        The name of the missing setting is printed for us. The sender only hears "not set up",
+        because a stranger has no need to know how our settings are arranged.
+        """
+        print(f"[{platform}] refused — {error}")
+        self._respond(503, {"error": "this webhook is not set up yet"})
+
     def _read_body(self) -> bytes:
         """Reads the message exactly as it arrived. The signature check needs every byte the same."""
         length = int(self.headers.get("Content-Length", 0))
@@ -197,6 +217,17 @@ def serve():
     config = load_config()
     db.init_db(config.db_path)
     WebhookHandler.config = config
+
+    # Say now which systems aren't ready, so nobody finds out from a lost message. Ashby can
+    # switch its webhook off after one refusal, so set the secret before connecting it.
+    secrets = {
+        "REMOTE_WEBHOOK_SECRET": config.remote_webhook_secret,
+        "ASHBY_WEBHOOK_SECRET": config.ashby_webhook_secret,
+        "HIBOB_WEBHOOK_SECRET": config.hibob_webhook_secret,
+    }
+    for name, value in secrets.items():
+        if not value:
+            print(f"Warning: {name} is not set, so messages from that system will be refused.")
 
     # "Threading" means it can take several messages at once.
     server = ThreadingHTTPServer((config.receiver_host, config.receiver_port), WebhookHandler)
