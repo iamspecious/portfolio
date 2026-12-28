@@ -1,0 +1,4 @@
+# .gitignore: files that git should never save to the repo.
+
+# Python makes these folders to start faster next time. It can always make them again.
+__pycache__/
