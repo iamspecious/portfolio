@@ -949,9 +949,10 @@ No preamble. Exactly these four sections.`
     }
 
     // The main button. It checks the form, sends everything to Claude and shows the answer.
-    // "async" and "await" mean "wait for the reply before going on".
+    // "async" and "await" mean "wait for the reply before going on". A pasted key can
+    // carry hidden characters that browsers refuse to send, so we keep only plain ones.
     async function analyse() {
-        const apiKey   = document.getElementById('apiKey').value.trim();
+        const apiKey   = document.getElementById('apiKey').value.replace(/[^\x20-\x7E]/g, '').trim();
         const signal   = document.getElementById('signal').value.trim();
         const errEl    = document.getElementById('errorBanner');
         const statusEl = document.getElementById('statusText');
