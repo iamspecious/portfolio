@@ -144,8 +144,8 @@ Not fixed in Phase 3. "Tested" means seen happening.
 21. **Fixed. Three AI tools could choke on a pasted key.** Hidden characters in a key make the browser refuse to send it. Now all seven tools clean the key first.
 22. **Playbook Vols. 2 and 3 have quotes with no quote styling.** They look like ordinary text. The other volumes have it.
 23. **Cards the dark theme got wrong.** Seven on the Working with Spec tab stayed white. Fixed in Phase 4. Still open: it painted over the purple edge on three other kinds of card (`.about-card`, `.layer-card`, `.highlight-card`), which may not have been meant.
-24. **Date proposal settings say "Set up before sharing the link".** The settings are only saved in your own browser, so someone you send the link to gets none of them: no name, message or keys.
-25. **FAQ Chatbot's small print says "no data sent or stored externally".** The question and knowledge base are sent to Anthropic.
+24. **Leaving it, because the page is a proof of concept. Date proposal settings say "Set up before sharing the link".** The settings are only saved in your own browser, so someone you send the link to gets none of them: no name, message or keys.
+25. **Fixed. FAQ Chatbot's small print said "no data sent or stored externally".** The question and knowledge base are sent to Anthropic.
 
 ## Could be simpler
 
