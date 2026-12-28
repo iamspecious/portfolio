@@ -3512,16 +3512,25 @@
                             </div>
 
                             <div class="devlog-entry">
-                                <span class="timestamp"><time datetime="2026-12-28">28 Dec 2026</time> — 2 small faults still open</span>
+                                <span class="timestamp"><time datetime="2026-12-28">28 Dec 2026</time> — a daily check on Claude prices</span>
                                 <p>
                                     <span class="tag tag-issue">Issue</span>
-                                    The dark theme painted over the purple edge on 3 kinds of card. The smoke test also fails 3 or 4 cards near the bottom of the Projects tab, because it looks before the page has finished scrolling. The cards themselves are fine.
+                                    <span class="tag tag-done">Fixed</span>
+                                    The prices in 6 of my AI tools were typed in by hand, and nobody noticed when they went out of date. They now come from 1 file, <code>claude-prices.json</code>, which each tool reads when it opens. A web page can't read Anthropic's price page itself, because the browser blocks it. So a short Python script reads it once a day on GitHub and updates the file if a price has changed. If the script can't find a price, it stops and changes nothing. If a tool can't load the file, it says "price unavailable".
                                 </p>
                             </div>
 
-                            <button class="devlog-toggle" onclick="toggleDevlog(this)">+ show 38 older entries</button>
+                            <button class="devlog-toggle" onclick="toggleDevlog(this)">+ show 39 older entries</button>
 
                             <div class="devlog-overflow">
+                                <div class="devlog-entry">
+                                    <span class="timestamp"><time datetime="2026-12-28">28 Dec 2026</time> — 2 small faults still open</span>
+                                    <p>
+                                        <span class="tag tag-issue">Issue</span>
+                                        The dark theme painted over the purple edge on 3 kinds of card. The smoke test also fails 3 or 4 cards near the bottom of the Projects tab, because it looks before the page has finished scrolling. The cards themselves are fine.
+                                    </p>
+                                </div>
+
                                 <div class="devlog-entry">
                                     <span class="timestamp"><time datetime="2026-12-28">28 Dec 2026</time> — what I looked at and left alone</span>
                                     <p>
@@ -4143,16 +4152,25 @@
                             </div>
 
                             <div class="devlog-entry">
-                                <span class="timestamp"><time datetime="2026-12-28">28 Dec 2026</time> — does this still need the proxy?</span>
+                                <span class="timestamp"><time datetime="2026-12-28">28 Dec 2026</time> — current prices</span>
                                 <p>
-                                    <span class="tag tag-note">Note</span>
-                                    Everything here goes through a small proxy, your key included, because direct calls to Anthropic were blocked when I built it. The likely cause was the header that asks for browser access, which had the wrong ending. This is the page I'd change first, to call Anthropic directly. It needs a test with a real key first. If that works, the other 4 tools that use the proxy could change too. The Haiku cost estimate is also about 20% too low, because the price in the code is out of date.
+                                    <span class="tag tag-issue">Issue</span>
+                                    <span class="tag tag-done">Fixed</span>
+                                    The Haiku estimate was about 20% too low, because the price typed into the page was out of date. The price is now read from <code>claude-prices.json</code> when the page opens, and that file is checked against Anthropic's price page once a day.
                                 </p>
                             </div>
 
-                            <button class="devlog-toggle" onclick="toggleDevlog(this)">+ show 8 older entries</button>
+                            <button class="devlog-toggle" onclick="toggleDevlog(this)">+ show 9 older entries</button>
 
                             <div class="devlog-overflow">
+                                <div class="devlog-entry">
+                                    <span class="timestamp"><time datetime="2026-12-28">28 Dec 2026</time> — does this still need the proxy?</span>
+                                    <p>
+                                        <span class="tag tag-note">Note</span>
+                                        Everything here goes through a small proxy, your key included, because direct calls to Anthropic were blocked when I built it. The likely cause was the header that asks for browser access, which had the wrong ending. This is the page I'd change first, to call Anthropic directly. It needs a test with a real key first. If that works, the other 4 tools that use the proxy could change too. The Haiku cost estimate is also about 20% too low, because the price in the code is out of date.
+                                    </p>
+                                </div>
+
                                 <div class="devlog-entry">
                                     <span class="timestamp"><time datetime="2026-05-28">28 May 2026</time> — live</span>
                                     <p>
@@ -4275,16 +4293,25 @@
                             </div>
 
                             <div class="devlog-entry">
-                                <span class="timestamp"><time datetime="2026-12-28">28 Dec 2026</time> — the Haiku price is out of date</span>
+                                <span class="timestamp"><time datetime="2026-12-28">28 Dec 2026</time> — current prices</span>
                                 <p>
-                                    <span class="tag tag-note">Note</span>
-                                    The cost shown for Haiku is about 20% too low. The code has $0.80 and $4.00 per million tokens in and out, and the real price is $1.00 and $5.00. Not fixed yet. This page also sends everything through a proxy. If calling Anthropic directly works in Error Interpreter, this page could do the same.
+                                    <span class="tag tag-issue">Issue</span>
+                                    <span class="tag tag-done">Fixed</span>
+                                    The Haiku estimate was about 20% too low. The page now shows the current price, which comes from <code>claude-prices.json</code>. That file is checked against Anthropic's price page once a day.
                                 </p>
                             </div>
 
-                            <button class="devlog-toggle" onclick="toggleDevlog(this)">+ show 7 older entries</button>
+                            <button class="devlog-toggle" onclick="toggleDevlog(this)">+ show 8 older entries</button>
 
                             <div class="devlog-overflow">
+                                <div class="devlog-entry">
+                                    <span class="timestamp"><time datetime="2026-12-28">28 Dec 2026</time> — the Haiku price is out of date</span>
+                                    <p>
+                                        <span class="tag tag-note">Note</span>
+                                        The cost shown for Haiku is about 20% too low. The code has $0.80 and $4.00 per million tokens in and out, and the real price is $1.00 and $5.00. Not fixed yet. This page also sends everything through a proxy. If calling Anthropic directly works in Error Interpreter, this page could do the same.
+                                    </p>
+                                </div>
+
                                 <div class="devlog-entry">
                                     <span class="timestamp"><time datetime="2026-05-28">28 May 2026</time> — live</span>
                                     <p>
@@ -4566,17 +4593,26 @@
                             </div>
 
                             <div class="devlog-entry">
-                                <span class="timestamp"><time datetime="2026-12-28">28 Dec 2026</time> — pasted keys</span>
+                                <span class="timestamp"><time datetime="2026-12-28">28 Dec 2026</time> — the Sonnet price warning was wrong</span>
                                 <p>
                                     <span class="tag tag-issue">Issue</span>
                                     <span class="tag tag-done">Fixed</span>
-                                    Copying a key can bring hidden characters with it, and the tool then blamed the key or the network. It strips them first now. All 7 AI tools here do.
+                                    The box that asks before using Sonnet said it costs about 10 times as much as Haiku. It's 3 times. The page now works that out from the prices in <code>claude-prices.json</code>, which is checked against Anthropic's price page once a day. The menu also said a customer message costs about 0.2¢ with Haiku. Even a short one is about 0.4¢, and the menu now shows that.
                                 </p>
                             </div>
 
-                            <button class="devlog-toggle" onclick="toggleDevlog(this)">+ show 26 older entries</button>
+                            <button class="devlog-toggle" onclick="toggleDevlog(this)">+ show 27 older entries</button>
 
                             <div class="devlog-overflow">
+                                <div class="devlog-entry">
+                                    <span class="timestamp"><time datetime="2026-12-28">28 Dec 2026</time> — pasted keys</span>
+                                    <p>
+                                        <span class="tag tag-issue">Issue</span>
+                                        <span class="tag tag-done">Fixed</span>
+                                        Copying a key can bring hidden characters with it, and the tool then blamed the key or the network. It strips them first now. All 7 AI tools here do.
+                                    </p>
+                                </div>
+
                                 <div class="devlog-entry">
                                     <span class="timestamp"><time datetime="2026-05-22">22 May 2026</time> — is this actually useful?</span>
                                     <p>
@@ -5016,17 +5052,26 @@
                             </div>
 
                             <div class="devlog-entry">
-                                <span class="timestamp"><time datetime="2026-12-28">28 Dec 2026</time> — pasted keys, and a footer that was wrong</span>
+                                <span class="timestamp"><time datetime="2026-12-28">28 Dec 2026</time> — the copy button and the price</span>
                                 <p>
                                     <span class="tag tag-issue">Issue</span>
                                     <span class="tag tag-done">Fixed</span>
-                                    The footer said no data was sent anywhere. The question, the knowledge base and the key all go to Anthropic, and the footer says so now. I also strip the hidden characters that can come along when you paste a key, because the browser won't send a key with those in it.
+                                    The answer was written into the button's own code, and the quote marks around it cut that code short, so clicking did nothing. The answer is no longer part of the button's code, and it copies exactly, including quote marks. The cost under each answer was also about 20% too low. It now uses the current Haiku price from <code>claude-prices.json</code>.
                                 </p>
                             </div>
 
-                            <button class="devlog-toggle" onclick="toggleDevlog(this)">+ show 30 older entries</button>
+                            <button class="devlog-toggle" onclick="toggleDevlog(this)">+ show 31 older entries</button>
 
                             <div class="devlog-overflow">
+                                <div class="devlog-entry">
+                                    <span class="timestamp"><time datetime="2026-12-28">28 Dec 2026</time> — pasted keys, and a footer that was wrong</span>
+                                    <p>
+                                        <span class="tag tag-issue">Issue</span>
+                                        <span class="tag tag-done">Fixed</span>
+                                        The footer said no data was sent anywhere. The question, the knowledge base and the key all go to Anthropic, and the footer says so now. I also strip the hidden characters that can come along when you paste a key, because the browser won't send a key with those in it.
+                                    </p>
+                                </div>
+
                                 <div class="devlog-entry">
                                     <span class="timestamp"><time datetime="2026-12-28">28 Dec 2026</time> — it couldn't reach Claude</span>
                                     <p>
@@ -5362,16 +5407,25 @@
                             </div>
 
                             <div class="devlog-entry">
-                                <span class="timestamp"><time datetime="2026-12-28">28 Dec 2026</time> — does this still need the proxy?</span>
+                                <span class="timestamp"><time datetime="2026-12-28">28 Dec 2026</time> — current prices</span>
                                 <p>
-                                    <span class="tag tag-note">Note</span>
-                                    I built the proxy because direct calls to Anthropic were blocked, but the likely cause was the header that asks for browser access: it ended in "-calls" and should end in "-access". If a direct call works with a real key, the 5 tools that use the proxy won't need it. Not fixed yet: Clear leaves the old character count and model in place, and the Haiku cost estimate is about 20% too low.
+                                    <span class="tag tag-issue">Issue</span>
+                                    <span class="tag tag-done">Fixed</span>
+                                    The Haiku estimate was about 20% too low, and the box that asks before using Sonnet gave a price typed in back in May. That price was still right, but nothing would have updated it. Both now use the prices in <code>claude-prices.json</code>, which is checked against Anthropic's price page once a day.
                                 </p>
                             </div>
 
-                            <button class="devlog-toggle" onclick="toggleDevlog(this)">+ show 35 older entries</button>
+                            <button class="devlog-toggle" onclick="toggleDevlog(this)">+ show 36 older entries</button>
 
                             <div class="devlog-overflow">
+                                <div class="devlog-entry">
+                                    <span class="timestamp"><time datetime="2026-12-28">28 Dec 2026</time> — does this still need the proxy?</span>
+                                    <p>
+                                        <span class="tag tag-note">Note</span>
+                                        I built the proxy because direct calls to Anthropic were blocked, but the likely cause was the header that asks for browser access: it ended in "-calls" and should end in "-access". If a direct call works with a real key, the 5 tools that use the proxy won't need it. Not fixed yet: Clear leaves the old character count and model in place, and the Haiku cost estimate is about 20% too low.
+                                    </p>
+                                </div>
+
                                 <div class="devlog-entry">
                                     <span class="timestamp"><time datetime="2026-12-28">28 Dec 2026</time> — pasted keys</span>
                                     <p>
@@ -5707,16 +5761,25 @@
                             </div>
 
                             <div class="devlog-entry">
-                                <span class="timestamp"><time datetime="2026-12-28">28 Dec 2026</time> — the "ok" can land beside the wrong link</span>
+                                <span class="timestamp"><time datetime="2026-12-28">28 Dec 2026</time> — the price labels were wrong</span>
                                 <p>
                                     <span class="tag tag-issue">Issue</span>
-                                    If you leave the first link box empty and fill in the second, the "ok" that means a link was read shows up beside the empty one. The link is still read properly. The Haiku cost is also about 20% too low, because the price in the code is out of date. Neither is fixed yet.
+                                    <span class="tag tag-done">Fixed</span>
+                                    The Haiku label said a check costs about $0.001. Even a short one costs over $0.004. The full cost depends on how long the linked pages are, so both labels now show the price per million tokens. The estimate for your own check appears once you've pressed the button. Prices come from <code>claude-prices.json</code>, which is checked against Anthropic's price page once a day.
                                 </p>
                             </div>
 
-                            <button class="devlog-toggle" onclick="toggleDevlog(this)">+ show 19 older entries</button>
+                            <button class="devlog-toggle" onclick="toggleDevlog(this)">+ show 20 older entries</button>
 
                             <div class="devlog-overflow">
+                                <div class="devlog-entry">
+                                    <span class="timestamp"><time datetime="2026-12-28">28 Dec 2026</time> — the "ok" can land beside the wrong link</span>
+                                    <p>
+                                        <span class="tag tag-issue">Issue</span>
+                                        If you leave the first link box empty and fill in the second, the "ok" that means a link was read shows up beside the empty one. The link is still read properly. The Haiku cost is also about 20% too low, because the price in the code is out of date. Neither is fixed yet.
+                                    </p>
+                                </div>
+
                                 <div class="devlog-entry">
                                     <span class="timestamp"><time datetime="2026-05-08">8 May 2026</time></span>
                                     <p>
