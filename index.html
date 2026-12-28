@@ -2387,7 +2387,7 @@
                                 <li><strong>Ashby's <code>success: false</code>-inside-a-200 is checked on every single call</strong> — Ashby can return HTTP 200 with a failure body. The wrapper's request method checks the body unconditionally, because there was no way to know in advance which endpoint would be the exception.</li>
                                 <li><strong>The failure-philosophy demo does something real</strong> — it starts an actual local server, sends it real signed requests per platform, and shows the real HTTP 500 that comes back, before explaining — clearly labelled OBSERVED vs. DOCUMENTED — what each platform's real infrastructure does next.</li>
                                 <li><strong>Identity resolution goes through one table, never by email</strong> — canonical ID, every platform ID hanging off it, with a <code>merged_into</code> chain for the case where two records turn out to be the same person. Emails change; the canonical ID doesn't.</li>
-                                <li><strong>18 unit tests, standard library only</strong> — signature verification, queue dedup, and person-mapping lookups including the merge-chain case. <code>python -m unittest discover -s tests</code>, no install step, matches the "no external dependencies" choice already made elsewhere in this portfolio.</li>
+                                <li><strong>19 unit tests, standard library only</strong> — signature verification, queue dedup, and person-mapping lookups including the merge-chain case. <code>python -m unittest discover -s tests</code>, no install step, matches the "no external dependencies" choice already made elsewhere in this portfolio.</li>
                             </ul>
                         </div>
 

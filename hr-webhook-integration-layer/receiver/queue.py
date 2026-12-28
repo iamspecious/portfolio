@@ -16,8 +16,9 @@ It checks for repeats in two ways:
      simulators/ashby_payloads.py). We store all of them, for the record, but only the first
      is marked to be dealt with.
 
-Known problem, in HOUSE_RULE_PROGRESS.md in the main folder: messages that arrive at the very
-same moment can slip past the check.
+What tripped us up: messages that arrived at the very same moment each looked, saw nothing there
+yet, and added themselves. So one hire could be dealt with three times. Now each one waits its
+turn. See enqueue below.
 """
 
 from receiver import db
@@ -31,8 +32,13 @@ def enqueue(db_path: str, event_id: str, platform: str, event_type: str,
       'duplicate'     we've already had this exact message
       'fan_out_skip'  new, but we already have one about the same thing
     """
-    # Check 1: have we had this exact message?
     with db.cursor(db_path) as cur:
+        # Wait our turn. This stops any other message being added until we've finished both
+        # checking and adding. It has to come before the first check. Others wait up to five
+        # seconds, and each turn takes a tiny part of one.
+        cur.execute("BEGIN IMMEDIATE")
+
+        # Check 1: have we had this exact message?
         cur.execute("SELECT 1 FROM webhook_events WHERE event_id = ?", (event_id,))
         if cur.fetchone():
             return "duplicate"

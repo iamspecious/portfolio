@@ -110,7 +110,7 @@ Before any changes, this was the result, and it still is after Phase 3:
 
 - `python3 tools/audit.py`: 0 fails, 83 warnings. It reads every table in `README.md` as the project list, so use plain lists there for anything else.
 - `python3 tools/devlogs.py --check`: clean
-- HR tests, run from `hr-webhook-integration-layer/` with `python3 -m unittest discover -s tests`: 18 pass (16 before two were added in bug 13)
+- HR tests, run from `hr-webhook-integration-layer/` with `python3 -m unittest discover -s tests`: 19 pass (16 before three were added for bugs 3 and 13)
 - `python3 tools/build-playbooks.py`: rebuilds all seven pages with no changes in git
 - `morning_priority.py`: matches its sample output
 - `node tools/smoke-test.js`: 3 or 4 fails, all from bug 8 below. The number changes a little with timing.
@@ -123,7 +123,7 @@ Not fixed in Phase 3. "Tested" means seen happening.
 
 1. **Fixed, but not tried with a real key. FAQ Chatbot couldn't reach Claude from a browser.** `faq-chatbot.html` sent a header (a label on the request) ending in `-calls`. It should end in `-access`, as in `creator-tool.html`. Tested: Anthropic refuses the browser's permission check with the first and accepts the second.
 2. **FAQ Chatbot's copy button never works.** Quote marks in the answer cut the button's code short. The answer is also put into the page's code without being made safe. Tested.
-3. **HR receiver can process one hire more than once.** If Ashby's three messages arrive together, each can miss the others. Tested: 33 of 100 tries. This matters because the project is about preventing it.
+3. **Fixed. HR receiver could process one hire more than once.** If Ashby's three messages arrived together, each could miss the others. Tested: 33 of 100 tries. Now each message waits its turn.
 4. **HR receiver crashes if a webhook secret isn't set.** It should refuse with a clear message. Tested.
 5. **Date proposal: broken calendar files for activities.** An event's time goes in a slot for whole-day dates, and sample events have no date at all. Tested. Cinema invites also start and end on the same day, which some calendars may reject.
 6. **Date proposal: "&" shows as `&amp;`** in one line after typing a place like "Brighton & Hove". Tested.

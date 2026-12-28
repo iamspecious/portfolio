@@ -9,6 +9,7 @@ To run all the tests, from the project folder:
 
 import os
 import tempfile
+import threading
 import unittest
 
 from receiver import db, queue
@@ -89,6 +90,31 @@ class TestQueueDedupe(unittest.TestCase):
         self._receive(ashby_payloads.interview_stage_change())
         results = [self._receive(event) for event in reversed(ashby_payloads.candidate_hire_fan_out())]
         self.assertEqual(results, ["queued", "fan_out_skip", "fan_out_skip"])
+
+    def test_hire_messages_at_the_same_moment_count_once(self):
+        """
+        One hire's three messages land at the same moment. Only one should be dealt with.
+
+        A "thread" lets the computer do several things at once, so each message gets its own. The "barrier" is
+        a starting line: nobody goes until all three are ready. The bug this guards against only shows up some
+        of the time, so we try 50 different hires.
+        """
+        for number in range(50):
+            events = ashby_payloads.candidate_hire_fan_out(application_id=f"app_{number}")
+            starting_line = threading.Barrier(len(events))
+            results = []
+
+            def receive_with_the_others(event):
+                starting_line.wait()
+                results.append(self._receive(event))
+
+            threads = [threading.Thread(target=receive_with_the_others, args=(event,)) for event in events]
+            for thread in threads:
+                thread.start()
+            for thread in threads:
+                thread.join()
+
+            self.assertEqual(sorted(results), ["fan_out_skip", "fan_out_skip", "queued"])
 
     def test_different_fan_out_keys_both_queue(self):
         """Two different people hired should both be dealt with."""
