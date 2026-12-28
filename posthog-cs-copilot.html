@@ -12,9 +12,10 @@
      That's a small go-between, needed because a browser may block a page from calling
      another website directly. index.html links here. PostHog didn't make this, and it
      doesn't connect to PostHog.
+     The prices it shows come from claude-prices.json.
 
      The visitor uses their own Claude key. We never save it. It passes through the
-     proxy on its way to Claude. Everything is in this one file: looks first, then the
+     proxy on its way to Claude. Everything else is in this one file: looks first, then the
      page, then the script. -->
 <html lang="en">
 <head>
@@ -626,8 +627,8 @@
         <label>api key</label>
         <input type="password" id="apiKey" placeholder="sk-ant-..." autocomplete="off" />
         <select id="modelSelect" onchange="updateModelHint()">
-            <option value="claude-haiku-4-5-20251001">Haiku 4.5 — ~0.2¢/signal</option>
-            <option value="claude-sonnet-4-6">Sonnet 4.6 — ~2¢/signal</option>
+            <option value="claude-haiku-4-5-20251001">Haiku 4.5</option>
+            <option value="claude-sonnet-4-6">Sonnet 4.6</option>
         </select>
         <span id="modelHint" class="model-hint">haiku: fast and sufficient for most signals</span>
     </div>
@@ -713,9 +714,9 @@
 <div id="costOverlay" class="overlay">
     <div class="modal">
         <h3>Sonnet 4.6 — confirm cost</h3>
-        <p>Sonnet is ~10× more expensive than Haiku. Estimated cost for this signal:</p>
+        <p id="modalCompare"></p>
         <div id="modalCostText" class="modal-cost"></div>
-        <p style="color: var(--muted); font-size: 0.78rem;">Pricing: $3.00/M input · $15.00/M output (May 2026)</p>
+        <p id="modalRates" style="color: var(--muted); font-size: 0.78rem;"></p>
         <div class="modal-actions">
             <button class="btn-primary" id="confirmProceed">Proceed</button>
             <button class="btn-ghost" id="confirmCancel">Cancel</button>
@@ -917,14 +918,44 @@ No preamble. Exactly these four sections.`
         return BASE_PROMPT + (MODE_PROMPTS[mode] || MODE_PROMPTS.triage);
     }
 
-    // Guesses what the bigger model will cost, in US dollars. About four letters make one
-    // token (a chunk of text). Our own instructions add about 1,400. Prices are per
-    // million tokens, and they change, so check them now and then.
-    function estimateCost(inputLength) {
+    // What each Claude model costs, in US dollars per million tokens. A token is a
+    // chunk of text, about four letters long. "input" is what we send and "output" is
+    // what comes back. It starts empty and loadPrices fills it in.
+    let MODEL_PRICING = {};
+
+    // Gets the prices from claude-prices.json each time the page opens. They used to be
+    // typed in here, and Haiku's went out of date. "no-cache" tells the browser to check
+    // for a newer copy first. If the file can't be read, we say so
+    // and never show an old price.
+    async function loadPrices() {
+        try {
+            const response = await fetch('claude-prices.json', { cache: 'no-cache' });
+            if (response.ok) MODEL_PRICING = await response.json();
+        } catch (err) {
+            console.error('Could not load the prices:', err);
+        }
+        updateModelNames();
+    }
+
+    // Guesses what one signal will cost, in US cents. About four letters make one token.
+    // Our own instructions add about 1,400, and the length of the answer is a guess.
+    function estimateCost(modelId, inputLength) {
+        const price = MODEL_PRICING[modelId];
+        if (!price) return 'price unavailable';
         const inputTokens  = Math.ceil(inputLength / 4) + 1400;
         const outputTokens = 500;
-        const cost = (inputTokens / 1e6) * 3.00 + (outputTokens / 1e6) * 15.00;
-        return cost < 0.01 ? '< $0.01' : `~$${cost.toFixed(3)}`;
+        const cents = ((inputTokens * price.input + outputTokens * price.output) / 1_000_000) * 100;
+        return `~${cents.toFixed(2)}¢`;
+    }
+
+    // Adds the price to each model in the drop-down list. It's the price for a short
+    // signal, so it says "from".
+    function updateModelNames() {
+        const names = { 'claude-haiku-4-5-20251001': 'Haiku 4.5', 'claude-sonnet-4-6': 'Sonnet 4.6' };
+        for (const option of document.getElementById('modelSelect').options) {
+            const cost = estimateCost(option.value, 0);
+            option.textContent = `${names[option.value]} — ` + (cost === 'price unavailable' ? cost : `from ${cost}/signal`);
+        }
     }
 
     // Shows the "are you sure?" box and waits for an answer. A Promise is JavaScript's way
@@ -932,7 +963,17 @@ No preamble. Exactly these four sections.`
     // "cancel".
     function confirmSonnetCost(inputLength) {
         return new Promise(resolve => {
-            document.getElementById('modalCostText').textContent = estimateCost(inputLength);
+            // The words change with the prices. This used to say "10 times more expensive", and
+            // it was really about 3.
+            const haiku  = MODEL_PRICING['claude-haiku-4-5-20251001'];
+            const sonnet = MODEL_PRICING['claude-sonnet-4-6'];
+            document.getElementById('modalCostText').textContent = estimateCost('claude-sonnet-4-6', inputLength);
+            document.getElementById('modalCompare').textContent = haiku && sonnet
+                ? `Sonnet costs about ${Math.round(sonnet.output / haiku.output)}× as much as Haiku. Estimated cost for this signal:`
+                : 'Sonnet costs more than Haiku. Estimated cost for this signal:';
+            document.getElementById('modalRates').textContent = sonnet
+                ? `$${sonnet.input} per million tokens in · $${sonnet.output} out`
+                : '';
             const overlay = document.getElementById('costOverlay');
             overlay.classList.add('visible');
 
@@ -1148,6 +1189,9 @@ No preamble. Exactly these four sections.`
     const esc     = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
     const escAttr = s => esc(s).replace(/"/g,'&quot;');
     const cap     = s => s.charAt(0).toUpperCase() + s.slice(1);
+
+    // The page is ready, so get the prices.
+    loadPrices();
 </script>
 
 </body>

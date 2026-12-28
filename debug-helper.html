@@ -12,9 +12,10 @@
      That's a small go-between, needed because a browser may block a page from calling
      another website directly. index.html links here. error-interpreter.html is built
      the same way, for when you do have an error message.
+     The prices it shows come from claude-prices.json.
 
      The visitor uses their own Claude key. We never save it. It passes through the
-     proxy on its way to Claude. Everything is in this one file: looks first, then the
+     proxy on its way to Claude. Everything else is in this one file: looks first, then the
      page, then the script. -->
 <html lang="en">
 <head>
@@ -530,13 +531,13 @@ Knowing what didn't work rules out dead ends and helps narrow the debugging plan
         <label class="model-option-bar">
             <input type="radio" name="model" value="claude-haiku-4-5-20251001" checked>
             <span class="model-name">Haiku 4.5</span>
-            <span class="model-price" id="priceHaiku">~0.22¢</span>
+            <span class="model-price" id="priceHaiku"></span>
             <span class="model-rec">recommended</span>
         </label>
         <label class="model-option-bar">
             <input type="radio" name="model" value="claude-sonnet-4-6">
             <span class="model-name">Sonnet 4.6</span>
-            <span class="model-price" id="priceSonnet">~0.65¢</span>
+            <span class="model-price" id="priceSonnet"></span>
         </label>
     </div>
 
@@ -565,11 +566,22 @@ Knowing what didn't work rules out dead ends and helps narrow the debugging plan
 <script>
     // What each Claude model costs, in US dollars per million tokens. A token is a
     // chunk of text, about four letters long. "input" is what we send and "output" is
-    // what comes back. Prices change, so check them now and then.
-    const MODEL_PRICING = {
-        'claude-haiku-4-5-20251001': { input: 0.80, output: 4.00 },
-        'claude-sonnet-4-6':         { input: 3.00, output: 15.00 }
-    };
+    // what comes back. It starts empty and loadPrices fills it in.
+    let MODEL_PRICING = {};
+
+    // Gets the prices from claude-prices.json each time the page opens. They used to be
+    // typed in here, and Haiku's went out of date. "no-cache" tells the browser to check
+    // for a newer copy first. If the file can't be read, we say so
+    // and never show an old price.
+    async function loadPrices() {
+        try {
+            const response = await fetch('claude-prices.json', { cache: 'no-cache' });
+            if (response.ok) MODEL_PRICING = await response.json();
+        } catch (err) {
+            console.error('Could not load the prices:', err);
+        }
+        updatePrices();
+    }
 
     // The headings we ask Claude for, and the colour name each one gets.
     const SECTION_MAP = {
@@ -641,6 +653,7 @@ Be specific to the situation described. Tailor advice to the mode (error / wrong
         const inputTokens  = 500 + Math.ceil(len / 4);
         const outputTokens = 700;
         const m = MODEL_PRICING[modelId];
+        if (!m) return 'price unavailable';
         const cents = ((inputTokens * m.input + outputTokens * m.output) / 1_000_000) * 100;
         return `~${cents.toFixed(2)}¢`;
     }
@@ -830,6 +843,9 @@ Be specific to the situation described. Tailor advice to the mode (error / wrong
         document.getElementById('statusText').textContent    = '';
         updatePrices();
     }
+
+    // The page is ready, so get the prices.
+    loadPrices();
 </script>
 
 </body>

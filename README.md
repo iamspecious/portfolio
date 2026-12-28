@@ -186,6 +186,12 @@ Names that start with `_` are settings or notes, not lanes.
 
 For each item, words a visitor might type to find it. `tools/audit.py` tries them all and tells you if one doesn't work. Visitors never use this file.
 
+### `claude-prices.json`: what Claude costs
+
+One line for each model the AI tools use. The label at the start is the model's exact name in code. `name` is its name on Anthropic's price page. `input` and `output` are US dollars per million tokens (a token is about four letters) for what we send and what comes back.
+
+Six AI tools read this file each time they open. Don't edit the prices by hand: `tools/update-prices.py` copies them from Anthropic's page, and `.github/workflows/update-prices.yml` runs it once a day.
+
 ### `roadmap.json` and `playbooks-roadmap.json`
 
 The boards on the About and Playbooks tabs. The start of this README explains them.
@@ -196,6 +202,7 @@ The boards on the About and Playbooks tabs. The start of this README explains th
 
 - `python3 tools/audit.py` checks the index against the taxonomy and the page, the Digital Spec config and lanes, the search lexicon, local links, and this README.
 - `python3 tools/build-playbooks.py` rebuilds the seven playbook pages from their markdown files. Edit the markdown, never the `index.html` in a playbook's folder. Needs [pandoc](https://pandoc.org/).
+- `python3 tools/update-prices.py` checks the Claude prices against Anthropic's price page.
 - `node tools/smoke-test.js` drives the page in a headless browser: every Digital Spec lane and card, a search for every item, and every filter. Serve the repo first with `python3 -m http.server 8765`.
 
 ---

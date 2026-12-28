@@ -33,6 +33,7 @@ This file tracks the work of bringing the repo up to the house rule in [`CLAUDE.
 - [x] `tools/devlogs.py`: **passes**
 - [x] `tools/audit.py`: **passes**
 - [x] `tools/smoke-test.js`: **passes**
+- [x] `tools/update-prices.py` and `.github/workflows/update-prices.yml`: **passes**
 
 ### AI tools (one page each)
 
@@ -122,7 +123,7 @@ After each section, compare the code with comments removed to the version before
 Not fixed in Phase 3. "Tested" means seen happening.
 
 1. **Fixed, but not tried with a real key. FAQ Chatbot couldn't reach Claude from a browser.** `faq-chatbot.html` sent a header (a label on the request) ending in `-calls`. It should end in `-access`, as in `creator-tool.html`. Tested: Anthropic refuses the browser's permission check with the first and accepts the second.
-2. **FAQ Chatbot's copy button never works.** Quote marks in the answer cut the button's code short. The answer is also put into the page's code without being made safe. Tested.
+2. **Fixed. FAQ Chatbot's copy button never worked.** Quote marks around the answer cut the button's code short. The answer was also put into the page's code without being made safe. Now it never becomes code. Tested.
 3. **Fixed. HR receiver could process one hire more than once.** If Ashby's three messages arrived together, each could miss the others. Tested: 33 of 100 tries. Now each message waits its turn.
 4. **HR receiver crashes if a webhook secret isn't set.** It should refuse with a clear message. Tested.
 5. **Date proposal: broken calendar files for activities.** An event's time goes in a slot for whole-day dates, and sample events have no date at all. Tested. Cinema invites also start and end on the same day, which some calendars may reject.
@@ -131,7 +132,7 @@ Not fixed in Phase 3. "Tested" means seen happening.
 8. **Smoke test: 4 fails on consulting cards near the bottom of the Projects tab.** The page can't scroll any further, so those cards can't reach the top. After a longer wait they're on screen. The test looks too early, so this is a test problem and not a site one. Which cards fail changes from run to run: `optimising-cs-operations`, `niche-market-web-dev-strategy` and `leadership-coaching-project` have all done it, on the live version too.
 9. **`tools/devlogs.py` silently deletes comments between entries.** Tested.
 10. **The HR write-ups claim more than the code does.** The dev log says `next_queued()` is tested. The dev log and README say the demos call the hire flow. The README says the Ashby and HiBob clients are unit-tested. No test or demo in the repo does any of these.
-11. **Five AI tools show Haiku about 20% too cheap.** Haiku 4.5 is set to $0.80 and $4.00 per million tokens. Checked: it's $1.00 and $5.00. The five are `debug-helper.html`, `error-interpreter.html`, `faq-chatbot.html`, `lore-checker.html` and `support-triage.html`.
+11. **Fixed. Claude prices were typed in by hand and went out of date.** Five tools showed Haiku about 20% too cheap. Lore Checker's label said about $0.001 a check, when the shortest costs over $0.004. CSM Copilot said Sonnet costs 10 times as much as Haiku, when it's 3. All six now read `claude-prices.json`, and `tools/update-prices.py` keeps that right. Tested with new prices, broken pages and a missing file. The daily job in `.github/workflows/` can only be tested once it's on `main`.
 12. **Stray quote mark** in the drafted reply panel of `creator-tool.html`. Browsers ignore it.
 13. **Fixed. HR receiver could skip a real hire.** It treated every Ashby message about one job application as the same event, however far apart. So if "moved to interview" arrives first, the "hired" message weeks later is skipped. Tested. Now only messages about a hire are grouped. Not checked against a real Ashby account, because there isn't one to use.
 14. **HR project: `DRY_RUN=False` turns the dry run off.** The note in `.env.example` said the opposite, that only lowercase "false" would. Tested. The note is corrected. Decide whether the code should be stricter.

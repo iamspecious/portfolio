@@ -9,14 +9,12 @@
      things up for a customer.
 
      What it connects to: Claude, the AI made by Anthropic. This page talks to it
-     directly, not through proxy/worker.js. index.html links here.
+     directly, not through proxy/worker.js. index.html links here. The prices it shows
+     come from claude-prices.json.
 
      The knowledge base is saved in your own browser, so it's still there next time. Your
      Claude key is never saved. Both are sent to Claude when you ask something.
-     Everything is in this one file: looks first, then the page, then the script.
-
-     Two known bugs are written up in HOUSE_RULE_PROGRESS.md: the page can't reach
-     Claude from a browser, and the copy buttons don't work. -->
+     Everything else is in this one file: looks first, then the page, then the script. -->
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -502,6 +500,30 @@ Example: Hi, I bought something last week and it's not right for me. Can I retur
     let sessionExchanges = 0;
     let kbSaveTimer = null;
 
+    // What each Claude model costs, in US dollars per million tokens. A token is a
+    // chunk of text, about four letters long. "input" is what we send and "output" is
+    // what comes back. It starts empty and loadPrices fills it in.
+    let MODEL_PRICING = {};
+
+    // Gets the prices from claude-prices.json each time the page opens. They used to be
+    // typed in here, and Haiku's went out of date. "no-cache" tells the browser to check
+    // for a newer copy first. If the file can't be read, the
+    // page says so and never shows an old price.
+    async function loadPrices() {
+        try {
+            const response = await fetch('claude-prices.json', { cache: 'no-cache' });
+            if (response.ok) MODEL_PRICING = await response.json();
+        } catch (err) {
+            console.error('Could not load the prices:', err);
+        }
+    }
+
+    // Writes a cost in US dollars. "null" means we don't know it.
+    function formatCost(costUsd) {
+        if (costUsd === null) return 'price unavailable';
+        return costUsd < 0.001 ? '< $0.001' : `~$${costUsd.toFixed(4)}`;
+    }
+
     // When the page is ready, put back the knowledge base saved last time.
     document.addEventListener('DOMContentLoaded', function() {
         const saved = localStorage.getItem(LS_KEY);
@@ -653,13 +675,14 @@ ${processedKb}`,
             conversationHistory.push({ role: 'assistant', content: answerRaw });
 
             // Work out the cost. Claude tells us how many tokens (chunks of text) it used.
-            // If it doesn't, guess at one for every four letters. The prices are US dollars
-            // per million tokens.
+            // If it doesn't, guess at one for every four letters. If we have no price, the
+            // cost is "null", which means unknown, and so is the total.
             const inputTokens = data.usage?.input_tokens || Math.round((processedKb.length + processedQ.length) / 4 + 150);
             const outputTokens = data.usage?.output_tokens || Math.round(answerRaw.length / 4);
-            const costUsd = ((inputTokens * 0.80) + (outputTokens * 4.00)) / 1_000_000;
+            const price = MODEL_PRICING['claude-haiku-4-5-20251001'];
+            const costUsd = price ? (inputTokens * price.input + outputTokens * price.output) / 1_000_000 : null;
 
-            sessionCost += costUsd;
+            sessionCost = costUsd === null || sessionCost === null ? null : sessionCost + costUsd;
             sessionExchanges += 1;
 
             appendExchange(question, answerRaw, inputTokens, outputTokens, costUsd);
@@ -682,12 +705,11 @@ ${processedKb}`,
         }
     }
 
-    // Adds a question and its answer to the page, and scrolls to it. Known bug: the copy
-    // button's text has quote marks in it, and they end the button's own code too early,
-    // so clicking it does nothing.
+    // Adds a question and its answer to the page, and scrolls to it. What tripped us up:
+    // the answer used to be written inside the copy button's own code. Quote marks around
+    // it ended that code too early, so clicking did nothing. Now the button is given its job
+    // after it's on the page, and the answer never becomes code.
     function appendExchange(question, answer, inputTokens, outputTokens, costUsd) {
-        const costStr = costUsd < 0.001 ? '< $0.001' : `~$${costUsd.toFixed(4)}`;
-        const answerEscaped = JSON.stringify(answer);
 
         const el = document.createElement('div');
         el.className = 'exchange';
@@ -698,10 +720,13 @@ ${processedKb}`,
             <div class="exchange-a">
                 <div class="exchange-a-text">${renderAnswer(answer)}</div>
                 <div class="exchange-footer">
-                    <span class="exchange-cost">${inputTokens.toLocaleString()} in · ${outputTokens} out · ${costStr}</span>
-                    <button class="copy-btn" onclick="copyText(this, ${answerEscaped})">copy</button>
+                    <span class="exchange-cost">${inputTokens.toLocaleString()} in · ${outputTokens} out · ${formatCost(costUsd)}</span>
+                    <button class="copy-btn">copy</button>
                 </div>
             </div>`;
+
+        const copyButton = el.querySelector('.copy-btn');
+        copyButton.onclick = () => copyText(copyButton, answer);
 
         document.getElementById('exchanges').appendChild(el);
         el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
@@ -709,9 +734,8 @@ ${processedKb}`,
 
     // Shows how many questions so far, and the total cost.
     function updateSessionStats() {
-        const costStr = sessionCost < 0.001 ? '< $0.001' : `~$${sessionCost.toFixed(4)}`;
         document.getElementById('sessionStats').textContent =
-            `${sessionExchanges} exchange${sessionExchanges !== 1 ? 's' : ''} · session total: ${costStr}`;
+            `${sessionExchanges} exchange${sessionExchanges !== 1 ? 's' : ''} · session total: ${formatCost(sessionCost)}`;
     }
 
     // Starts again with an empty conversation. The knowledge base stays.
@@ -761,6 +785,9 @@ ${processedKb}`,
     function escapeHtml(str) {
         return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
     }
+
+    // The page is ready, so get the prices.
+    loadPrices();
 </script>
 
 </body>
