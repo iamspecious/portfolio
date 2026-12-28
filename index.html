@@ -1573,7 +1573,7 @@
                         <h3>Books, Tech, Films and Anime by Spec <span class="badge bg-success" style="font-size:0.65rem; vertical-align: middle;">Live</span></h3>
                         <p><strong>November 2026 – Present</strong></p>
                         <p>A live site for what I read, play and watch. I post my thoughts on Bluesky as I go, with an account each for books, games, films and anime, and log the films I watch on Letterboxd. The site files each post under the right book, game, film or show by itself, adds a cover and genres, and keeps a board of what's next on each tab. On 20 December it held 318 logs (one per title) and 428 posts.</p>
-                        <p style="margin-top: 10px;">Claude Code writes the code. I decide what gets built and set the house rules it works to. Bigger changes get a trial run on a copy of the site against my real posts, and I approve every change to the code before it goes live. That's 67 pull requests so far. The code is commented in plain English, so I can read what each part does and why.</p>
+                        <p style="margin-top: 10px;">Claude Code writes the code. I decide what gets built and set the house rules it works to. Bigger changes get a trial run on a copy of the site against my real posts, and I approve every change to the code before it goes live. That's 68 pull requests so far. The code is commented in plain English, so I can read what each part does and why.</p>
 
                         <div class="layer-grid">
                             <div class="layer-card">
@@ -1589,7 +1589,7 @@
                             <div class="layer-card">
                                 <span class="layer-label">Design decision</span>
                                 <span class="layer-title">House rules for the AI</span>
-                                <p>The repo's <code>CLAUDE.md</code> holds the rules Claude works to. Among them: my words go on the site exactly as I wrote them, files are named for what they do, and every script explains in plain comments why each part exists. Where something broke, the code has a "Tripped me up" note at that spot: 105 in all.</p>
+                                <p>The repo's <code>CLAUDE.md</code> holds the rules Claude works to. Among them: my words go on the site exactly as I wrote them, files are named for what they do, and every script explains in plain comments why each part exists. Where something broke, the code has a "Tripped me up" note at that spot: 106 in all.</p>
                             </div>
                         </div>
 
@@ -1601,7 +1601,7 @@
                                 <li><strong>Small typos forgiven</strong> — one shared title check for every lookup: at least 90% alike with the same numbers, Roman numerals read as numbers, and Wikipedia's "did you mean" when a search finds nothing. "Danganrompa 2x2" still finds Danganronpa 2×2.</li>
                                 <li><strong>Genres beside nearly every title</strong> — from AniList for anime, Wikidata for films and games, and Open Library for books. They sit on their own line, so my own tags are never changed.</li>
                                 <li><strong>Deleted posts come off the site</strong> — each sync checks recent posts against Bluesky. If more than half of one account's posts look missing at once, it removes nothing, because that's more likely Bluesky having a bad moment.</li>
-                                <li><strong>Automated tests</strong> — all 139 run on every push.</li>
+                                <li><strong>Automated tests</strong> — all 149 run on every push.</li>
                             </ul>
                         </div>
 
@@ -1636,16 +1636,24 @@
                             </div>
 
                             <div class="devlog-entry">
-                                <span class="timestamp"><time datetime="2026-12-28">28 Dec 2026</time> — a weekly health check</span>
+                                <span class="timestamp"><time datetime="2026-12-28">28 Dec 2026</time> — series shown together</span>
                                 <p>
                                     <span class="tag tag-done">Done</span>
-                                    The site runs on automatic jobs that sync my Bluesky and Letterboxd posts, update my Final Fantasy character card from the Lodestone, find covers and genres, and rebuild the site every night. When one breaks, nothing on the site says so. Now a GitHub Action runs every Monday. It follows the links on the live site to all its pages and loads every file they use: 342 pages and 386 files today, and all of them loaded. It also checks that each scheduled job has run in the last 2 days, and that GitHub hasn't switched any off, which it does after 60 days with no activity in a repo. I count a job as broken when its latest run failed. Of the last 100 Bluesky syncs, 1 failed and the run after it worked, and a one-off like that isn't worth hearing about. If something's wrong, it opens a GitHub issue assigned to me, so I get an email. It updates that same issue each week while the problem's still there, and closes it when a check finds nothing wrong.
+                                    Books in the same series, and the seasons of one show, now sit together in order. The Logs page has a Series section at the top, with a card for each series I've logged more than one of: 4 in Books and 6 in Anime so far. Throne of Glass, for example, lists the 3 I've read, #5 Empire of Storms to #7 Kingdom of Ash. Each book's page also lists the rest of its series. Books get their series from Wikidata, but only when the title and the author both match. Matched by title alone, Wikidata put Andy Weir's The Martian and Stephen Fry's Odyssey in the xkcd series, because those are comic titles too. It had no series at all for Fry's Greek myths, Pat Barker's Troy books or A Court of Splintered Harmony, so I added those myself, and the script never overwrites a series added by hand. It also counts A Court of Frost and Starlight as book 3.1, while the shops count it as book 4, which makes Splintered Harmony book 6. I went with the shops' numbers. Anime needs no lookup: the site takes "Season 2" or "Part 1" off each title, and logs left with the same name are one show.
                                 </p>
                             </div>
 
-                            <button class="devlog-toggle" onclick="toggleDevlog(this)">+ show 23 older entries</button>
+                            <button class="devlog-toggle" onclick="toggleDevlog(this)">+ show 24 older entries</button>
 
                             <div class="devlog-overflow">
+                                <div class="devlog-entry">
+                                    <span class="timestamp"><time datetime="2026-12-28">28 Dec 2026</time> — a weekly health check</span>
+                                    <p>
+                                        <span class="tag tag-done">Done</span>
+                                        The site runs on automatic jobs that sync my Bluesky and Letterboxd posts, update my Final Fantasy character card from the Lodestone, find covers and genres, and rebuild the site every night. When one breaks, nothing on the site says so. Now a GitHub Action runs every Monday. It follows the links on the live site to all its pages and loads every file they use: 342 pages and 386 files today, and all of them loaded. It also checks that each scheduled job has run in the last 2 days, and that GitHub hasn't switched any off, which it does after 60 days with no activity in a repo. I count a job as broken when its latest run failed. Of the last 100 Bluesky syncs, 1 failed and the run after it worked, and a one-off like that isn't worth hearing about. If something's wrong, it opens a GitHub issue assigned to me, so I get an email. It updates that same issue each week while the problem's still there, and closes it when a check finds nothing wrong.
+                                    </p>
+                                </div>
+
                                 <div class="devlog-entry">
                                     <span class="timestamp"><time datetime="2026-12-28">28 Dec 2026</time> — how long each one took</span>
                                     <p>
