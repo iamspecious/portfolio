@@ -112,7 +112,7 @@ Before any changes, this was the result, and it still is after Phase 3:
 - `python3 tools/devlogs.py --check`: clean
 - HR tests, run from `hr-webhook-integration-layer/` with `python3 -m unittest discover -s tests`: 19 pass (16 before three were added for bugs 3 and 13)
 - `python3 tools/build-playbooks.py`: rebuilds all seven pages with no changes in git
-- `morning_priority.py`: matches its sample output
+- `morning_priority.py`: matches its sample output, apart from the date at the top
 - `node tools/smoke-test.js`: 3 or 4 fails, all from bug 8 below. The number changes a little with timing.
 
 After each section, compare the code with comments removed to the version before, then run the checks that cover it. The smoke test takes over 5 minutes in one go.

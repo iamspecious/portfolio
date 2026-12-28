@@ -11,7 +11,7 @@
 **Date:** 28 December 2026
 **Status:** Done
 
-Took out 3 lists the script built and never needed. The output is identical to `sample_output.txt`. The README now explains every field in `accounts.json`. The script still only runs from its own folder, because that's the only place it looks for `accounts.json`.
+Took out 3 lists the script built and never needed. The output matches `sample_output.txt` apart from the date at the top. The README now explains every field in `accounts.json`. The script still only runs from its own folder, because that's the only place it looks for `accounts.json`.
 
 <details>
 <summary>Show 10 older entries</summary>
