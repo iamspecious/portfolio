@@ -21,7 +21,7 @@ This prototype addresses that gap. It's a structured JSON account model and a Py
 - PLG churn is typically silent. It starts as usage drift, not as a conversation. The "never be surprised" success condition in the brief requires leading indicators, not just lagging ones.
 - PostHog already has Vitally's composite health score. Building a worse version of that wasn't useful. Building the prioritisation layer that sits on top of it was.
 
-The full decision trail is in [DEVLOG.md](./DEVLOG.md). Every threshold, field, and design choice is documented there with rationale.
+The full decision trail is in [DEVLOG.md](https://github.com/iamspecious/portfolio/blob/main/posthog-cs-health-intelligence/DEVLOG.md). Every threshold, field, and design choice is documented there with rationale.
 
 ---
 

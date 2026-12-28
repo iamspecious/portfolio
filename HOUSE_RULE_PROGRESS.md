@@ -2,7 +2,7 @@
 
 This file tracks the work of bringing the repo up to the house rule in [`CLAUDE.md`](./CLAUDE.md). A new session should be able to read it and carry on.
 
-**Where we are:** Phase 4, one item at a time. Items 1, 2, 4, 6, 7, 8 and 11 are done. Items 3 and 5 stay as they are. Each one left needs a yes from Spec first.
+**Where we are:** Phase 4, one item at a time. Items 1, 2, 4, 6, 7, 8, 9 and 11 are done. Items 3 and 5 stay as they are. Each one left needs a yes from Spec first.
 
 **Branch:** `claude/house-rule-plain-code`. Nothing goes to `main` until Spec says so.
 
@@ -159,7 +159,7 @@ For Phase 4. Biggest gain first. Nothing changes without a yes.
 | 6 (done) | `lanes.json` has a "sort" setting in every lane that no code reads. | Delete it. | Nothing I can find. |
 | 7 (done) | The HR project has unused parts: `LOOKUP_COLUMNS`, and a `reason` that `mark_failed` ignores. | Delete the first. Save the reason, or drop it. | Nothing calls either. |
 | 8 (done) | `morning_priority.py` builds two lists for the "OK" group and barely uses them. | Delete them. | The printed list. Compare it with `sample_output.txt`. |
-| 9 | `_config.yml` lists 22 files to keep off the site, one by one. | A few patterns, such as "every `DEVLOG.md`". | More files would be hidden than now, such as Vol. 1's dev log. |
+| 9 (done) | `_config.yml` lists 22 files to keep off the site, one by one. | A few patterns, such as "every `DEVLOG.md`". | More files would be hidden than now, such as Vol. 1's dev log. |
 | 10 | `tools/audit.py` is one long run of about 550 lines. | One named function per check. No new files. | A check could get skipped. Compare the full printout before and after. |
 | 11 (done) | A leftover Python file is saved in `tools/__pycache__/`. | Delete it, and tell git to ignore that folder. | Nothing. Python remakes it. |
 | 12 | Five AI tools send everything, key included, through a small relay (`proxy/worker.js`), because direct calls were blocked. | Call Claude directly, as `creator-tool.html` does, and drop the relay. | The five tools stop working if direct calls are refused. The likely cause of the block was a wrong header name: it ended in `-calls`, not `-access`. Checked: Anthropic turns away the first and accepts the second. Needs one test with a real key. |
@@ -169,4 +169,4 @@ For Phase 4. Biggest gain first. Nothing changes without a yes.
 ## Questions for Spec
 
 1. **Do simpler item 1 before commenting the build scripts?** Answered: yes. It's done.
-2. **Keep `CLAUDE.md` and this file off the live site?** GitHub Pages can turn Markdown files into web pages. Two lines in `_config.yml` would stop that. Both can still be read on GitHub, because the repo is public.
+2. **Keep `CLAUDE.md` and this file off the live site?** Answered: yes. `_config.yml` now hides both. They can still be read on GitHub.

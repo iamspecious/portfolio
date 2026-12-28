@@ -32,11 +32,11 @@ What's done so far:
 
 Controls: front tap flips between the art and the meaning, front hold draws a new card, side button goes back to the opening screen.
 
-The decisions behind each of these are in [DEVLOG.md](./DEVLOG.md).
+The decisions behind each of these are in [DEVLOG.md](https://github.com/iamspecious/portfolio/blob/main/tarot-machine/DEVLOG.md).
 
 ### The card art
 
-Each card is a border coded around the display, some text, and a common symbol: five cups for the 5 of Cups, the astrological sign for Leo on Strength. Symbols like these are freely available UI icons. I put the set together with Claude. I think AI-generated art is bad, and I'm honestly unsure whether placing an icon like this counts, so the full story is in [DEVLOG.md](./DEVLOG.md) (Entry 009).
+Each card is a border coded around the display, some text, and a common symbol: five cups for the 5 of Cups, the astrological sign for Leo on Strength. Symbols like these are freely available UI icons. I put the set together with Claude. I think AI-generated art is bad, and I'm honestly unsure whether placing an icon like this counts, so the full story is in [DEVLOG.md](https://github.com/iamspecious/portfolio/blob/main/tarot-machine/DEVLOG.md) (Entry 009).
 
 ![Contact sheet of all 78 cards: Major Arcana in teal, Wands in orange, Cups in blue, Swords in silver, Pentacles in gold](./contact-sheet.webp)
 

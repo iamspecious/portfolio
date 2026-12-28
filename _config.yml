@@ -16,30 +16,22 @@ remote_theme: pages-themes/hacker@v0.2.0
 plugins:
 - jekyll-remote-theme
 
-# Files to keep in the repo but off the site. They're the playbooks' working
-# files: dev logs, research notes, sources, change lists, and Vol. 2's first
-# draft. Each playbook page links to its dev log on GitHub instead.
-# Vol. 1's dev log isn't in this list. Reason unknown.
+# Files to keep in the repo but off the site. They're working files: running
+# notes, research, sources, change lists, and the notes Claude works from. They
+# can all still be read on GitHub.
+#
+# "**/" means "in any folder", so a new project is covered without adding
+# anything here. This used to be a list of 22 files, one by one. It was easy to
+# forget one, and Vol. 1's dev log was missed.
+#
+# If a page links to one of these, use its full GitHub address. A short link
+# would lead nowhere on the live site.
 exclude:
+- "**/DEVLOG.md"
+- "**/CHANGELOG.md"
+- "**/RESEARCH.md"
+- "**/SOURCES.md"
+- CLAUDE.md
+- HOUSE_RULE_PROGRESS.md
+# Vol. 2's first draft. A newer version replaced it.
 - people-practice-playbook/vol-2/people-practice-playbook-vol2-v0.1.md
-- people-practice-playbook/vol-2/CHANGELOG.md
-- people-practice-playbook/vol-2/DEVLOG.md
-- people-practice-playbook/vol-2/RESEARCH.md
-- people-practice-playbook/vol-2/SOURCES.md
-- people-practice-playbook/vol-3/CHANGELOG.md
-- people-practice-playbook/vol-3/DEVLOG.md
-- people-practice-playbook/vol-3/RESEARCH.md
-- people-practice-playbook/vol-3/SOURCES.md
-- crisis-playbook/DEVLOG.md
-- people-practice-playbook/vol-4/CHANGELOG.md
-- people-practice-playbook/vol-4/DEVLOG.md
-- people-practice-playbook/vol-4/RESEARCH.md
-- people-practice-playbook/vol-4/SOURCES.md
-- people-practice-playbook/vol-5/CHANGELOG.md
-- people-practice-playbook/vol-5/DEVLOG.md
-- people-practice-playbook/vol-5/RESEARCH.md
-- people-practice-playbook/vol-5/SOURCES.md
-- people-practice-playbook/vol-6/CHANGELOG.md
-- people-practice-playbook/vol-6/DEVLOG.md
-- people-practice-playbook/vol-6/RESEARCH.md
-- people-practice-playbook/vol-6/SOURCES.md
