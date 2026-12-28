@@ -11,7 +11,6 @@
     "tier": "primary",
     "include": { "domains": ["customer-support", "support-ops"] },
     "boost": { "evidence": ["diagnostic-reasoning", "self-serve-deflection", "customer-facing"] },
-    "sort": ["evidenceBoost", "dateEnd-desc"],
     "maxItems": 12,
     "bucketCaps": { "work": 4 }
   },
@@ -21,7 +20,6 @@
     "tier": "primary",
     "include": { "domains": ["implementation-onboarding"] },
     "boost": { "evidence": ["technical-depth", "process-design"] },
-    "sort": ["evidenceBoost", "dateEnd-desc"],
     "maxItems": 6
   },
   "ops-strategy": {
@@ -30,7 +28,6 @@
     "tier": "primary",
     "include": { "domains": ["operations", "strategy", "project-management", "people-hr"] },
     "boost": { "evidence": ["influence-without-authority", "cross-functional-influence", "process-design", "judgment-restraint", "scaling"] },
-    "sort": ["evidenceBoost", "dateEnd-desc"],
     "maxItems": 10,
     "bucketCaps": { "work": 5, "case-study": 3 }
   },
@@ -41,7 +38,6 @@
     "include": { "domains": ["people-hr", "implementation-onboarding"] },
     "_includeNote": "implementation-onboarding pulled in only where engagement is EOR or people-infrastructure; general product onboarding items will co-appear but rank lower without evidence boost.",
     "boost": { "evidence": ["cross-functional-influence", "process-design"] },
-    "sort": ["evidenceBoost", "dateEnd-desc"],
     "maxItems": 10,
     "bucketCaps": { "case-study": 6 }
   },
@@ -51,7 +47,6 @@
     "tier": "primary",
     "include": { "domains": ["ai-engineering", "frontend-dev"] },
     "boost": { "evidence": ["technical-depth", "build-in-public", "judgment-restraint"] },
-    "sort": ["evidenceBoost", "dateEnd-desc"],
     "maxItems": 12,
     "bucketCaps": { "project": 10 }
   },
@@ -61,7 +56,6 @@
     "tier": "primary",
     "include": { "domains": ["content-creation"] },
     "boost": { "evidence": ["writing-range", "scaling", "build-in-public"] },
-    "sort": ["evidenceBoost", "dateEnd-desc"],
     "maxItems": 7,
     "bucketCaps": { "project": 5 }
   },
@@ -71,7 +65,6 @@
     "tier": "secondary",
     "include": { "domains": ["community"] },
     "boost": { "evidence": ["scaling", "cross-functional-influence", "customer-facing"] },
-    "sort": ["evidenceBoost", "dateEnd-desc"],
     "maxItems": 6
   },
   "side-projects": {
@@ -81,7 +74,6 @@
     "include": { "domains": ["hardware", "research"] },
     "_includeNote": "Projects only (work and case-study caps are 0), so a role that carries the research domain, like Learnovate, doesn't land here.",
     "boost": { "evidence": ["build-in-public", "judgment-restraint"] },
-    "sort": ["evidenceBoost", "dateEnd-desc"],
     "maxItems": 6,
     "bucketCaps": { "work": 0, "case-study": 0, "project": 6, "document": 0 }
   },
@@ -93,7 +85,6 @@
     "_crossCuttingNote": "Every primary hiring lane should additionally surface this lane's top 1–2 technical-writing items as supporting evidence. Items remain in their home lane; they are not re-assigned here.",
     "include": { "domains": ["technical-writing"] },
     "boost": { "evidence": ["writing-range", "technical-depth", "process-design"] },
-    "sort": ["evidenceBoost", "dateEnd-desc"],
     "bucketCaps": { "work": 6, "case-study": 4, "project": 4, "document": 7 }
   }
 }

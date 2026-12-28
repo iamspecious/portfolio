@@ -2,7 +2,7 @@
 
 This file tracks the work of bringing the repo up to the house rule in [`CLAUDE.md`](./CLAUDE.md). A new session should be able to read it and carry on.
 
-**Where we are:** Phase 4, one item at a time. Items 1, 2 and 4 are done, and item 3 stays as it is. Each one left needs a yes from Spec first.
+**Where we are:** Phase 4, one item at a time. Items 1, 2, 4, 6, 7, 8 and 11 are done. Items 3 and 5 stay as they are. Each one left needs a yes from Spec first.
 
 **Branch:** `claude/house-rule-plain-code`. Nothing goes to `main` until Spec says so.
 
@@ -156,8 +156,8 @@ For Phase 4. Biggest gain first. Nothing changes without a yes.
 | 2 (done) | `portfolio.css` sets a light theme, then a dark theme on top. 51 of the dark theme's 171 settings replace a light one that nobody sees. | One dark theme, each colour set once. | Colours could shift. Check with before and after screenshots of every tab. |
 | 3 (leaving it) | Seven AI tools each carry their own copy of the same helpers: calling Claude, error messages, making text safe. | One shared script file. Or leave it. | One mistake could break all seven, and each page would stop being a single file you can copy. **I'd leave this one.** |
 | 4 (done) | `date-proposal/index.html` has four near-identical loaders (food, coffee, events, films). | One loader that is told what to load. | One of the four routes. Each needs a click-through. |
-| 5 | Digital Spec's rules for choosing cards are written twice: in `front-door.js` and `tools/audit.py`. | Keep one, and let the smoke test check the real page. | The audit would stop listing cards hidden by a limit. |
-| 6 | `lanes.json` has a "sort" setting in every lane that no code reads. | Delete it. | Nothing I can find. |
+| 5 (leaving it) | Digital Spec's rules for choosing cards are written twice: in `front-door.js` and `tools/audit.py`. | Keep one, and let the smoke test check the real page. | The audit would stop listing cards hidden by a limit. |
+| 6 (done) | `lanes.json` has a "sort" setting in every lane that no code reads. | Delete it. | Nothing I can find. |
 | 7 | The HR project has unused parts: `LOOKUP_COLUMNS`, and a `reason` that `mark_failed` ignores. | Delete the first. Save the reason, or drop it. | Nothing calls either. |
 | 8 | `morning_priority.py` builds two lists for the "OK" group and barely uses them. | Delete them. | The printed list. Compare it with `sample_output.txt`. |
 | 9 | `_config.yml` lists 22 files to keep off the site, one by one. | A few patterns, such as "every `DEVLOG.md`". | More files would be hidden than now, such as Vol. 1's dev log. |

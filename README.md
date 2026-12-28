@@ -168,8 +168,7 @@ A lane is one kind of visitor, such as someone hiring for customer support. Take
 
 - `label` and `description`: its name, and who it's for.
 - `include`: show items with any of these subjects.
-- `boost`: put items with these skills first.
-- `sort`: the order. Most matching skills first, then newest.
+- `boost`: put items with these skills first. After that, newest comes first. That order is the same for every lane, and `front-door.js` sets it.
 - `maxItems`: the most cards to show.
 - `bucketCaps`: the most of one type. `_bucketCaps` at the top is the usual limit for every lane.
 
