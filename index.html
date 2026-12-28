@@ -1573,7 +1573,7 @@
                         <h3>Books, Tech, Films and Anime by Spec <span class="badge bg-success" style="font-size:0.65rem; vertical-align: middle;">Live</span></h3>
                         <p><strong>November 2026 – Present</strong></p>
                         <p>A live site for what I read, play and watch. I post my thoughts on Bluesky as I go, with an account each for books, games, films and anime, and log the films I watch on Letterboxd. The site files each post under the right book, game, film or show by itself, adds a cover and genres, and keeps a board of what's next on each tab. On 20 December it held 318 logs (one per title) and 428 posts.</p>
-                        <p style="margin-top: 10px;">Claude Code writes the code. I decide what gets built and set the house rules it works to. Bigger changes get a trial run on a copy of the site against my real posts, and I approve every change to the code before it goes live. That's 69 pull requests so far. The code is commented in plain English, so I can read what each part does and why.</p>
+                        <p style="margin-top: 10px;">Claude Code writes the code. I decide what gets built and set the house rules it works to. Bigger changes get a trial run on a copy of the site against my real posts, and I approve every change to the code before it goes live. That's 71 pull requests so far. The code is commented in plain English, so I can read what each part does and why.</p>
 
                         <div class="layer-grid">
                             <div class="layer-card">
@@ -1589,7 +1589,7 @@
                             <div class="layer-card">
                                 <span class="layer-label">Design decision</span>
                                 <span class="layer-title">House rules for the AI</span>
-                                <p>The repo's <code>CLAUDE.md</code> holds the rules Claude works to. Among them: my words go on the site exactly as I wrote them, files are named for what they do, and every script explains in plain comments why each part exists. Where something broke, the code has a "Tripped me up" note at that spot: 108 in all.</p>
+                                <p>The repo's <code>CLAUDE.md</code> holds the rules Claude works to. Among them: my words go on the site exactly as I wrote them, files are named for what they do, and every script explains in plain comments why each part exists. Where something broke, the code has a "Tripped me up" note at that spot: 109 in all.</p>
                             </div>
                         </div>
 
@@ -1636,16 +1636,24 @@
                             </div>
 
                             <div class="devlog-entry">
-                                <span class="timestamp"><time datetime="2026-12-28">28 Dec 2026</time> — episode progress</span>
+                                <span class="timestamp"><time datetime="2026-12-28">28 Dec 2026</time> — episode notes without Bluesky</span>
                                 <p>
                                     <span class="tag tag-done">Done</span>
-                                    Shows I'm watching now get a progress bar and a count, like "3 of 12 episodes" for Spy x Family Season 2, in the Currently watching box and on the show's page. The count comes from AniList, through the link each show's log already has. The 3 is the newest episode I've posted about. Spy x Family keeps counting from one season into the next, so Season 2 is episodes 26 to 37, and my posts say Ep 27 and Ep 28 for a season of 12. The site takes off season 1's 25 episodes, so Ep 28 becomes episode 3. AniList splits that first season into parts of 12 and 13, though, so it said 12 where my log covers all 25. With 12, Ep 28 would have been episode 16 of 12, so I wrote the 25 in by hand. Where the numbers still don't add up, there's no bar.
+                                    Bluesky went down while I was partway through Spy x Family Season 2, so I couldn't post my episode notes there. The /new page I post from on my phone already had my anime in its list, but it asked "What are you reading or playing?" and called the number box "Chapter", so it looked like it was for books and games. It now asks "What are you reading, playing or watching?", and the box says "Episode" for a show. My notes for Ep 30 and Ep 31 went in by hand this time. A note added there doesn't go to Bluesky, and the sync would bring in a Bluesky copy too, so a note posted in both places would show twice.
                                 </p>
                             </div>
 
-                            <button class="devlog-toggle" onclick="toggleDevlog(this)">+ show 25 older entries</button>
+                            <button class="devlog-toggle" onclick="toggleDevlog(this)">+ show 26 older entries</button>
 
                             <div class="devlog-overflow">
+                                <div class="devlog-entry">
+                                    <span class="timestamp"><time datetime="2026-12-28">28 Dec 2026</time> — episode progress</span>
+                                    <p>
+                                        <span class="tag tag-done">Done</span>
+                                        Shows I'm watching now get a progress bar and a count, like "3 of 12 episodes" for Spy x Family Season 2, in the Currently watching box and on the show's page. The count comes from AniList, through the link each show's log already has. The 3 is the newest episode I've posted about. Spy x Family keeps counting from one season into the next, so Season 2 is episodes 26 to 37, and my posts say Ep 27 and Ep 28 for a season of 12. The site takes off season 1's 25 episodes, so Ep 28 becomes episode 3. AniList splits that first season into parts of 12 and 13, though, so it said 12 where my log covers all 25. With 12, Ep 28 would have been episode 16 of 12, so I wrote the 25 in by hand. Where the numbers still don't add up, there's no bar.
+                                    </p>
+                                </div>
+
                                 <div class="devlog-entry">
                                     <span class="timestamp"><time datetime="2026-12-28">28 Dec 2026</time> — series shown together</span>
                                     <p>
