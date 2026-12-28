@@ -138,12 +138,14 @@ Not fixed in Phase 3. "Tested" means seen happening.
 15. **HR project never reads `.env`.** The README says to copy and fill it in, but nothing loads it. `.env.example` now shows a command that does.
 16. **HR n8n flowcharts call addresses that don't exist.** They use `/internal/hire-flow` and `/internal/person-mapping/upsert`. The receiver only has the three `/webhooks/` ones.
 17. **Fixed in Phase 4. Date proposal: an apostrophe broke two buttons.** With a place like "King's Cross", "Find showtimes" does nothing. Tested. "Get tickets" is built the same way.
-18. **Date proposal settings say keys "never leave your device".** They're sent to the service each one belongs to.
+18. **Fixed. Date proposal settings said keys "never leave your device".** They're sent to the service each one belongs to.
 19. **Lore Checker marks the wrong link.** If the first link box is empty and the second is filled, the "ok" appears beside the empty one. Tested.
 20. **Support Triage: Clear doesn't reset everything.** The letter count, the prices and the automatic switch to the dearer model all stay. Tested.
 21. **Fixed. Three AI tools could choke on a pasted key.** Hidden characters in a key make the browser refuse to send it. Now all seven tools clean the key first.
 22. **Playbook Vols. 2 and 3 have quotes with no quote styling.** They look like ordinary text. The other volumes have it.
 23. **Cards the dark theme got wrong.** Seven on the Working with Spec tab stayed white. Fixed in Phase 4. Still open: it painted over the purple edge on three other kinds of card (`.about-card`, `.layer-card`, `.highlight-card`), which may not have been meant.
+24. **Date proposal settings say "Set up before sharing the link".** The settings are only saved in your own browser, so someone you send the link to gets none of them: no name, message or keys.
+25. **FAQ Chatbot's small print says "no data sent or stored externally".** The question and knowledge base are sent to Anthropic.
 
 ## Could be simpler
 

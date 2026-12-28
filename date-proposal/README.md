@@ -79,7 +79,7 @@ This project builds the full experience, documents the API landscape honestly, a
 
 Static HTML — open `index.html` in any browser. No build step, no dependencies, no backend.
 
-To enable live data, click the ⚙ gear icon on the page and enter the relevant API keys — each saves to `localStorage` and never leaves the browser:
+To enable live data, click the ⚙ gear icon on the page and enter the relevant API keys — each saves to `localStorage` (a small store inside your browser) and is only sent to the service it belongs to:
 
 - **Foursquare** (food and coffee paths) — free account at [foursquare.com/developers](https://foursquare.com/developers)
 - **Eventbrite** (activity path) — free account at [eventbrite.com/platform](https://www.eventbrite.com/platform/api)
