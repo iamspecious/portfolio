@@ -76,8 +76,8 @@ def mark_processed(db_path: str, event_id: str) -> None:
         )
 
 
-def mark_failed(db_path: str, event_id: str, reason: str = "") -> None:
-    """Marks a message as failed. "reason" isn't saved anywhere yet."""
+def mark_failed(db_path: str, event_id: str) -> None:
+    """Marks a message as failed. It doesn't record why."""
     with db.cursor(db_path) as cur:
         cur.execute(
             "UPDATE webhook_events SET status = 'failed', "

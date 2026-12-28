@@ -59,7 +59,7 @@ class TestPersonMapping(unittest.TestCase):
         """After two rows are merged, the old ID should find the row we kept."""
         person_mapping.create_person(self.db_path, "person_old", ashby_candidate_id="cand_old")
         person_mapping.create_person(self.db_path, "person_new", ashby_candidate_id="cand_new")
-        person_mapping.merge(self.db_path, "person_old", "person_new", reason="duplicate application")
+        person_mapping.merge(self.db_path, "person_old", "person_new")
 
         # A lookup by the OLD candidate ID should still resolve — to the
         # surviving record, not the merged-away one.
@@ -72,7 +72,7 @@ class TestPersonMapping(unittest.TestCase):
         """Merging a row into itself would send every search round in a circle, so it should be refused."""
         person_mapping.create_person(self.db_path, "person_x")
         with self.assertRaises(ValueError):
-            person_mapping.merge(self.db_path, "person_x", "person_x", reason="bug")
+            person_mapping.merge(self.db_path, "person_x", "person_x")
 
 
 if __name__ == "__main__":

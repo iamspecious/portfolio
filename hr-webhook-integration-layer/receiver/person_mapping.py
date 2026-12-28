@@ -16,14 +16,6 @@ the one we're keeping. Every search here follows that pointer for you.
 
 from receiver import db
 
-# The IDs you can search by. Nothing uses this list. The function below has its own.
-LOOKUP_COLUMNS = {
-    "hibob_employee_id": "hibob_employee_id",
-    "ashby_candidate_id": "ashby_candidate_id",
-    "ashby_application_id": "ashby_application_id",
-    "remote_employment_id": "remote_employment_id",
-}
-
 
 def find_canonical_id(db_path: str, *, hibob_employee_id=None, ashby_candidate_id=None,
                        ashby_application_id=None, remote_employment_id=None) -> str | None:
@@ -102,10 +94,10 @@ def update_person(db_path: str, canonical_id: str, **fields) -> None:
         )
 
 
-def merge(db_path: str, losing_canonical_id: str, winning_canonical_id: str, reason: str) -> None:
+def merge(db_path: str, losing_canonical_id: str, winning_canonical_id: str) -> None:
     """
     Marks one row as merged into another. Nothing is deleted, so an old ID still finds the right
-    person. "reason" isn't saved anywhere yet.
+    person.
     """
     if losing_canonical_id == winning_canonical_id:
         raise ValueError("Cannot merge a canonical_id into itself.")
