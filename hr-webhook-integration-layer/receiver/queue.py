@@ -12,12 +12,12 @@ the list yet. That's the next piece to build (see the README).
 It checks for repeats in two ways:
   1. The same ID twice means it's the same message, sent again. We ignore it.
   2. A different ID but the same "fan_out_key" means it's about the same thing. For Ashby
-     that key is the job application's ID. We store all of them, for the record, but only the
-     first is marked to be dealt with.
+     that key is the job application's ID, and only messages about a hire have one (see
+     simulators/ashby_payloads.py). We store all of them, for the record, but only the first
+     is marked to be dealt with.
 
-Known problems, in HOUSE_RULE_PROGRESS.md in the main folder: messages that arrive at the very
-same moment can slip past the check. And any earlier message about an application makes us skip
-the hire itself.
+Known problem, in HOUSE_RULE_PROGRESS.md in the main folder: messages that arrive at the very
+same moment can slip past the check.
 """
 
 from receiver import db

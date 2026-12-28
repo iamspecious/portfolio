@@ -65,6 +65,31 @@ class TestQueueDedupe(unittest.TestCase):
             cur.execute("SELECT COUNT(*) as n FROM webhook_events WHERE status = 'queued'")
             self.assertEqual(cur.fetchone()["n"], 1)
 
+    def _receive(self, event):
+        """Puts one Ashby message in the queue the way app.py does, and gives back what happened."""
+        return queue.enqueue(
+            self.db_path, ashby_payloads.extract_event_id(event), "ashby", event["action"], "{}",
+            fan_out_key=ashby_payloads.extract_fan_out_key(event),
+        )
+
+    def test_earlier_message_does_not_hide_the_hire(self):
+        """
+        Someone moves to the interview stage, and is hired weeks later. The hire must still be dealt with, and
+        only once. This went wrong at first: the interview message made us skip the hire.
+        """
+        interview = ashby_payloads.interview_stage_change()
+        self.assertEqual(self._receive(interview), "queued")
+        queue.mark_processed(self.db_path, ashby_payloads.extract_event_id(interview))
+
+        results = [self._receive(event) for event in ashby_payloads.candidate_hire_fan_out()]
+        self.assertEqual(results, ["queued", "fan_out_skip", "fan_out_skip"])
+
+    def test_hire_messages_can_arrive_in_any_order(self):
+        """Messages don't always arrive in the order they were sent. One hire should still count once."""
+        self._receive(ashby_payloads.interview_stage_change())
+        results = [self._receive(event) for event in reversed(ashby_payloads.candidate_hire_fan_out())]
+        self.assertEqual(results, ["queued", "fan_out_skip", "fan_out_skip"])
+
     def test_different_fan_out_keys_both_queue(self):
         """Two different people hired should both be dealt with."""
         r1 = queue.enqueue(self.db_path, "evt_a", "ashby", "candidateHire", "{}", fan_out_key="app_1")

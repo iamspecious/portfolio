@@ -17,7 +17,7 @@ Nowhere in this project is a simulated call presented as a live one. If you're r
 ## What it does
 
 - **Verifies three different webhook signature schemes correctly, separately.** Remote (HMAC-SHA256, hex, over `raw_body + ":" + timestamp`), Ashby (HMAC-SHA256, hex, `sha256=` prefix, over raw bytes), HiBob (HMAC-SHA512, base64). No shared "generic HMAC verifier" — see `receiver/signatures.py`'s docstring for why that abstraction was tried and reverted.
-- **Dedupes by event ID, and separately, by fan-out.** A durable SQLite queue means a literal redelivery is a no-op. A second layer handles Ashby's `candidateHire` also firing `applicationUpdate` and `candidateStageChange` for the same hire — three event IDs, one `applicationId`, one downstream run.
+- **Dedupes by event ID, and separately, by fan-out.** A durable SQLite queue means a literal redelivery is a no-op. A second layer handles Ashby's `candidateHire` also firing `applicationUpdate` and `candidateStageChange` for the same hire — three event IDs, one `applicationId`, one downstream run. Earlier messages about the same application, such as a move to interview, are kept separate.
 - **Resolves identity through one table, never by email.** `receiver/person_mapping.py` — canonical ID, one row per human, every platform ID hangs off it, with a `merged_into` chain for the case where two records turn out to be the same person.
 - **Talks to each platform through a wrapper that encodes what actually breaks integrations.** Ashby's `success: false`-inside-a-200. HiBob's WAF lockout on retried auth errors. Remote's per-company (not per-token) rate limit.
 - **Runs one real end-to-end flow.** Simulated hire → fetch Remote's live country JSON schema → validate → create the employment in the sandbox. Dry-run by default; an idempotency key derived from `(event_id, target_system, operation)` stops a crashed-and-retried flow from creating the same employment twice.
@@ -35,7 +35,7 @@ Nowhere in this project is a simulated call presented as a live one. If you're r
 
 **The failure-philosophy demo does something real.** It doesn't just print a table — it starts an actual local HTTP server, sends it real requests, and shows the real 500 that comes back, before explaining what each platform's real infrastructure does with that response. The distinction between what was just observed and what's documented from public sources is printed inline, not buried in a comment.
 
-**16 unit tests, stdlib only.** Signature verification (valid, tampered, missing-header cases for all three platforms), queue dedup (exact redelivery, fan-out collapse, independent events), and person-mapping (creation, lookup by any platform ID, merge-chain resolution). `python -m unittest discover -s tests` — no install step.
+**18 unit tests, stdlib only.** Signature verification (valid, tampered, missing-header cases for all three platforms), queue dedup (exact redelivery, fan-out collapse, independent events), and person-mapping (creation, lookup by any platform ID, merge-chain resolution). `python -m unittest discover -s tests` — no install step.
 
 ---
 
@@ -70,7 +70,7 @@ Nowhere in this project is a simulated call presented as a live one. If you're r
 cd hr-webhook-integration-layer
 cp .env.example .env   # fill in what you have; every var is documented inline
 
-python3 -m unittest discover -s tests -v      # 16 tests, stdlib only
+python3 -m unittest discover -s tests -v      # 18 tests, stdlib only
 python3 -m receiver.failure_demo               # the centerpiece — run this first
 python3 -m receiver.app                         # starts the receiver on :8787
 ```

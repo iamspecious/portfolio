@@ -90,9 +90,38 @@ def candidate_hire_fan_out(application_id: str = "app_9f2a1c7e4b3d",
     return [stage_change, application_update, candidate_hire]
 
 
+def interview_stage_change(application_id: str = "app_9f2a1c7e4b3d",
+                           candidate_id: str = "cand_5b7e21a0f114") -> dict:
+    """
+    The same person, weeks before they're hired: moved to the interview stage. It carries the same application
+    ID as the hire will, which is what used to confuse us.
+    """
+    return {
+        "action": "candidateStageChange",
+        "webhookId": "wh_" + uuid.uuid4().hex[:12],
+        "createdAt": _now_iso(),
+        "data": {
+            "application": {"id": application_id, "candidate": {"id": candidate_id}, "status": "Active"},
+            "candidate": {"id": candidate_id, "name": "Jordan Ellery"},
+            "previousStage": {"title": "Application Review"},
+            "newStage": {"title": "Interview"},
+        },
+    }
+
+
 def extract_fan_out_key(event: dict) -> str | None:
-    """Finds the application ID, the one thing all three messages share. Gives back None if there isn't one."""
-    return event.get("data", {}).get("application", {}).get("id")
+    """
+    Finds the application ID, the one thing a hire's three messages share. Gives back None if this message isn't
+    about a hire, so it's treated as separate from the rest.
+
+    What tripped us up: this used to give back the ID for every message. An application lasts for weeks, so
+    "moved to interview" and "hired" looked like the same news, and the hire was skipped. All three messages about
+    a hire say the application's status is "Hired". Earlier ones don't.
+    """
+    application = event.get("data", {}).get("application", {})
+    if application.get("status") != "Hired":
+        return None
+    return application.get("id")
 
 
 def extract_event_id(event: dict) -> str:

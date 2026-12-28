@@ -110,7 +110,7 @@ Before any changes, this was the result, and it still is after Phase 3:
 
 - `python3 tools/audit.py`: 0 fails, 83 warnings. It reads every table in `README.md` as the project list, so use plain lists there for anything else.
 - `python3 tools/devlogs.py --check`: clean
-- HR tests, run from `hr-webhook-integration-layer/` with `python3 -m unittest discover -s tests`: 16 pass
+- HR tests, run from `hr-webhook-integration-layer/` with `python3 -m unittest discover -s tests`: 18 pass (16 before two were added in bug 13)
 - `python3 tools/build-playbooks.py`: rebuilds all seven pages with no changes in git
 - `morning_priority.py`: matches its sample output
 - `node tools/smoke-test.js`: 3 or 4 fails, all from bug 8 below. The number changes a little with timing.
@@ -133,7 +133,7 @@ Not fixed in Phase 3. "Tested" means seen happening.
 10. **The HR write-ups claim more than the code does.** The dev log says `next_queued()` is tested. The dev log and README say the demos call the hire flow. The README says the Ashby and HiBob clients are unit-tested. No test or demo in the repo does any of these.
 11. **Claude prices in five AI tools need checking.** Haiku is set to $0.80 and $4.00 per million tokens. I think that's an older model's price but haven't confirmed it.
 12. **Stray quote mark** in the drafted reply panel of `creator-tool.html`. Browsers ignore it.
-13. **HR receiver can skip a real hire.** It treats every Ashby message about one job application as the same event, however far apart. So if "moved to interview" arrives first, the "hired" message weeks later is skipped. Tested. This is the most serious HR bug.
+13. **Fixed. HR receiver could skip a real hire.** It treated every Ashby message about one job application as the same event, however far apart. So if "moved to interview" arrives first, the "hired" message weeks later is skipped. Tested. Now only messages about a hire are grouped. Not checked against a real Ashby account, because there isn't one to use.
 14. **HR project: `DRY_RUN=False` turns the dry run off.** The note in `.env.example` said the opposite, that only lowercase "false" would. Tested. The note is corrected. Decide whether the code should be stricter.
 15. **HR project never reads `.env`.** The README says to copy and fill it in, but nothing loads it. `.env.example` now shows a command that does.
 16. **HR n8n flowcharts call addresses that don't exist.** They use `/internal/hire-flow` and `/internal/person-mapping/upsert`. The receiver only has the three `/webhooks/` ones.
