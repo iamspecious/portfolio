@@ -471,6 +471,7 @@ def place_diagrams(body, folder):
     normal picture that means black, which disappears on our dark page. Inside
     the page itself, they pick up the page's light text colour.
     """
+    # Swaps one picture for its drawing. re.sub, below, calls this once for each picture it finds.
     def place_one_diagram(match):
         file_name = html.unescape(match.group(1))
         spoken_description = match.group(2)

@@ -104,6 +104,7 @@ class TestQueueDedupe(unittest.TestCase):
             starting_line = threading.Barrier(len(events))
             results = []
 
+            # Waits on the starting line, then puts its message in the queue.
             def receive_with_the_others(event):
                 starting_line.wait()
                 results.append(self._receive(event))

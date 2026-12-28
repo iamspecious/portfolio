@@ -25,6 +25,8 @@ from receiver.platforms.remote_client import RemoteClient
 class SchemaValidationError(Exception):
     """Raised when the person's details don't fit what Remote asks for."""
 
+    # Keeps the details, so whoever catches this error can see what went wrong. "super().__init__"
+    # sets the message people see.
     def __init__(self, errors):
         self.errors = errors
         super().__init__(f"Payload failed schema validation: {errors}")

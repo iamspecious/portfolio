@@ -24,6 +24,8 @@ from receiver.config import Config
 class AshbyAPIError(Exception):
     """Raised when Ashby says no, in either of its two ways."""
 
+    # Keeps the details, so whoever catches this error can see what went wrong. "super().__init__"
+    # sets the message people see.
     def __init__(self, status, errors):
         self.status = status
         self.errors = errors
@@ -40,6 +42,7 @@ class AshbyAuthError(Exception):
 class AshbyClient:
     """Holds our settings and sends requests to Ashby."""
 
+    # "__init__" runs when one of these is made. This one keeps hold of our settings.
     def __init__(self, config: Config):
         self.config = config
 

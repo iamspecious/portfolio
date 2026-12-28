@@ -429,6 +429,8 @@ const DEFAULTS = {
 const STORE_KEY = "lbs-thumb-2-look";
 let look = loadLook();
 
+// Gets the saved look, or the starting one if nothing is saved. Saved settings are text, so
+// JSON.parse turns them back into something the code can use.
 function loadLook() {
   try {
     const saved = JSON.parse(localStorage.getItem(STORE_KEY) || "{}");
@@ -1078,6 +1080,7 @@ function setBackground(img) {
   };
   redraw();
 }
+// The cut-out character. "Remove" empties the place again and redraws.
 function setCharacter(img) {
   charImg = img;
   bgCache.key = "";  // the image sliders now move the character, so the background pan resets
@@ -1090,6 +1093,7 @@ function setCharacter(img) {
   redraw();
 }
 document.getElementById("bgFile").addEventListener("change", e => readImage(e.target.files[0], setBackground));
+// The second picture, for split view.
 function setBackground2(img) {
   bg2Img = img;
   bgCache.key = "";

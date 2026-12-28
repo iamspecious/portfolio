@@ -30,6 +30,8 @@ from receiver.config import Config
 class RemoteAPIError(Exception):
     """Raised when Remote reports a problem."""
 
+    # Keeps the details, so whoever catches this error can see what went wrong. "super().__init__"
+    # sets the message people see.
     def __init__(self, status, body):
         self.status = status
         self.body = body
@@ -39,6 +41,8 @@ class RemoteAPIError(Exception):
 class RemoteClient:
     """Holds our settings and login pass, and sends requests to Remote."""
 
+    # "__init__" runs when one of these is made. This one keeps hold of our settings.
+    # We don't have a login pass yet, so that starts empty.
     def __init__(self, config: Config):
         self.config = config
         self._token = None

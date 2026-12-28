@@ -59,6 +59,7 @@ def fail(section, msg):
     fails.append((section, msg))
 
 
+# Adds a warning: something worth a look, but not broken.
 def warn(section, msg):
     warns.append((section, msg))
 

@@ -672,6 +672,7 @@
   // reduce movement, it jumps there instead of gliding.
   function doDeepLink(tabId, anchor) {
     var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    // Puts the spot in the address bar, then scrolls to it.
     function scrollToAnchor() {
       if (!anchor) return;
       history.replaceState(null, '', anchor);

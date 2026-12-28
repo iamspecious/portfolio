@@ -574,6 +574,7 @@
         el.className = `url-status ${state}`;
     }
 
+    // Clears those words again.
     function resetUrlStatus() {
         const el = document.getElementById('videoUrlStatus');
         if (el) { el.textContent = ''; el.className = 'url-status'; }

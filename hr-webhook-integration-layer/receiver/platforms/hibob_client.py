@@ -27,6 +27,8 @@ from receiver.config import Config
 class HiBobAPIError(Exception):
     """Raised when HiBob reports any other problem."""
 
+    # Keeps the details, so whoever catches this error can see what went wrong. "super().__init__"
+    # sets the message people see.
     def __init__(self, status, body):
         self.status = status
         self.body = body
@@ -45,6 +47,7 @@ class HiBobClient:
 
     BASE_URL = "https://api.hibob.com/v1"
 
+    # "__init__" runs when one of these is made. This one keeps hold of our settings.
     def __init__(self, config: Config):
         self.config = config
 

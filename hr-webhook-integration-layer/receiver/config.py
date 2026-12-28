@@ -32,6 +32,7 @@ def _env(name, default=None, required=False):
 class Config:
     """Holds every setting, ready to use."""
 
+    # "__init__" runs once, when the program asks for its settings. It reads and checks them all.
     def __init__(self):
         # ---- Remote: the one we really connect to ----
         # Anything other than the two known words stops the program. A typo shouldn't be able

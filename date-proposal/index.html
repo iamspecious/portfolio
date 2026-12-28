@@ -1032,6 +1032,7 @@
             else vanishNoBtn();
         }
 
+        // Fades the No button away, then takes it off the page. The message changes too, as the joke.
         function vanishNoBtn() {
             noBtn.style.opacity = '0';
             noBtn.disabled = true;
@@ -1143,6 +1144,8 @@
             ).join('');
         }
 
+        // Remembers the food, lights up its card, then moves on. It also puts their first name in this
+        // heading and the next one.
         function selectCuisine(id) {
             state.cuisine = cuisines.find(c => c.id === id);
             const fn = state.name.split(' ')[0];
@@ -1153,6 +1156,8 @@
             setTimeout(() => goToStep('vibe'), 340);
         }
 
+        // Draws the cards for what kind of meal it is. "map" makes one card for each choice, and "join"
+        // sticks them together.
         function buildVibeGrid() {
             document.getElementById('vibeGrid').innerHTML = vibes.map(v =>
                 `<div class="option-card" onclick="selectVibe('${v.id}')">
@@ -1162,6 +1167,7 @@
             ).join('');
         }
 
+        // Remembers the kind of meal, lights up its card, then moves on to the restaurants.
         function selectVibe(id) {
             state.vibe = vibes.find(v => v.id === id);
             document.querySelectorAll('#vibeGrid .option-card').forEach((el, i) =>
@@ -1173,6 +1179,7 @@
         // Coffee style grid
         // ═══════════════════════════════════════
 
+        // Draws the coffee cards. These have an extra line describing each one.
         function buildCoffeeStyleGrid() {
             document.getElementById('coffeeStyleGrid').innerHTML = coffeeStyles.map(s =>
                 `<div class="option-card" onclick="selectCoffeeStyle('${s.id}')">
@@ -1183,6 +1190,7 @@
             ).join('');
         }
 
+        // Remembers the kind of coffee place, lights up its card, then moves on to the cafés.
         function selectCoffeeStyle(id) {
             state.coffeeStyle = coffeeStyles.find(s => s.id === id);
             document.querySelectorAll('#coffeeStyleGrid .option-card').forEach((el, i) =>
@@ -1194,6 +1202,7 @@
         // Activity category grid
         // ═══════════════════════════════════════
 
+        // Draws the cards for kinds of activity, such as sport or music.
         function buildActivityCatGrid() {
             document.getElementById('activityCatGrid').innerHTML = activityCats.map(c =>
                 `<div class="option-card" onclick="selectActivityCat('${c.id}')">
@@ -1204,6 +1213,7 @@
             ).join('');
         }
 
+        // Remembers the kind of activity, lights up its card, then moves on to the events.
         function selectActivityCat(id) {
             state.activityCat = activityCats.find(c => c.id === id);
             document.querySelectorAll('#activityCatGrid .option-card').forEach((el, i) =>
@@ -1215,6 +1225,7 @@
         // Cinema genre grid
         // ═══════════════════════════════════════
 
+        // Draws the cards for kinds of film.
         function buildGenreGrid() {
             document.getElementById('genreGrid').innerHTML = genres.map(g =>
                 `<div class="option-card" onclick="selectGenre('${g.id}')">
@@ -1224,6 +1235,7 @@
             ).join('');
         }
 
+        // Remembers the kind of film, lights up its card, then moves on to the films.
         function selectGenre(id) {
             state.genre = genres.find(g => g.id === id);
             document.querySelectorAll('#genreGrid .option-card').forEach((el, i) =>
@@ -1283,6 +1295,7 @@
             subline.textContent = list.doneText;
         }
 
+        // Restaurants. The search uses the food they picked and the price range.
         function loadFoodVenues() {
             loadList({
                 gridId: 'foodVenueGrid',
@@ -1302,6 +1315,7 @@
             });
         }
 
+        // Cafés. There's no price range here, so it sends "null", which means "nothing".
         function loadCoffeeVenues() {
             loadList({
                 gridId: 'coffeeVenueGrid',
@@ -1321,6 +1335,7 @@
             });
         }
 
+        // Events. These come from Eventbrite, so they need a different key.
         function loadEvents() {
             loadList({
                 gridId: 'eventGrid',
@@ -1340,6 +1355,7 @@
             });
         }
 
+        // Films. The line under the title doesn't change while it searches.
         function loadFilms() {
             loadList({
                 gridId: 'filmGrid',
@@ -1457,6 +1473,7 @@
             grid._data = list;
         }
 
+        // Remembers the event, lights up its card and shows the button at the bottom.
         function selectEvent(id) {
             const grid = document.getElementById('eventGrid');
             state.event = grid._data.find(e => e.id === id) || null;
@@ -1515,6 +1532,7 @@
             grid._data = list;
         }
 
+        // Remembers the film, lights up its card and shows the button at the bottom.
         function selectFilm(id) {
             const grid = document.getElementById('filmGrid');
             state.film = grid._data.find(f => f.id === id) || null;
@@ -1553,10 +1571,12 @@
             }
         }
 
+        // Makes one small button for a time, such as 19:00.
         function timeChip(t) {
             return `<button class="time-chip" onclick="selectTime('${t}')">${t}</button>`;
         }
 
+        // Remembers the time and lights up its button.
         function selectTime(t) {
             state.time = t;
             document.querySelectorAll('.time-chip').forEach(el =>
@@ -1564,6 +1584,7 @@
             checkDateReady();
         }
 
+        // Remembers the day, whenever it's changed.
         function onDateChange() {
             state.date = document.getElementById('dateInput').value;
             checkDateReady();
@@ -1574,6 +1595,7 @@
             document.getElementById('dateNextBtn').disabled = !(state.date && state.time);
         }
 
+        // Moves on to the last step. It checks again first, in case something is missing.
         function onDateNext() {
             if (!state.date || !state.time) return;
             goToStep('confirm');
@@ -1814,8 +1836,10 @@
         // Utilities
         // ═══════════════════════════════════════
 
-        // Small helpers: 9 becomes 09, and a pause.
+        // Adds a zero in front of small numbers, so 9 becomes 09. Calendar files need two digits.
         function pad(n) { return String(n).padStart(2, '0'); }
+
+        // Waits a moment. It's given in thousandths of a second, so 1200 is just over one second.
         function delay(ms) { return new Promise(r => setTimeout(r, ms)); }
 
         // Makes text safe to put on the page. Without this, a "<" would be read as code.
