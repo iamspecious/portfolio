@@ -1,0 +1,58 @@
+# update-prices.yml: checks the Claude prices once a day.
+#
+# What it does: GitHub runs this file by itself, on one of its own computers. It
+# runs tools/update-prices.py. If a price has changed, it saves the new
+# claude-prices.json to the live site.
+#
+# Why it exists: so nobody has to remember to check. The prices were typed in by
+# hand before, and went out of date.
+#
+# What it connects to: tools/update-prices.py, claude-prices.json, and the AI tools
+# that read that file.
+#
+# If the script can't read the price page, the run fails and changes nothing.
+# GitHub emails you when that happens, unless you've turned those emails off.
+name: Update Claude prices
+
+# When to run. "cron" is a way of writing times: minute, hour, then "*" for every
+# day, month and weekday. So this is 04:23 each day, in UTC. An odd minute is less
+# busy than the exact hour. "workflow_dispatch" adds a "Run workflow" button on
+# GitHub.
+on:
+  schedule:
+    - cron: '23 4 * * *'
+  workflow_dispatch:
+
+# What it's allowed to do: save files to this repo, and ask for the site to be
+# rebuilt. Nothing else.
+permissions:
+  contents: write
+  pages: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      # Get a copy of the repo to work on. This is GitHub's own ready-made step.
+      - uses: actions/checkout@v7
+
+      - name: Check the prices
+        run: python3 tools/update-prices.py
+
+      # "git diff --quiet" asks if the file is different. If it's the same, we stop.
+      #
+      # The last line is easy to miss: GitHub doesn't rebuild the site when one of
+      # these jobs saves a file, so we have to ask it to. "GH_TOKEN" is a pass that
+      # GitHub makes for this run only.
+      - name: Save them if they've changed
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if git diff --quiet claude-prices.json; then
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Update Claude prices" claude-prices.json
+          git push
+          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"
