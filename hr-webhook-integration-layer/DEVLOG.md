@@ -4,6 +4,25 @@ Written as decisions happen, not reconstructed after the fact.
 
 ---
 
+## Entry 013 — I claimed more than I'd built
+
+**Date:** 28 December 2026
+**Status:** Issue, Fixed
+
+The write-ups said the Ashby and HiBob wrappers, the code that talks to each platform, were tested. They weren't. I've added 16 tests, and they cover those 2, Remote's wrapper and the steps that set up a new hire. They use made-up answers, so they don't prove the real platforms behave that way. I'd also called the Remote calls live, but I have no recorded run with a real login. The demo's requests were described as signed, and they aren't. The flowcharts for n8n, a tool for joining steps together, are now called a sketch. One gap is still open. If the program crashes right after Remote creates an employment record, a second try would make a duplicate.
+
+<details>
+<summary>Show 12 older entries</summary>
+
+## Entry 012 — A blank secret let fake messages in
+
+**Date:** 28 December 2026
+**Status:** Issue, Fixed
+
+Each HR platform signs its messages with a secret only the 2 of us know, so I can tell a real one from a fake. If I never set the secret, the receiver crashed. If I left it blank, as the example settings file does, a fake message passed as real, because anyone can sign with a blank secret. The receiver now refuses that platform's messages until the secret is set, and it says at startup which secrets are missing. The README also said to put settings in a file called `.env`, and nothing read it. Now the receiver does.
+
+---
+
 ## Entry 011 — Known faults, and 2 things this log got wrong
 
 **Date:** 28 December 2026
@@ -11,8 +30,7 @@ Written as decisions happen, not reconstructed after the fact.
 
 The receiver crashes if a webhook secret isn't set, nothing loads the `.env` file, and the n8n workflows call 2 addresses the receiver doesn't have. `DRY_RUN=False` with a capital F also turns the dry run off, and I haven't decided if it should. None of that is fixed. The "what's still not built" entry also got 2 things wrong. It says `next_queued()`, which picks the next message to deal with, is tested, and it isn't. It also says the demos call the hire flow, the code that sets the person up in Remote, and none of them do.
 
-<details>
-<summary>Show 10 older entries</summary>
+---
 
 ## Entry 010 — 3 messages at once could count as 3 hires
 

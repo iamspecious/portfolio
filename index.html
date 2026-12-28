@@ -2405,7 +2405,7 @@
                         <h3>HR Webhook Integration Layer <span class="badge bg-success" style="font-size:0.65rem; vertical-align: middle;">Complete</span></h3>
                         <p><strong>August 2026</strong></p>
                         <p>A webhook receiver and integration layer across three HR platforms — HiBob, Ashby, and Remote — built around one fact: the three platforms disagree about what a failed delivery means. Send each of them the same HTTP 500 and Remote marks the event delivered and quietly drops it, Ashby disables the whole webhook subscription, and HiBob retries for three days and emails an admin. A receiver built against any one of those models is wrong for the other two.</p>
-                        <p style="margin-top: 10px;">Only Remote has a public sandbox, so it's the only platform this project actually calls — OAuth2 auth, a live country-schema fetch, and a dry-run-gated employment creation against <code>gateway.remote-sandbox.com</code>. HiBob and Ashby have no sandbox at all; their wrappers are real, tested code exercised against payloads built from each platform's own published documentation, never presented as live calls. That split is stated everywhere in this project that could otherwise blur it.</p>
+                        <p style="margin-top: 10px;">Only Remote has a public sandbox, a practice system for outside developers. The code for it logs in, fetches the list of details a country needs, and creates an employment. A dry run is on by default, so it shows what it would send and stops there. The real calls need a sandbox login, and I haven't recorded a run with one yet. The HiBob and Ashby wrappers, the code that talks to each platform, are written from the public docs. All 3 wrappers are tested with made-up answers.</p>
 
                         <div class="layer-grid">
                             <div class="layer-card">
@@ -2425,9 +2425,9 @@
                             <ul>
                                 <li><strong>The Ashby fan-out is handled and tested, not just described</strong> — <code>candidateHire</code> also fires <code>applicationUpdate</code> and <code>candidateStageChange</code> for the same hire. A unit test sends all three real event shapes through the actual queue and asserts exactly one comes out ready to process; the other two are recorded for audit, not dropped.</li>
                                 <li><strong>Ashby's <code>success: false</code>-inside-a-200 is checked on every single call</strong> — Ashby can return HTTP 200 with a failure body. The wrapper's request method checks the body unconditionally, because there was no way to know in advance which endpoint would be the exception.</li>
-                                <li><strong>The failure-philosophy demo does something real</strong> — it starts an actual local server, sends it real signed requests per platform, and shows the real HTTP 500 that comes back, before explaining — clearly labelled OBSERVED vs. DOCUMENTED — what each platform's real infrastructure does next.</li>
-                                <li><strong>Identity resolution goes through one table, never by email</strong> — canonical ID, every platform ID hanging off it, with a <code>merged_into</code> chain for the case where two records turn out to be the same person. Emails change; the canonical ID doesn't.</li>
-                                <li><strong>19 unit tests, standard library only</strong> — signature verification, queue dedup, and person-mapping lookups including the merge-chain case. <code>python -m unittest discover -s tests</code>, no install step, matches the "no external dependencies" choice already made elsewhere in this portfolio.</li>
+                                <li><strong>The failure-philosophy demo sends actual requests</strong> — it starts a local server, sends it 1 unsigned message for each platform, and shows the HTTP 500 that comes back, before explaining — clearly labelled OBSERVED vs. DOCUMENTED — what each platform's real infrastructure does next.</li>
+                                <li><strong>One table for identity, never matched by email</strong> — tested, though the receiver doesn't use it yet. Canonical ID, every platform ID hanging off it, with a <code>merged_into</code> chain for the case where two records turn out to be the same person. Emails change; the canonical ID doesn't.</li>
+                                <li><strong>35 unit tests, standard library only</strong> — signature checks, queue dedup, person-mapping lookups, settings, the 3 platform wrappers and the hire flow. <code>python -m unittest discover -s tests</code>, no install step, matches the "no external dependencies" choice already made elsewhere in this portfolio.</li>
                             </ul>
                         </div>
 
@@ -2435,7 +2435,7 @@
                             <strong>Constraints</strong>
                             <ul>
                                 <li><strong>HiBob's exact WAF lockout number is asserted, not verified</strong> — the specific threshold comes from the project brief, not from HiBob's public docs, which don't publish it. Said plainly in <code>RESEARCH.md</code> rather than presented as confirmed.</li>
-                                <li><strong>The n8n workflow JSON is committed, not continuously run</strong> — real, importable workflow definitions describing the intended orchestration (the receiver as trust boundary, n8n downstream of an already-verified event), but not executed against a live n8n instance as part of this repo. The logic that needed to be provably correct is implemented and tested in Python instead.</li>
+                                <li><strong>The n8n workflows are a sketch</strong> — they show how the pieces are meant to connect. They call 2 addresses the receiver doesn't have, and nothing passes messages to them. The README lists what's missing.</li>
                                 <li><strong>The JSON Schema validator is a deliberate subset</strong> — checks required fields and top-level types, no <code>$ref</code>, no nested composition. A full implementation is a solved problem; reimplementing it badly would be worse than reimplementing a known-partial version and saying so.</li>
                                 <li><strong>No live demo for Ashby or HiBob, by design</strong> — neither offers a public sandbox, so there's nothing to point a browser at for either. Stated once in the README rather than left to be discovered.</li>
                             </ul>
@@ -2444,9 +2444,9 @@
                         <div class="roadmap">
                             <strong class="roadmap-heading">// roadmap</strong>
                             <ol>
-                                <li><strong>A queue worker</strong> — the queue's <code>next_queued()</code> is ready to be polled; there's no long-running process consuming it yet, only direct calls from the demos.</li>
+                                <li><strong>A queue worker</strong> — the queue's <code>next_queued()</code> hands over the next message, but nothing reads the queue yet, so nothing starts the hire flow.</li>
                                 <li><strong>The Remote pre-invite guard</strong> — check person-mapping status before attempting any post-creation update, rather than relying on Remote's error text to explain why a post-invite change was rejected.</li>
-                                <li><strong>Run the n8n workflows against a live local instance</strong> and record the actual execution, closing the gap named in Constraints.</li>
+                                <li><strong>Finish the n8n workflows</strong>, then run them and record it.</li>
                                 <li><strong>A <code>jsonschema</code>-backed validator</strong>, flagged rather than added quietly — it would be the first external dependency in the receiver.</li>
                             </ol>
                         </div>
@@ -2454,8 +2454,8 @@
                         <p style="margin-top: 10px;">
                             <span class="tech-tag">Python — standard library only</span>
                             <span class="tech-tag">SQLite</span>
-                            <span class="tech-tag">n8n (self-hosted, Docker)</span>
-                            <span class="tech-tag">Remote sandbox — live</span>
+                            <span class="tech-tag">n8n (workflow sketch)</span>
+                            <span class="tech-tag">Remote sandbox API</span>
                             <span class="tech-tag">HiBob / Ashby — documented-payload simulators</span>
                             <span class="tech-tag">ngrok (dev only)</span>
                         </p>
@@ -2468,17 +2468,35 @@
                             </div>
 
                             <div class="devlog-entry">
-                                <span class="timestamp"><time datetime="2026-12-28">28 Dec 2026</time> — known faults, and 2 things this log got wrong</span>
+                                <span class="timestamp"><time datetime="2026-12-28">28 Dec 2026</time> — I claimed more than I'd built</span>
                                 <p>
                                     <span class="tag tag-issue">Issue</span>
-                                    <span class="tag tag-note">Note</span>
-                                    The receiver crashes if a webhook secret isn't set, nothing loads the <code>.env</code> file, and the n8n workflows call 2 addresses the receiver doesn't have. <code>DRY_RUN=False</code> with a capital F also turns the dry run off, and I haven't decided if it should. None of that is fixed. The "what's still not built" entry in <code>DEVLOG.md</code> also got 2 things wrong. It says <code>next_queued()</code>, which picks the next message to deal with, is tested, and it isn't. It also says the demos call the hire flow, the code that sets the person up in Remote, and none of them do.
+                                    <span class="tag tag-done">Fixed</span>
+                                    The write-ups said the Ashby and HiBob wrappers, the code that talks to each platform, were tested. They weren't. I've added 16 tests, and they cover those 2, Remote's wrapper and the steps that set up a new hire. They use made-up answers, so they don't prove the real platforms behave that way. I'd also called the Remote calls live, but I have no recorded run with a real login. The demo's requests were described as signed, and they aren't. The flowcharts for n8n, a tool for joining steps together, are now called a sketch. One gap is still open. If the program crashes right after Remote creates an employment record, a second try would make a duplicate.
                                 </p>
                             </div>
 
-                            <button class="devlog-toggle" onclick="toggleDevlog(this)">+ show 10 older entries</button>
+                            <button class="devlog-toggle" onclick="toggleDevlog(this)">+ show 12 older entries</button>
 
                             <div class="devlog-overflow">
+                                <div class="devlog-entry">
+                                    <span class="timestamp"><time datetime="2026-12-28">28 Dec 2026</time> — a blank secret let fake messages in</span>
+                                    <p>
+                                        <span class="tag tag-issue">Issue</span>
+                                        <span class="tag tag-done">Fixed</span>
+                                        Each HR platform signs its messages with a secret only the 2 of us know, so I can tell a real one from a fake. If I never set the secret, the receiver crashed. If I left it blank, as the example settings file does, a fake message passed as real, because anyone can sign with a blank secret. The receiver now refuses that platform's messages until the secret is set, and it says at startup which secrets are missing. The README also said to put settings in a file called <code>.env</code>, and nothing read it. Now the receiver does.
+                                    </p>
+                                </div>
+
+                                <div class="devlog-entry">
+                                    <span class="timestamp"><time datetime="2026-12-28">28 Dec 2026</time> — known faults, and 2 things this log got wrong</span>
+                                    <p>
+                                        <span class="tag tag-issue">Issue</span>
+                                        <span class="tag tag-note">Note</span>
+                                        The receiver crashes if a webhook secret isn't set, nothing loads the <code>.env</code> file, and the n8n workflows call 2 addresses the receiver doesn't have. <code>DRY_RUN=False</code> with a capital F also turns the dry run off, and I haven't decided if it should. None of that is fixed. The "what's still not built" entry in <code>DEVLOG.md</code> also got 2 things wrong. It says <code>next_queued()</code>, which picks the next message to deal with, is tested, and it isn't. It also says the demos call the hire flow, the code that sets the person up in Remote, and none of them do.
+                                    </p>
+                                </div>
+
                                 <div class="devlog-entry">
                                     <span class="timestamp"><time datetime="2026-12-28">28 Dec 2026</time> — 3 messages at once could count as 3 hires</span>
                                     <p>

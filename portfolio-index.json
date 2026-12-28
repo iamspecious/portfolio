@@ -2479,7 +2479,7 @@
       "webhook-signature-verification",
       "api-debugging"
     ],
-    "summary": "A webhook receiver and integration layer across HiBob, Ashby, and Remote, built around the fact that the three platforms disagree about what a failed delivery means. Real API calls against the Remote sandbox; documented-payload simulators for HiBob and Ashby, stated plainly throughout.",
+    "summary": "A webhook receiver and integration layer across HiBob, Ashby, and Remote, built around the fact that the three platforms disagree about what a failed delivery means. Written for Remote's sandbox, with documented-payload simulators for HiBob and Ashby.",
     "anchor": "#proj-hr-webhook-integration-layer",
     "relatedIds": [
       "role-fit-watcher",

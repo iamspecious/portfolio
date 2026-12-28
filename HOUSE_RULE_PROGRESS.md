@@ -111,7 +111,7 @@ Before any changes, this was the result, and it still is after Phase 3:
 
 - `python3 tools/audit.py`: 0 fails, 83 warnings. It reads every table in `README.md` as the project list, so use plain lists there for anything else.
 - `python3 tools/devlogs.py --check`: clean
-- HR tests, run from `hr-webhook-integration-layer/` with `python3 -m unittest discover -s tests`: 19 pass (16 before three were added for bugs 3 and 13)
+- HR tests, run from `hr-webhook-integration-layer/` with `python3 -m unittest discover -s tests`: 35 pass
 - `python3 tools/build-playbooks.py`: rebuilds all seven pages with no changes in git
 - `morning_priority.py`: matches its sample output, apart from the date at the top
 - `node tools/smoke-test.js`: 3 or 4 fails, all from bug 8 below. The number changes a little with timing.
@@ -125,19 +125,19 @@ Not fixed in Phase 3. "Tested" means seen happening.
 1. **Fixed, but not tried with a real key. FAQ Chatbot couldn't reach Claude from a browser.** `faq-chatbot.html` sent a header (a label on the request) ending in `-calls`. It should end in `-access`, as in `creator-tool.html`. Tested: Anthropic refuses the browser's permission check with the first and accepts the second.
 2. **Fixed. FAQ Chatbot's copy button never worked.** Quote marks around the answer cut the button's code short. The answer was also put into the page's code without being made safe. Now it never becomes code. Tested.
 3. **Fixed. HR receiver could process one hire more than once.** If Ashby's three messages arrived together, each could miss the others. Tested: 33 of 100 tries. Now each message waits its turn.
-4. **HR receiver crashes if a webhook secret isn't set.** It should refuse with a clear message. Tested.
+4. **Fixed. HR receiver crashed if a webhook secret wasn't set.** A blank secret was worse: a fake message got in, because anyone can sign with a blank one. Both are now refused, and the receiver lists the missing secrets when it starts. Tested on the running receiver.
 5. **Date proposal: broken calendar files for activities.** An event's time goes in a slot for whole-day dates, and sample events have no date at all. Tested. Cinema invites also start and end on the same day, which some calendars may reject.
 6. **Date proposal: "&" shows as `&amp;`** in one line after typing a place like "Brighton & Hove". Tested.
 7. **`morning_priority.py` only runs from its own folder.** Elsewhere it can't find `accounts.json`. Tested.
 8. **Smoke test: 4 fails on consulting cards near the bottom of the Projects tab.** The page can't scroll any further, so those cards can't reach the top. After a longer wait they're on screen. The test looks too early, so this is a test problem and not a site one. Which cards fail changes from run to run: `optimising-cs-operations`, `niche-market-web-dev-strategy` and `leadership-coaching-project` have all done it, on the live version too.
 9. **`tools/devlogs.py` silently deletes comments between entries.** Tested.
-10. **The HR write-ups claim more than the code does.** The dev log says `next_queued()` is tested. The dev log and README say the demos call the hire flow. The README says the Ashby and HiBob clients are unit-tested. No test or demo in the repo does any of these.
+10. **Fixed. The HR write-ups claimed more than the code did.** The README, `RESEARCH.md`, the project card and `portfolio-index.json` are corrected, and there are now tests for the parts that only claimed them. Older dev log entries are left as they were, with a new one that puts them right. What was wrong: the dev log says `next_queued()` is tested. The dev log and README say the demos call the hire flow. The README says the Ashby and HiBob clients are unit-tested. No test or demo did any of these. The write-ups also called the Remote calls live with no recorded run, called the demo's messages signed, and said to give n8n a public address, which would skip the signature check.
 11. **Fixed. Claude prices were typed in by hand and went out of date.** Five tools showed Haiku about 20% too cheap. Lore Checker's label said about $0.001 a check, when the shortest costs over $0.004. CSM Copilot said Sonnet costs 10 times as much as Haiku, when it's 3. All six now read `claude-prices.json`, and `tools/update-prices.py` keeps that right. Tested with new prices, broken pages and a missing file. The daily job in `.github/workflows/` can only be tested once it's on `main`.
 12. **Stray quote mark** in the drafted reply panel of `creator-tool.html`. Browsers ignore it.
 13. **Fixed. HR receiver could skip a real hire.** It treated every Ashby message about one job application as the same event, however far apart. So if "moved to interview" arrives first, the "hired" message weeks later is skipped. Tested. Now only messages about a hire are grouped. Not checked against a real Ashby account, because there isn't one to use.
 14. **HR project: `DRY_RUN=False` turns the dry run off.** The note in `.env.example` said the opposite, that only lowercase "false" would. Tested. The note is corrected. Decide whether the code should be stricter.
-15. **HR project never reads `.env`.** The README says to copy and fill it in, but nothing loads it. `.env.example` now shows a command that does.
-16. **HR n8n flowcharts call addresses that don't exist.** They use `/internal/hire-flow` and `/internal/person-mapping/upsert`. The receiver only has the three `/webhooks/` ones.
+15. **Fixed. HR project never read `.env`.** The README says to copy and fill it in, but nothing loaded it. Now `receiver/config.py` does. Tested.
+16. **HR n8n flowcharts call addresses that don't exist.** They use `/internal/hire-flow` and `/internal/person-mapping/upsert`. The receiver only has the three `/webhooks/` ones. Adding them wouldn't be enough: the README's Constraints list everything missing. The write-ups now call the flowcharts a sketch. **Waiting for Spec's laptop:** the hire flow can only be tried properly with a login for Remote's sandbox.
 17. **Fixed in Phase 4. Date proposal: an apostrophe broke two buttons.** With a place like "King's Cross", "Find showtimes" does nothing. Tested. "Get tickets" is built the same way.
 18. **Fixed. Date proposal settings said keys "never leave your device".** They're sent to the service each one belongs to.
 19. **Lore Checker marks the wrong link.** If the first link box is empty and the second is filled, the "ok" appears beside the empty one. Tested.
@@ -147,6 +147,8 @@ Not fixed in Phase 3. "Tested" means seen happening.
 23. **Cards the dark theme got wrong.** Seven on the Working with Spec tab stayed white. Fixed in Phase 4. Still open: it painted over the purple edge on three other kinds of card (`.about-card`, `.layer-card`, `.highlight-card`), which may not have been meant.
 24. **Leaving it, because the page is a proof of concept. Date proposal settings say "Set up before sharing the link".** The settings are only saved in your own browser, so someone you send the link to gets none of them: no name, message or keys.
 25. **Fixed. FAQ Chatbot's small print said "no data sent or stored externally".** The question and knowledge base are sent to Anthropic.
+
+26. **HR hire flow could create someone twice after a crash.** It notes that a hire is done after Remote answers. If it crashes between the two, a second try creates the person again. Found by reading the code. Nothing starts the hire flow yet, so it can't happen today.
 
 ## Could be simpler
 

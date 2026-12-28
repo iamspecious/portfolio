@@ -18,7 +18,7 @@ A separate note on scope: some of this project's design constraints (the exact H
 
 **The write window closes at invite.** An employment record is editable through the API only up to the point the invitation is sent to the employee. After that, the update endpoint stops accepting changes to core fields — because post-invite changes are treated as contract amendments the employee themselves has to agree to, not backend data cleanup. Practically: this project's hire flow validates against the live country schema and creates the employment *before* any invite step exists in the flow, and doesn't attempt to patch a record after the fact. A production version of this integration would need its own "have we already invited this person" check before ever calling update, because Remote's error on a post-invite update attempt won't explain the *reason*, just that it's rejected. ([developer.remote.com/docs/update-and-invite-employment](https://developer.remote.com/docs/update-and-invite-employment), [developer.remote.com/docs/creating-employees-with-remote-api](https://developer.remote.com/docs/creating-employees-with-remote-api))
 
-**Sandbox.** `gateway.remote-sandbox.com` is real, public, and what this project's live calls (schema fetch, employment creation) actually run against — see README's honesty note.
+**Sandbox.** `gateway.remote-sandbox.com` is real, public, and where this project's Remote calls (schema fetch, employment creation) are sent. They need a login, and there's no recorded run with one — see README's honesty note.
 
 ---
 
@@ -36,7 +36,7 @@ A separate note on scope: some of this project's design constraints (the exact H
 
 **Event fan-out.** A single hire produces at least three webhook deliveries: `candidateStageChange` (the move into the Hired stage), `applicationUpdate`, and `candidateHire` — each with a distinct `webhookId` but the same `data.application.id`. This is the case `receiver/queue.py`'s `fan_out_key` exists for.
 
-**No public sandbox.** Confirmed by the absence of one anywhere in Ashby's docs or developer portal, and by every third-party integration guide describing testing against a real (non-demo) Ashby org. This is the reason `ashby_client.py` is exercised against `simulators/ashby_payloads.py`, not a live account.
+**No public sandbox.** Confirmed by the absence of one anywhere in Ashby's docs or developer portal, and by every third-party integration guide describing testing against a real (non-demo) Ashby org. This is the reason `ashby_client.py` is tested with made-up answers, not a live account.
 
 ---
 
@@ -52,7 +52,7 @@ A separate note on scope: some of this project's design constraints (the exact H
 
 **The WAF lockout — asserted, not verified.** The project brief this was built from states: HiBob's WAF blocks the source IP for five minutes after 50+ 401/403 responses arrive from it within a ten-second window. I could not find that specific threshold published in HiBob's public developer docs — general rate-limiting and WAF behavior is documented, but not this exact number. I'm stating that plainly rather than presenting it as verified, because the whole point of this project is not doing that. What I *can* verify independently: any API sitting behind a WAF with auth-failure-based blocking will behave in roughly this shape, and the correct defensive response — never retry a 401/403, halt and surface it to a human — is correct regardless of whether the real threshold is 50-in-10-seconds or something else. `hibob_client.py` is written to that principle, not to the specific number.
 
-**No public sandbox.** Same situation as Ashby — no hosted demo environment for outside developers. `hibob_client.py` is exercised against `simulators/hibob_payloads.py`.
+**No public sandbox.** Same situation as Ashby — no hosted demo environment for outside developers. `hibob_client.py` is tested with made-up answers.
 
 ---
 
@@ -74,5 +74,5 @@ A receiver built and tested against any one of these — "of course it retries,"
 
 Stated once here in full, and repeated in short form everywhere it's relevant (README, code comments, DEVLOG):
 
-- **Remote** — real API calls against `gateway.remote-sandbox.com`: OAuth2 token fetch, country schema fetch, employment creation (dry-run gated). This is the one platform with a public sandbox, so it's the one this project actually calls.
-- **Ashby and HiBob** — no public sandbox exists for either. Every request-building and response-checking code path (`ashby_client.py`, `hibob_client.py`) is real and exercised against payloads shaped from each platform's own published documentation (`simulators/ashby_payloads.py`, `simulators/hibob_payloads.py`), not against a live account. Nowhere in this project does simulated output get presented as if it came from a real API call.
+- **Remote** — written to call `gateway.remote-sandbox.com`: OAuth2 token fetch, country schema fetch, employment creation (dry-run gated). It's the one platform with a public sandbox. The calls need a login, and there's no recorded run with one.
+- **Ashby and HiBob** — no public sandbox exists for either. Every request-building and response-checking code path (`ashby_client.py`, `hibob_client.py`) is written from each platform's public docs and tested with made-up answers, not against a live account. The example webhook messages (`simulators/ashby_payloads.py`, `simulators/hibob_payloads.py`) are shaped from those docs too. Nowhere in this project does simulated output get presented as if it came from a real API call.
