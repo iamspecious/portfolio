@@ -4,6 +4,34 @@ Written as decisions happen, not reconstructed after the fact.
 
 ---
 
+## Entry 011 — Known faults, and 2 things this log got wrong
+
+**Date:** 28 December 2026
+**Status:** Issue, Note
+
+The receiver crashes if a webhook secret isn't set, nothing loads the `.env` file, and the n8n workflows call 2 addresses the receiver doesn't have. `DRY_RUN=False` with a capital F also turns the dry run off, and I haven't decided if it should. None of that is fixed. The "what's still not built" entry also got 2 things wrong. It says `next_queued()`, which picks the next message to deal with, is tested, and it isn't. It also says the demos call the hire flow, the code that sets the person up in Remote, and none of them do.
+
+<details>
+<summary>Show 10 older entries</summary>
+
+## Entry 010 — 3 messages at once could count as 3 hires
+
+**Date:** 28 December 2026
+**Status:** Issue, Fixed
+
+If all 3 messages landed at the same moment, each one checked the queue before the others were in it. I sent 100 made-up hires to the running receiver that way, and 57 were queued more than once. Each message now locks the database before it checks, so they go one at a time. In the same run again, all 100 were queued once, and a new test sends all 3 together.
+
+---
+
+## Entry 009 — The queue could skip a real hire
+
+**Date:** 28 December 2026
+**Status:** Issue, Fixed
+
+One hire makes Ashby send 3 messages: a stage change, an application update and the hire itself. The queue groups them by application so the person is only set up once. But an application lasts for weeks. If "moved to interview" arrived first, the queue treated the hire as a repeat and skipped it. My test had only ever sent the 3 hire messages on their own, so it passed. Now only messages where the application says "Hired" are grouped, and there's a test with the interview message first.
+
+---
+
 ## Entry 008 — What's still not built
 
 **Date:** August 2026
@@ -17,8 +45,7 @@ A pre-invite guard for Remote's write-window close. The hire flow in this projec
 
 The n8n workflows are committed but not run against a live instance in this repo. They're real, importable workflow JSON describing the intended orchestration shape — the receiver as trust boundary, n8n downstream of an already-verified event — not something with a recorded live execution behind it yet. Said so directly in the README rather than letting committed JSON imply more than it's shown.
 
-<details>
-<summary>Show 7 older entries</summary>
+---
 
 ## Entry 007 — What the failure-philosophy demo can and can't show live
 

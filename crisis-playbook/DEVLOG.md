@@ -4,6 +4,16 @@
 
 ---
 
+## Entry 011: Build.py is gone
+
+**Date:** 26 December 2026
+**Status:** Done
+
+This page is now built by `tools/build-playbooks.py`, the same script as the People Practice Playbooks. It looks the same as before. The one-page version for printing, `one-page.html`, is still written by hand, so it needs checking whenever the playbook changes.
+
+<details>
+<summary>Show 10 older entries</summary>
+
 ## Entry 010: v1.0, moved onto the Playbooks series format
 
 **Date:** 12 November 2026
@@ -19,8 +29,7 @@ Kept two deliberate departures from the People Practice template rather than for
 
 Reused the same roundup of tags as before (`technical-writing`, `community`, `support-ops`); no new taxonomy terms needed.
 
-<details>
-<summary>Show 9 older entries</summary>
+---
 
 ## Entry 009: Deliberate exclusions
 

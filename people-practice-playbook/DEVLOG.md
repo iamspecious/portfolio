@@ -4,6 +4,16 @@
 
 ---
 
+## Entry 010: 1 build script for all 7 playbooks
+
+**Date:** 26 December 2026
+**Status:** Done
+
+Each playbook had its own `build.py`, and they were mostly copies, so a style fix had to be made 7 times. There's now one script, `tools/build-playbooks.py`, with a short block of settings for each playbook. All 7 pages look the same as before. The only differences are comments in the code. One thing I noticed and haven't fixed: quotes in Vols. 2 and 3 have no styling, so they read as ordinary text.
+
+<details>
+<summary>Show 9 older entries</summary>
+
 ## Entry 009: People Practice Playbook v0.2, job descriptions and ladders
 
 **Date:** 15 November 2026
@@ -39,8 +49,7 @@ Every source in the new part was opened and checked in an integrity audit before
 - Liu (2020): the abstract doesn't say what "stopped their search" means. Check the full text if a copy turns up.
 - Section 2's "How sure is this?" doesn't yet mention the evidence in the new part.
 
-<details>
-<summary>Show 8 older entries</summary>
+---
 
 ## Entry 008: People Practice Playbook v0.1.2, review schedule removed
 
@@ -66,6 +75,8 @@ The playbook promised a full review every six months. I don't want a fixed date 
 
 - Decide how playbooks get audited: an agent or bot that checks each playbook for new research, changed standards and dead links. Not for now.
 - Any open item from earlier entries that says "at the six-month review" now means "at the next review".
+
+---
 
 ## Entry 007: People Practice Playbook v0.1.1, link fixes
 

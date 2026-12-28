@@ -4,7 +4,7 @@ This file tracks the work of bringing the repo up to the house rule in [`CLAUDE.
 
 **Where we are:** Phase 4 is finished apart from item 12, the relay. It's waiting for Spec to be at a laptop. Items 3, 5 and 10 stay as they are. The rest are done. Most of the bugs below are still open.
 
-**Branch:** `claude/house-rule-plain-code`. Nothing goes to `main` until Spec says so.
+**Branch:** the work was done on `claude/house-rule-plain-code`. Spec said yes to putting it live on 28 December 2026, so it's now on `main`. The dev logs on each project card, and in each `DEVLOG.md`, say what changed.
 
 ## The phases
 
@@ -131,7 +131,7 @@ Not fixed in Phase 3. "Tested" means seen happening.
 8. **Smoke test: 4 fails on consulting cards near the bottom of the Projects tab.** The page can't scroll any further, so those cards can't reach the top. After a longer wait they're on screen. The test looks too early, so this is a test problem and not a site one. Which cards fail changes from run to run: `optimising-cs-operations`, `niche-market-web-dev-strategy` and `leadership-coaching-project` have all done it, on the live version too.
 9. **`tools/devlogs.py` silently deletes comments between entries.** Tested.
 10. **The HR write-ups claim more than the code does.** The dev log says `next_queued()` is tested. The dev log and README say the demos call the hire flow. The README says the Ashby and HiBob clients are unit-tested. No test or demo in the repo does any of these.
-11. **Claude prices in five AI tools need checking.** Haiku is set to $0.80 and $4.00 per million tokens. I think that's an older model's price but haven't confirmed it.
+11. **Five AI tools show Haiku about 20% too cheap.** Haiku 4.5 is set to $0.80 and $4.00 per million tokens. Checked: it's $1.00 and $5.00. The five are `debug-helper.html`, `error-interpreter.html`, `faq-chatbot.html`, `lore-checker.html` and `support-triage.html`.
 12. **Stray quote mark** in the drafted reply panel of `creator-tool.html`. Browsers ignore it.
 13. **Fixed. HR receiver could skip a real hire.** It treated every Ashby message about one job application as the same event, however far apart. So if "moved to interview" arrives first, the "hired" message weeks later is skipped. Tested. Now only messages about a hire are grouped. Not checked against a real Ashby account, because there isn't one to use.
 14. **HR project: `DRY_RUN=False` turns the dry run off.** The note in `.env.example` said the opposite, that only lowercase "false" would. Tested. The note is corrected. Decide whether the code should be stricter.

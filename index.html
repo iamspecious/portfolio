@@ -987,16 +987,24 @@
                             </div>
 
                             <div class="devlog-entry">
-                                <span class="timestamp"><time datetime="2026-11-15">15 Nov 2026</time></span>
+                                <span class="timestamp"><time datetime="2026-12-26">26 Dec 2026</time> — 1 build script for all 7 playbooks</span>
                                 <p>
                                     <span class="tag tag-done">Done</span>
-                                    v0.2: a reader asked how to make the case for a ladder when the job descriptions are already up to date. Section 2 now answers with an onion: the job description is the outer layer, and the behaviours, competencies and ladder sit underneath. Every new source was checked in an integrity audit before it went in.
+                                    Each playbook had its own <code>build.py</code>, and they were mostly copies, so a style fix had to be made 7 times. There's now one script, <code>tools/build-playbooks.py</code>, with a short block of settings for each playbook. All 7 pages look the same as before. The only differences are comments in the code. One thing I noticed and haven't fixed: quotes in Vols. 2 and 3 have no styling, so they read as ordinary text.
                                 </p>
                             </div>
 
-                            <button class="devlog-toggle" onclick="toggleDevlog(this)">+ show 4 older entries</button>
+                            <button class="devlog-toggle" onclick="toggleDevlog(this)">+ show 5 older entries</button>
 
                             <div class="devlog-overflow">
+                                <div class="devlog-entry">
+                                    <span class="timestamp"><time datetime="2026-11-15">15 Nov 2026</time></span>
+                                    <p>
+                                        <span class="tag tag-done">Done</span>
+                                        v0.2: a reader asked how to make the case for a ladder when the job descriptions are already up to date. Section 2 now answers with an onion: the job description is the outer layer, and the behaviours, competencies and ladder sit underneath. Every new source was checked in an integrity audit before it went in.
+                                    </p>
+                                </div>
+
                                 <div class="devlog-entry">
                                     <span class="timestamp"><time datetime="2026-11-06">6 Nov 2026</time></span>
                                     <p>
@@ -1480,16 +1488,24 @@
                             </div>
 
                             <div class="devlog-entry">
-                                <span class="timestamp"><time datetime="2026-11-12">12 Nov 2026</time></span>
+                                <span class="timestamp"><time datetime="2026-12-26">26 Dec 2026</time> — build.py is gone</span>
                                 <p>
                                     <span class="tag tag-done">Done</span>
-                                    v1.0. Replaced the standalone HTML build that had been live since September as "The Small Studio Crisis Playbook" with a markdown source and a build.py matching the People Practice Playbook series: stable section anchors, a licence box with a download link, and the full dev log kept in this directory's DEVLOG.md rather than fabricated into daily entries here. Dropped "Small Studio" from the title since the six incident classes cover a plain outage or a security incident as directly as a public pile-on, and the phrase was making people think it was narrower than it is.
+                                    This page is now built by <code>tools/build-playbooks.py</code>, the same script as the People Practice Playbooks. It looks the same as before. The one-page version for printing, <code>one-page.html</code>, is still written by hand, so it needs checking whenever the playbook changes.
                                 </p>
                             </div>
 
-                            <button class="devlog-toggle" onclick="toggleDevlog(this)">+ show 3 older entries</button>
+                            <button class="devlog-toggle" onclick="toggleDevlog(this)">+ show 4 older entries</button>
 
                             <div class="devlog-overflow">
+                                <div class="devlog-entry">
+                                    <span class="timestamp"><time datetime="2026-11-12">12 Nov 2026</time></span>
+                                    <p>
+                                        <span class="tag tag-done">Done</span>
+                                        v1.0. Replaced the standalone HTML build that had been live since September as "The Small Studio Crisis Playbook" with a markdown source and a build.py matching the People Practice Playbook series: stable section anchors, a licence box with a download link, and the full dev log kept in this directory's DEVLOG.md rather than fabricated into daily entries here. Dropped "Small Studio" from the title since the six incident classes cover a plain outage or a security incident as directly as a public pile-on, and the phrase was making people think it was narrower than it is.
+                                    </p>
+                                </div>
+
                                 <div class="devlog-entry">
                                     <span class="timestamp"><time datetime="2026-11-12">12 Nov 2026</time></span>
                                     <p>
@@ -2428,16 +2444,43 @@
                             </div>
 
                             <div class="devlog-entry">
-                                <span class="timestamp"><time datetime="2026-08-24">24 Aug 2026</time> — what's still not built</span>
+                                <span class="timestamp"><time datetime="2026-12-28">28 Dec 2026</time> — known faults, and 2 things this log got wrong</span>
                                 <p>
+                                    <span class="tag tag-issue">Issue</span>
                                     <span class="tag tag-note">Note</span>
-                                    Three things left out on purpose, named rather than left implicit: no long-running queue worker yet (<code>next_queued()</code> is ready and tested, nothing polls it continuously); no pre-invite guard for Remote's write-window close, since this build's hire flow never reaches the post-invite state; and the n8n workflows are committed but not run against a live instance — real, importable JSON describing the intended orchestration, not something with a recorded live execution behind it yet.
+                                    The receiver crashes if a webhook secret isn't set, nothing loads the <code>.env</code> file, and the n8n workflows call 2 addresses the receiver doesn't have. <code>DRY_RUN=False</code> with a capital F also turns the dry run off, and I haven't decided if it should. None of that is fixed. The "what's still not built" entry also got 2 things wrong. It says <code>next_queued()</code>, which picks the next message to deal with, is tested, and it isn't. It also says the demos call the hire flow, the code that sets the person up in Remote, and none of them do.
                                 </p>
                             </div>
 
-                            <button class="devlog-toggle" onclick="toggleDevlog(this)">+ show 7 older entries</button>
+                            <button class="devlog-toggle" onclick="toggleDevlog(this)">+ show 10 older entries</button>
 
                             <div class="devlog-overflow">
+                                <div class="devlog-entry">
+                                    <span class="timestamp"><time datetime="2026-12-28">28 Dec 2026</time> — 3 messages at once could count as 3 hires</span>
+                                    <p>
+                                        <span class="tag tag-issue">Issue</span>
+                                        <span class="tag tag-done">Fixed</span>
+                                        If all 3 messages landed at the same moment, each one checked the queue before the others were in it. I sent 100 made-up hires to the running receiver that way, and 57 were queued more than once. Each message now locks the database before it checks, so they go one at a time. In the same run again, all 100 were queued once, and a new test sends all 3 together.
+                                    </p>
+                                </div>
+
+                                <div class="devlog-entry">
+                                    <span class="timestamp"><time datetime="2026-12-28">28 Dec 2026</time> — the queue could skip a real hire</span>
+                                    <p>
+                                        <span class="tag tag-issue">Issue</span>
+                                        <span class="tag tag-done">Fixed</span>
+                                        One hire makes Ashby send 3 messages: a stage change, an application update and the hire itself. The queue groups them by application so the person is only set up once. But an application lasts for weeks. If "moved to interview" arrived first, the queue treated the hire as a repeat and skipped it. My test had only ever sent the 3 hire messages on their own, so it passed. Now only messages where the application says "Hired" are grouped, and there's a test with the interview message first.
+                                    </p>
+                                </div>
+
+                                <div class="devlog-entry">
+                                    <span class="timestamp"><time datetime="2026-08-24">24 Aug 2026</time> — what's still not built</span>
+                                    <p>
+                                        <span class="tag tag-note">Note</span>
+                                        Three things left out on purpose, named rather than left implicit: no long-running queue worker yet (<code>next_queued()</code> is ready and tested, nothing polls it continuously); no pre-invite guard for Remote's write-window close, since this build's hire flow never reaches the post-invite state; and the n8n workflows are committed but not run against a live instance — real, importable JSON describing the intended orchestration, not something with a recorded live execution behind it yet.
+                                    </p>
+                                </div>
+
                                 <div class="devlog-entry">
                                     <span class="timestamp"><time datetime="2026-08-24">24 Aug 2026</time> — what the failure demo can and can't show live</span>
                                     <p>
@@ -3453,16 +3496,58 @@
                             </div>
 
                             <div class="devlog-entry">
-                                <span class="timestamp"><time datetime="2026-11-02">2 Nov 2026</time> — dropped Bootstrap's JavaScript, and most of its CSS</span>
+                                <span class="timestamp"><time datetime="2026-12-28">28 Dec 2026</time> — 2 small faults still open</span>
                                 <p>
-                                    <span class="tag tag-done">Done</span>
-                                    A performance pass in the November audit. The page used about 4% of Bootstrap's 220 KB stylesheet, and its only use of Bootstrap's script was switching tabs. Tabs are now a few lines of the page's own JavaScript, with the same arrow-key navigation and screen-reader labels, and the stylesheet is cut to the 14 KB the page uses. That's about 50 KB less to download from a third-party server, and screenshots of every tab came out pixel-identical. The same pass found <code>portfolio-index.json</code> downloading twice (once for Digital Spec, once for search; it's now shared) and a 41px jump when the search bar appeared, now reserved in advance. Digital Spec also finds each card's tab from the page now, so the new <code>advisory-</code> case studies route correctly.
+                                    <span class="tag tag-issue">Issue</span>
+                                    The dark theme painted over the purple edge on 3 kinds of card. The smoke test also fails 3 or 4 cards near the bottom of the Projects tab, because it looks before the page has finished scrolling. The cards themselves are fine.
                                 </p>
                             </div>
 
-                            <button class="devlog-toggle" onclick="toggleDevlog(this)">+ show 33 older entries</button>
+                            <button class="devlog-toggle" onclick="toggleDevlog(this)">+ show 38 older entries</button>
 
                             <div class="devlog-overflow">
+                                <div class="devlog-entry">
+                                    <span class="timestamp"><time datetime="2026-12-28">28 Dec 2026</time> — what I looked at and left alone</span>
+                                    <p>
+                                        <span class="tag tag-decision">Decision</span>
+                                        3 things could be simpler and I'm keeping them. The 7 AI tools each carry their own copy of the same helper code, so each page works as a single file and a mistake in one can't break the rest. The rules for which cards Digital Spec shows are written twice, once on the page and once in <code>tools/audit.py</code>, because the page only shows so many cards at once, and the audit needs the rules to list the ones that got left out. And <code>tools/audit.py</code> is one long script that reads from top to bottom, which is fine for what it does.
+                                    </p>
+                                </div>
+
+                                <div class="devlog-entry">
+                                    <span class="timestamp"><time datetime="2026-12-28">28 Dec 2026</time> — comments for people who don't code</span>
+                                    <p>
+                                        <span class="tag tag-decision">Decision</span>
+                                        <span class="tag tag-done">Done</span>
+                                        New rule for this repo: the comments are written for someone who has never coded. Each file I wrote now starts with what it's for and what it connects to, and the functions say what they do. Where I couldn't find the reason for something, the comment says "Reason unknown". I did this with Claude, one section at a time, checking after each that only comments had changed. Reading everything that closely turned up 25 problems. They're all listed in <code>HOUSE_RULE_PROGRESS.md</code>, including the ones that aren't fixed yet.
+                                    </p>
+                                </div>
+
+                                <div class="devlog-entry">
+                                    <span class="timestamp"><time datetime="2026-12-28">28 Dec 2026</time> — settings that did nothing</span>
+                                    <p>
+                                        <span class="tag tag-done">Done</span>
+                                        Every lane in <code>lanes.json</code> had a "sort" setting, and no code read it. The order is set in <code>front-door.js</code>. Deleted. I also swapped the list of files to keep off the site, 22 of them typed out one by one, for a few rules such as "every DEVLOG.md". The old list had missed one.
+                                    </p>
+                                </div>
+
+                                <div class="devlog-entry">
+                                    <span class="timestamp"><time datetime="2026-12-26">26 Dec 2026</time> — one dark theme, and 7 cards it missed</span>
+                                    <p>
+                                        <span class="tag tag-issue">Issue</span>
+                                        <span class="tag tag-done">Fixed</span>
+                                        The stylesheet still had the old light theme in it, with the dark one added on top in May. 51 settings were there twice, and if you changed the first one you'd see no difference. Each colour is now set once, and the file is 137 lines shorter. I compared every style on the page before and after, and it looks the same. Going through the screenshots for that, I also found 7 cards on the Working with Spec tab that had stayed bright white since May, so I made them dark too.
+                                    </p>
+                                </div>
+
+                                <div class="devlog-entry">
+                                    <span class="timestamp"><time datetime="2026-11-02">2 Nov 2026</time> — dropped Bootstrap's JavaScript, and most of its CSS</span>
+                                    <p>
+                                        <span class="tag tag-done">Done</span>
+                                        A performance pass in the November audit. The page used about 4% of Bootstrap's 220 KB stylesheet, and its only use of Bootstrap's script was switching tabs. Tabs are now a few lines of the page's own JavaScript, with the same arrow-key navigation and screen-reader labels, and the stylesheet is cut to the 14 KB the page uses. That's about 50 KB less to download from a third-party server, and screenshots of every tab came out pixel-identical. The same pass found <code>portfolio-index.json</code> downloading twice (once for Digital Spec, once for search; it's now shared) and a 41px jump when the search bar appeared, now reserved in advance. Digital Spec also finds each card's tab from the page now, so the new <code>advisory-</code> case studies route correctly.
+                                    </p>
+                                </div>
+
                                 <div class="devlog-entry">
                                     <span class="timestamp"><time datetime="2026-10-16">16 Oct 2026</time> — shareable links</span>
                                     <p>
@@ -3805,16 +3890,42 @@
                             </div>
 
                             <div class="devlog-entry">
-                                <span class="timestamp"><time datetime="2026-06-08">8 Jun 2026</time> — research</span>
+                                <span class="timestamp"><time datetime="2026-12-28">28 Dec 2026</time> — the settings box was wrong about your keys</span>
                                 <p>
-                                    <span class="tag tag-decision">Decision</span>
-                                    Mapped the local listings problem for cinema and theatre. No cinema chain (Vue, Odeon, Cineworld, AMC, UCI) has a public API — the data is locked in proprietary booking systems. TMDB gives film metadata only, not showtimes or venues. The best universal handoff is a structured Google search deep-link: Google aggregates real-time showtime data from chains worldwide and surfaces it as a rich widget. For theatre and professional events, <strong>Ticketmaster Discovery API</strong> (free, 5,000 calls/day, covers Europe) is a better fit than Eventbrite — returns actual shows with venue, date, time, and direct booking links. Eventbrite stays for community events and workshops.
+                                    <span class="tag tag-issue">Issue</span>
+                                    <span class="tag tag-done">Fixed</span>
+                                    It said your API keys never leave your device. They're saved in your browser, but each one is sent to the service it belongs to, because that service won't answer without it. The box now says that. 2 smaller problems I haven't fixed: calendar files for activities have the date in the wrong format, and an "&amp;" in the place name shows up as code on one screen.
                                 </p>
                             </div>
 
-                            <button class="devlog-toggle" onclick="toggleDevlog(this)">+ show 10 older entries</button>
+                            <button class="devlog-toggle" onclick="toggleDevlog(this)">+ show 13 older entries</button>
 
                             <div class="devlog-overflow">
+                                <div class="devlog-entry">
+                                    <span class="timestamp"><time datetime="2026-12-26">26 Dec 2026</time> — King's Cross broke 2 buttons</span>
+                                    <p>
+                                        <span class="tag tag-issue">Issue</span>
+                                        <span class="tag tag-done">Fixed</span>
+                                        Type a place with an apostrophe and "Find showtimes" did nothing. The web address was written inside the button's code between two apostrophes, so the one in King's Cross cut the address short. "Get tickets" had the same fault. Both buttons now call a function that builds the address, so what you type never goes into the button's code.
+                                    </p>
+                                </div>
+
+                                <div class="devlog-entry">
+                                    <span class="timestamp"><time datetime="2026-12-26">26 Dec 2026</time> — 4 loaders became 1</span>
+                                    <p>
+                                        <span class="tag tag-done">Done</span>
+                                        Restaurants, cafés, events and films each had their own copy of the same code: show the dots, fetch the results, fall back to samples, draw the cards. Now one function does it, and each list only has its own settings, such as its wording and which service it asks. I ran the old and new pages side by side for all 4 lists: once with no key, once with the service failing and once with it working. The results matched every time.
+                                    </p>
+                                </div>
+
+                                <div class="devlog-entry">
+                                    <span class="timestamp"><time datetime="2026-06-08">8 Jun 2026</time> — research</span>
+                                    <p>
+                                        <span class="tag tag-decision">Decision</span>
+                                        Mapped the local listings problem for cinema and theatre. No cinema chain (Vue, Odeon, Cineworld, AMC, UCI) has a public API — the data is locked in proprietary booking systems. TMDB gives film metadata only, not showtimes or venues. The best universal handoff is a structured Google search deep-link: Google aggregates real-time showtime data from chains worldwide and surfaces it as a rich widget. For theatre and professional events, <strong>Ticketmaster Discovery API</strong> (free, 5,000 calls/day, covers Europe) is a better fit than Eventbrite — returns actual shows with venue, date, time, and direct booking links. Eventbrite stays for community events and workshops.
+                                    </p>
+                                </div>
+
                                 <div class="devlog-entry">
                                     <span class="timestamp"><time datetime="2026-06-08">8 Jun 2026</time> — planning</span>
                                     <p>
@@ -4016,16 +4127,24 @@
                             </div>
 
                             <div class="devlog-entry">
-                                <span class="timestamp"><time datetime="2026-05-28">28 May 2026</time> — live</span>
+                                <span class="timestamp"><time datetime="2026-12-28">28 Dec 2026</time> — does this still need the proxy?</span>
                                 <p>
-                                    <span class="tag tag-done">Done</span>
-                                    v1.0 live. Both tools (Error Interpreter and Debug Helper) deployed and linked from the portfolio. The error-surface vs error-origin distinction is the core value proposition — tested against a range of real errors (TypeError, ReferenceError, Vite import failures, CORS errors) and the root cause framing holds up well across all of them.
+                                    <span class="tag tag-note">Note</span>
+                                    Everything here goes through a small proxy, your key included, because direct calls to Anthropic were blocked when I built it. The likely cause was the header that asks for browser access, which had the wrong ending. This is the page I'd change first, to call Anthropic directly. It needs a test with a real key first. If that works, the other 4 tools that use the proxy could change too. The Haiku cost estimate is also about 20% too low, because the price in the code is out of date.
                                 </p>
                             </div>
 
-                            <button class="devlog-toggle" onclick="toggleDevlog(this)">+ show 7 older entries</button>
+                            <button class="devlog-toggle" onclick="toggleDevlog(this)">+ show 8 older entries</button>
 
                             <div class="devlog-overflow">
+                                <div class="devlog-entry">
+                                    <span class="timestamp"><time datetime="2026-05-28">28 May 2026</time> — live</span>
+                                    <p>
+                                        <span class="tag tag-done">Done</span>
+                                        v1.0 live. Both tools (Error Interpreter and Debug Helper) deployed and linked from the portfolio. The error-surface vs error-origin distinction is the core value proposition — tested against a range of real errors (TypeError, ReferenceError, Vite import failures, CORS errors) and the root cause framing holds up well across all of them.
+                                    </p>
+                                </div>
+
                                 <div class="devlog-entry">
                                     <span class="timestamp"><time datetime="2026-05-28">28 May 2026</time></span>
                                     <p>
@@ -4140,16 +4259,24 @@
                             </div>
 
                             <div class="devlog-entry">
-                                <span class="timestamp"><time datetime="2026-05-28">28 May 2026</time> — live</span>
+                                <span class="timestamp"><time datetime="2026-12-28">28 Dec 2026</time> — the Haiku price is out of date</span>
                                 <p>
-                                    <span class="tag tag-done">Done</span>
-                                    v1.0 live. Three-mode structure holds up well across test cases. The silent mode in particular produces genuinely useful output — the swallowed catch and missing await explanations are exactly what beginners need to hear and rarely do. The cool blue palette reads as methodical and calm, which is the right register for a debugging tool (contrast with the error interpreter's amber — different emotional tone for a different use case).
+                                    <span class="tag tag-note">Note</span>
+                                    The cost shown for Haiku is about 20% too low. The code has $0.80 and $4.00 per million tokens in and out, and the real price is $1.00 and $5.00. Not fixed yet. This page also sends everything through a proxy. If calling Anthropic directly works in Error Interpreter, this page could do the same.
                                 </p>
                             </div>
 
-                            <button class="devlog-toggle" onclick="toggleDevlog(this)">+ show 6 older entries</button>
+                            <button class="devlog-toggle" onclick="toggleDevlog(this)">+ show 7 older entries</button>
 
                             <div class="devlog-overflow">
+                                <div class="devlog-entry">
+                                    <span class="timestamp"><time datetime="2026-05-28">28 May 2026</time> — live</span>
+                                    <p>
+                                        <span class="tag tag-done">Done</span>
+                                        v1.0 live. Three-mode structure holds up well across test cases. The silent mode in particular produces genuinely useful output — the swallowed catch and missing await explanations are exactly what beginners need to hear and rarely do. The cool blue palette reads as methodical and calm, which is the right register for a debugging tool (contrast with the error interpreter's amber — different emotional tone for a different use case).
+                                    </p>
+                                </div>
+
                                 <div class="devlog-entry">
                                     <span class="timestamp"><time datetime="2026-05-28">28 May 2026</time></span>
                                     <p>
@@ -4263,16 +4390,24 @@
                             </div>
 
                             <div class="devlog-entry">
-                                <span class="timestamp"><time datetime="2026-05-22">22 May 2026</time> — expansion signals as a separate track</span>
+                                <span class="timestamp"><time datetime="2026-12-28">28 Dec 2026</time> — tidying up</span>
                                 <p>
-                                    <span class="tag tag-decision">Decision</span>
-                                    Panda Analytics has no risk flags — usage is up 40% week-over-week and they just adopted Session Replay. That's an expansion signal, not an urgency flag. Moving them into WATCH would be wrong; making them invisible would be a missed conversation. The account model includes an <code>expansion_signal</code> field — a string or null. In the OK section, any account with a value gets an arrow and the signal description. Expansion signals are conversation starters. They live in their own track so the triage logic stays clean.
+                                    <span class="tag tag-done">Done</span>
+                                    Took out 3 lists the script built and never needed. The output is identical to <code>sample_output.txt</code>. The README now explains every field in <code>accounts.json</code>. The script still only runs from its own folder, because that's the only place it looks for <code>accounts.json</code>.
                                 </p>
                             </div>
 
-                            <button class="devlog-toggle" onclick="toggleDevlog(this)">+ show 9 older entries</button>
+                            <button class="devlog-toggle" onclick="toggleDevlog(this)">+ show 10 older entries</button>
 
                             <div class="devlog-overflow">
+                                <div class="devlog-entry">
+                                    <span class="timestamp"><time datetime="2026-05-22">22 May 2026</time> — expansion signals as a separate track</span>
+                                    <p>
+                                        <span class="tag tag-decision">Decision</span>
+                                        Panda Analytics has no risk flags — usage is up 40% week-over-week and they just adopted Session Replay. That's an expansion signal, not an urgency flag. Moving them into WATCH would be wrong; making them invisible would be a missed conversation. The account model includes an <code>expansion_signal</code> field — a string or null. In the OK section, any account with a value gets an arrow and the signal description. Expansion signals are conversation starters. They live in their own track so the triage logic stays clean.
+                                    </p>
+                                </div>
+
                                 <div class="devlog-entry">
                                     <span class="timestamp"><time datetime="2026-05-22">22 May 2026</time> — output format: why text, why three tiers</span>
                                     <p>
@@ -4415,16 +4550,25 @@
                             </div>
 
                             <div class="devlog-entry">
-                                <span class="timestamp"><time datetime="2026-05-22">22 May 2026</time> — is this actually useful?</span>
+                                <span class="timestamp"><time datetime="2026-12-28">28 Dec 2026</time> — pasted keys</span>
                                 <p>
                                     <span class="tag tag-issue">Issue</span>
-                                    V1 works as a proof of concept but the interaction model has a real problem: it requires copy-pasting every signal individually. For a CSM managing 35 accounts who's already cognitively loaded, adding friction at the point of highest demand is counterproductive. The tool was designed to reduce cognitive load and it may be adding it instead. The paste-and-go mechanic made sense for a single-tool demo, but it doesn't map to how a CSM's day actually flows. This is the core question V2 has to answer before building more features on top of the same interaction model.
+                                    <span class="tag tag-done">Fixed</span>
+                                    Copying a key can bring hidden characters with it, and the tool then blamed the key or the network. It strips them first now. All 7 AI tools here do.
                                 </p>
                             </div>
 
-                            <button class="devlog-toggle" onclick="toggleDevlog(this)">+ show 25 older entries</button>
+                            <button class="devlog-toggle" onclick="toggleDevlog(this)">+ show 26 older entries</button>
 
                             <div class="devlog-overflow">
+                                <div class="devlog-entry">
+                                    <span class="timestamp"><time datetime="2026-05-22">22 May 2026</time> — is this actually useful?</span>
+                                    <p>
+                                        <span class="tag tag-issue">Issue</span>
+                                        V1 works as a proof of concept but the interaction model has a real problem: it requires copy-pasting every signal individually. For a CSM managing 35 accounts who's already cognitively loaded, adding friction at the point of highest demand is counterproductive. The tool was designed to reduce cognitive load and it may be adding it instead. The paste-and-go mechanic made sense for a single-tool demo, but it doesn't map to how a CSM's day actually flows. This is the core question V2 has to answer before building more features on top of the same interaction model.
+                                    </p>
+                                </div>
+
                                 <div class="devlog-entry">
                                     <span class="timestamp"><time datetime="2026-05-22">22 May 2026</time> — version preservation as a principle</span>
                                     <p>
@@ -4679,16 +4823,24 @@
                             </div>
 
                             <div class="devlog-entry">
-                                <span class="timestamp"><time datetime="2026-05-09">9 May 2026</time></span>
+                                <span class="timestamp"><time datetime="2026-12-28">28 Dec 2026</time> — one stray quote mark</span>
                                 <p>
-                                    <span class="tag tag-done">Done</span>
-                                    v2.0 live. Structured output via tool use for Video Ideas. YouTube URL input with oEmbed + Jina context for Comment Reply. Stage-by-stage error handling with specific user-facing messages at every failure point. Non-fatal fetches degrade gracefully rather than blocking.
+                                    <span class="tag tag-issue">Issue</span>
+                                    There's an extra quote mark in the code for the drafted reply panel. Browsers ignore it, so nothing looks wrong. Not fixed yet.
                                 </p>
                             </div>
 
-                            <button class="devlog-toggle" onclick="toggleDevlog(this)">+ show 13 older entries</button>
+                            <button class="devlog-toggle" onclick="toggleDevlog(this)">+ show 14 older entries</button>
 
                             <div class="devlog-overflow">
+                                <div class="devlog-entry">
+                                    <span class="timestamp"><time datetime="2026-05-09">9 May 2026</time></span>
+                                    <p>
+                                        <span class="tag tag-done">Done</span>
+                                        v2.0 live. Structured output via tool use for Video Ideas. YouTube URL input with oEmbed + Jina context for Comment Reply. Stage-by-stage error handling with specific user-facing messages at every failure point. Non-fatal fetches degrade gracefully rather than blocking.
+                                    </p>
+                                </div>
+
                                 <div class="devlog-entry">
                                     <span class="timestamp"><time datetime="2026-05-09">9 May 2026</time></span>
                                     <p>
@@ -4848,16 +5000,33 @@
                             </div>
 
                             <div class="devlog-entry">
-                                <span class="timestamp"><time datetime="2026-05-20">20 May 2026</time> — roadmap: the re-reading problem</span>
+                                <span class="timestamp"><time datetime="2026-12-28">28 Dec 2026</time> — pasted keys, and a footer that was wrong</span>
                                 <p>
-                                    <span class="tag tag-note">Note</span>
-                                    The core inefficiency in the current design: every single query re-sends the full knowledge base. The KB doesn't change between queries, but the model re-reads all of it every time. For a 60K char KB that's ~15,000 input tokens on every call — whether the question needs one sentence of docs or all of them. This is the thing the roadmap is built around fixing, in order of complexity and infrastructure cost.
+                                    <span class="tag tag-issue">Issue</span>
+                                    <span class="tag tag-done">Fixed</span>
+                                    The footer said no data was sent anywhere. The question, the knowledge base and the key all go to Anthropic, and the footer says so now. I also strip the hidden characters that can come along when you paste a key, because the browser won't send a key with those in it.
                                 </p>
                             </div>
 
-                            <button class="devlog-toggle" onclick="toggleDevlog(this)">+ show 28 older entries</button>
+                            <button class="devlog-toggle" onclick="toggleDevlog(this)">+ show 30 older entries</button>
 
                             <div class="devlog-overflow">
+                                <div class="devlog-entry">
+                                    <span class="timestamp"><time datetime="2026-12-28">28 Dec 2026</time> — it couldn't reach Claude</span>
+                                    <p>
+                                        <span class="tag tag-issue">Issue</span>
+                                        The header that lets a browser call Anthropic directly ends in "-access". Mine ended in "-calls", so every request was refused. I've corrected it, and Anthropic's browser check now accepts it, but I haven't tried a full question with a real key yet. 2 faults I haven't fixed. The copy button does nothing, because the quote marks around the answer cut the button's code short. And the cost shown is about 20% too low, because it uses an old price for Haiku.
+                                    </p>
+                                </div>
+
+                                <div class="devlog-entry">
+                                    <span class="timestamp"><time datetime="2026-05-20">20 May 2026</time> — roadmap: the re-reading problem</span>
+                                    <p>
+                                        <span class="tag tag-note">Note</span>
+                                        The core inefficiency in the current design: every single query re-sends the full knowledge base. The KB doesn't change between queries, but the model re-reads all of it every time. For a 60K char KB that's ~15,000 input tokens on every call — whether the question needs one sentence of docs or all of them. This is the thing the roadmap is built around fixing, in order of complexity and infrastructure cost.
+                                    </p>
+                                </div>
+
                                 <div class="devlog-entry">
                                     <span class="timestamp"><time datetime="2026-05-20">20 May 2026</time> — roadmap step 1: prompt caching</span>
                                     <p>
@@ -5177,16 +5346,33 @@
                             </div>
 
                             <div class="devlog-entry">
-                                <span class="timestamp"><time datetime="2026-05-21">21 May 2026</time> — live + roadmap</span>
+                                <span class="timestamp"><time datetime="2026-12-28">28 Dec 2026</time> — does this still need the proxy?</span>
                                 <p>
-                                    <span class="tag tag-done">Done</span>
-                                    Badge updated from "In Progress" to "Live" — tool is fully functional and available. Roadmap block added to the project card covering the two most useful next builds: bulk mode and CSV export.
+                                    <span class="tag tag-note">Note</span>
+                                    I built the proxy because direct calls to Anthropic were blocked, but the likely cause was the header that asks for browser access: it ended in "-calls" and should end in "-access". If a direct call works with a real key, the 5 tools that use the proxy won't need it. Not fixed yet: Clear leaves the old character count and model in place, and the Haiku cost estimate is about 20% too low.
                                 </p>
                             </div>
 
-                            <button class="devlog-toggle" onclick="toggleDevlog(this)">+ show 33 older entries</button>
+                            <button class="devlog-toggle" onclick="toggleDevlog(this)">+ show 35 older entries</button>
 
                             <div class="devlog-overflow">
+                                <div class="devlog-entry">
+                                    <span class="timestamp"><time datetime="2026-12-28">28 Dec 2026</time> — pasted keys</span>
+                                    <p>
+                                        <span class="tag tag-issue">Issue</span>
+                                        <span class="tag tag-done">Fixed</span>
+                                        A key pasted with hidden characters in it was turned down before it was ever sent. Those characters are stripped now.
+                                    </p>
+                                </div>
+
+                                <div class="devlog-entry">
+                                    <span class="timestamp"><time datetime="2026-05-21">21 May 2026</time> — live + roadmap</span>
+                                    <p>
+                                        <span class="tag tag-done">Done</span>
+                                        Badge updated from "In Progress" to "Live" — tool is fully functional and available. Roadmap block added to the project card covering the two most useful next builds: bulk mode and CSV export.
+                                    </p>
+                                </div>
+
                                 <div class="devlog-entry">
                                     <span class="timestamp"><time datetime="2026-05-21">21 May 2026</time></span>
                                     <p>
@@ -5505,16 +5691,24 @@
                             </div>
 
                             <div class="devlog-entry">
-                                <span class="timestamp"><time datetime="2026-05-08">8 May 2026</time></span>
+                                <span class="timestamp"><time datetime="2026-12-28">28 Dec 2026</time> — the "ok" can land beside the wrong link</span>
                                 <p>
-                                    <span class="tag tag-done">Fix</span>
-                                    Strip all non-printable-ASCII characters from the API key before it touches any header: <code>rawKey.replace(/[^\x20-\x7E]/g, '').trim()</code>. Added a format check that catches malformed keys early and tells the user to clear and re-paste rather than throwing a cryptic browser error.
+                                    <span class="tag tag-issue">Issue</span>
+                                    If you leave the first link box empty and fill in the second, the "ok" that means a link was read shows up beside the empty one. The link is still read properly. The Haiku cost is also about 20% too low, because the price in the code is out of date. Neither is fixed yet.
                                 </p>
                             </div>
 
-                            <button class="devlog-toggle" onclick="toggleDevlog(this)">+ show 18 older entries</button>
+                            <button class="devlog-toggle" onclick="toggleDevlog(this)">+ show 19 older entries</button>
 
                             <div class="devlog-overflow">
+                                <div class="devlog-entry">
+                                    <span class="timestamp"><time datetime="2026-05-08">8 May 2026</time></span>
+                                    <p>
+                                        <span class="tag tag-done">Fix</span>
+                                        Strip all non-printable-ASCII characters from the API key before it touches any header: <code>rawKey.replace(/[^\x20-\x7E]/g, '').trim()</code>. Added a format check that catches malformed keys early and tells the user to clear and re-paste rather than throwing a cryptic browser error.
+                                    </p>
+                                </div>
+
                                 <div class="devlog-entry">
                                     <span class="timestamp"><time datetime="2026-05-08">8 May 2026</time></span>
                                     <p>

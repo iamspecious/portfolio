@@ -6,6 +6,16 @@
 
 ---
 
+## Entry 011 — Tidying up
+
+**Date:** 28 December 2026
+**Status:** Done
+
+Took out 3 lists the script built and never needed. The output is identical to `sample_output.txt`. The README now explains every field in `accounts.json`. The script still only runs from its own folder, because that's the only place it looks for `accounts.json`.
+
+<details>
+<summary>Show 10 older entries</summary>
+
 ## Entry 010 — Expansion signals: a separate track
 
 **Date:** May 2026  
@@ -19,8 +29,7 @@ The design choice: expansion signals appear in the OK section as informational n
 
 This keeps the triage logic clean: URGENT and WATCH are risk signals only. Expansion lives in its own track.
 
-<details>
-<summary>Show 9 older entries</summary>
+---
 
 ## Entry 009 — Output format: why text, why these three tiers
 

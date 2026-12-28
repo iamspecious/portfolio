@@ -4,6 +4,34 @@
 
 ---
 
+## Entry 012 — The settings box was wrong about your keys
+
+**Date:** 28 December 2026
+**Status:** Issue, Fixed
+
+It said your API keys never leave your device. They're saved in your browser, but each one is sent to the service it belongs to, because that service won't answer without it. The box now says that. 2 smaller problems I haven't fixed: calendar files for activities have the date in the wrong format, and an "&" in the place name shows up as code on one screen.
+
+<details>
+<summary>Show 11 older entries</summary>
+
+## Entry 011 — King's Cross broke 2 buttons
+
+**Date:** 26 December 2026
+**Status:** Issue, Fixed
+
+Type a place with an apostrophe and "Find showtimes" did nothing. The web address was written inside the button's code between two apostrophes, so the one in King's Cross cut the address short. "Get tickets" had the same fault. Both buttons now call a function that builds the address, so what you type never goes into the button's code.
+
+---
+
+## Entry 010 — 4 loaders became 1
+
+**Date:** 26 December 2026
+**Status:** Done
+
+Restaurants, cafés, events and films each had their own copy of the same code: show the dots, fetch the results, fall back to samples, draw the cards. Now one function does it, and each list only has its own settings, such as its wording and which service it asks. I ran the old and new pages side by side for all 4 lists: once with no key, once with the service failing and once with it working. The results matched every time.
+
+---
+
 ## Entry 009 — Local Listings Research and Transport Step Design
 
 **Date:** June 2026
@@ -49,8 +77,7 @@ Before the confirm card, a new step: *"How would you like to get there?"* Three 
 
 The two-file approach for the pickup option is the simpler implementation: the `.ics` format supports it natively, and two distinct calendar entries are clearer for the recipient than a single event with a complex description trying to encode both pieces of information.
 
-<details>
-<summary>Show 8 older entries</summary>
+---
 
 ## Entry 008 — Activity Type Selector: Four Paths, One Flow
 
