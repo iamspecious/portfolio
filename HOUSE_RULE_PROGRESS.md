@@ -159,7 +159,7 @@ For Phase 4. Biggest gain first. Nothing changes without a yes.
 | 5 (leaving it) | Digital Spec's rules for choosing cards are written twice: in `front-door.js` and `tools/audit.py`. | Keep one, and let the smoke test check the real page. | The audit would stop listing cards hidden by a limit. |
 | 6 (done) | `lanes.json` has a "sort" setting in every lane that no code reads. | Delete it. | Nothing I can find. |
 | 7 (done) | The HR project has unused parts: `LOOKUP_COLUMNS`, and a `reason` that `mark_failed` ignores. | Delete the first. Save the reason, or drop it. | Nothing calls either. |
-| 8 | `morning_priority.py` builds two lists for the "OK" group and barely uses them. | Delete them. | The printed list. Compare it with `sample_output.txt`. |
+| 8 (done) | `morning_priority.py` builds two lists for the "OK" group and barely uses them. | Delete them. | The printed list. Compare it with `sample_output.txt`. |
 | 9 | `_config.yml` lists 22 files to keep off the site, one by one. | A few patterns, such as "every `DEVLOG.md`". | More files would be hidden than now, such as Vol. 1's dev log. |
 | 10 | `tools/audit.py` is one long run of about 550 lines. | One named function per check. No new files. | A check could get skipped. Compare the full printout before and after. |
 | 11 | A leftover Python file is saved in `tools/__pycache__/`. | Delete it, and tell git to ignore that folder. | Nothing. Python remakes it. |

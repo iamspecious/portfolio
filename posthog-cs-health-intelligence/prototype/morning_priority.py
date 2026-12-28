@@ -192,12 +192,8 @@ def main():
             print()
 
     # The customers who are fine. Some have an "expansion signal", a hint that they might want to buy more,
-    # so we show that too. (Nothing uses "ok_lines". It's left over.)
-    ok_lines = [f"  {a['name']}  ({a['arr_tier']}, {a['customer_type'].replace('_', '-')})" for a, _ in ok]
-    expansion = [(a, s) for a, s in evaluated if a.get("expansion_signal")]
-    ok_expansion = [a for a, _ in expansion if not any(x["level"] in ("URGENT", "WATCH") for x in evaluate_account(a))]
-
-    if ok or ok_expansion:
+    # so we show that too.
+    if ok:
         print(f"OK  ({len(ok)} account{'s' if len(ok) != 1 else ''})\n")
         for a, _ in ok:
             line = f"  {a['name']}  ({a['arr_tier']}, {a['customer_type'].replace('_', '-')})"
