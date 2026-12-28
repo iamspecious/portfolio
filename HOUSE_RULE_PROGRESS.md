@@ -121,7 +121,7 @@ After each section, compare the code with comments removed to the version before
 
 Not fixed in Phase 3. "Tested" means seen happening.
 
-1. **FAQ Chatbot can't reach Claude from a browser.** `faq-chatbot.html` sends a header (a label on the request) ending in `-calls`. It should end in `-access`, as in `creator-tool.html`. Tested: Anthropic refuses the browser's permission check with the first and accepts the second.
+1. **Fixed, but not tried with a real key. FAQ Chatbot couldn't reach Claude from a browser.** `faq-chatbot.html` sent a header (a label on the request) ending in `-calls`. It should end in `-access`, as in `creator-tool.html`. Tested: Anthropic refuses the browser's permission check with the first and accepts the second.
 2. **FAQ Chatbot's copy button never works.** Quote marks in the answer cut the button's code short. The answer is also put into the page's code without being made safe. Tested.
 3. **HR receiver can process one hire more than once.** If Ashby's three messages arrive together, each can miss the others. Tested: 33 of 100 tries. This matters because the project is about preventing it.
 4. **HR receiver crashes if a webhook secret isn't set.** It should refuse with a clear message. Tested.
