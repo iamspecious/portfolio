@@ -1573,7 +1573,7 @@
                         <h3>Books, Tech, Films and Anime by Spec <span class="badge bg-success" style="font-size:0.65rem; vertical-align: middle;">Live</span></h3>
                         <p><strong>November 2026 – Present</strong></p>
                         <p>A live site for what I read, play and watch. I post my thoughts on Bluesky as I go, with an account each for books, games, films and anime, and log the films I watch on Letterboxd. The site files each post under the right book, game, film or show by itself, adds a cover and genres, and keeps a board of what's next on each tab. On 20 December it held 318 logs (one per title) and 428 posts.</p>
-                        <p style="margin-top: 10px;">Claude Code writes the code. I decide what gets built and set the house rules it works to. Bigger changes get a trial run on a copy of the site against my real posts, and I approve every change to the code before it goes live. That's 73 pull requests so far. The code is commented in plain English, so I can read what each part does and why.</p>
+                        <p style="margin-top: 10px;">Claude Code writes the code. I decide what gets built and set the house rules it works to. Bigger changes get a trial run on a copy of the site against my real posts, and I approve every change to the code before it goes live. That's 74 pull requests so far. The code is commented in plain English, so I can read what each part does and why.</p>
 
                         <div class="layer-grid">
                             <div class="layer-card">
@@ -1589,7 +1589,7 @@
                             <div class="layer-card">
                                 <span class="layer-label">Design decision</span>
                                 <span class="layer-title">House rules for the AI</span>
-                                <p>The repo's <code>CLAUDE.md</code> holds the rules Claude works to. Among them: my words go on the site exactly as I wrote them, files are named for what they do, and every script explains in plain comments why each part exists. Where something broke, the code has a "Tripped me up" note at that spot: 111 in all.</p>
+                                <p>The repo's <code>CLAUDE.md</code> holds the rules Claude works to. Among them: my words go on the site exactly as I wrote them, files are named for what they do, and every script explains in plain comments why each part exists. Where something broke, the code has a "Tripped me up" note at that spot: 112 in all.</p>
                             </div>
                         </div>
 
@@ -1601,7 +1601,7 @@
                                 <li><strong>Small typos forgiven</strong> — one shared title check for every lookup: at least 90% alike with the same numbers, Roman numerals read as numbers, and Wikipedia's "did you mean" when a search finds nothing. "Danganrompa 2x2" still finds Danganronpa 2×2.</li>
                                 <li><strong>Genres beside nearly every title</strong> — from AniList for anime, Wikidata for films and games, and Open Library for books. They sit on their own line, so my own tags are never changed.</li>
                                 <li><strong>Deleted posts come off the site</strong> — each sync checks recent posts against Bluesky. If more than half of one account's posts look missing at once, it removes nothing, because that's more likely Bluesky having a bad moment.</li>
-                                <li><strong>Automated tests</strong> — all 154 run on every push.</li>
+                                <li><strong>Automated tests</strong> — all 155 run on every push.</li>
                             </ul>
                         </div>
 
@@ -1636,16 +1636,24 @@
                             </div>
 
                             <div class="devlog-entry">
-                                <span class="timestamp"><time datetime="2026-12-29">29 Dec 2026</time> — a shorter list on the posting page</span>
+                                <span class="timestamp"><time datetime="2026-12-29">29 Dec 2026</time> — a game post the site didn't read</span>
                                 <p>
-                                    <span class="tag tag-done">Done</span>
-                                    I went to start a log for The Witch's Bakery from my phone. The "Something else" option on the /new page listed all 321 logs I'm not in the middle of, A to Z, 238 of them wish-list cards, and "Start a new book, game or show" was under the lot. The button is at the top now, with a search box under it that finds any log by title or author. The list below only has what I've posted to in the last 30 days, and leaves out anything finished. Today that's 20.
+                                    <span class="tag tag-issue">Issue</span>
+                                    I posted The Witch's Bakery on Tech by Spec as "The Witch's Bakery / TBD / Nintendo Switch 2 / Release Date: 2026", the same shape as my anime reviews. It never came onto the site. The code expected a platform line between the title and the release date, took the "TBD" for the release date, and skipped the post. It now looks for the release date first: a line starting with "Release", or a year on its own. A "TBD" between the title and the release date means I haven't scored it yet. It goes under Playing, from 27 December, the date I gave in a reply in that thread.
                                 </p>
                             </div>
 
-                            <button class="devlog-toggle" onclick="toggleDevlog(this)">+ show 28 older entries</button>
+                            <button class="devlog-toggle" onclick="toggleDevlog(this)">+ show 29 older entries</button>
 
                             <div class="devlog-overflow">
+                                <div class="devlog-entry">
+                                    <span class="timestamp"><time datetime="2026-12-29">29 Dec 2026</time> — a shorter list on the posting page</span>
+                                    <p>
+                                        <span class="tag tag-done">Done</span>
+                                        I went to start a log for The Witch's Bakery from my phone. The "Something else" option on the /new page listed all 321 logs I'm not in the middle of, A to Z, 238 of them wish-list cards, and "Start a new book, game or show" was under the lot. The button is at the top now, with a search box under it that finds any log by title or author. The list below only has what I've posted to in the last 30 days, and leaves out anything finished. Today that's 20.
+                                    </p>
+                                </div>
+
                                 <div class="devlog-entry">
                                     <span class="timestamp"><time datetime="2026-12-29">29 Dec 2026</time> — episode numbers that carry on, and notes on the site twice</span>
                                     <p>
