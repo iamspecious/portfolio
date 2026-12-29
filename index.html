@@ -1573,7 +1573,7 @@
                         <h3>Books, Tech, Films and Anime by Spec <span class="badge bg-success" style="font-size:0.65rem; vertical-align: middle;">Live</span></h3>
                         <p><strong>November 2026 – Present</strong></p>
                         <p>A live site for what I read, play and watch. I post my thoughts on Bluesky as I go, with an account each for books, games, films and anime, and log the films I watch on Letterboxd. The site files each post under the right book, game, film or show by itself, adds a cover and genres, and keeps a board of what's next on each tab. On 20 December it held 318 logs (one per title) and 428 posts.</p>
-                        <p style="margin-top: 10px;">Claude Code writes the code. I decide what gets built and set the house rules it works to. Bigger changes get a trial run on a copy of the site against my real posts, and I approve every change to the code before it goes live. That's 71 pull requests so far. The code is commented in plain English, so I can read what each part does and why.</p>
+                        <p style="margin-top: 10px;">Claude Code writes the code. I decide what gets built and set the house rules it works to. Bigger changes get a trial run on a copy of the site against my real posts, and I approve every change to the code before it goes live. That's 72 pull requests so far. The code is commented in plain English, so I can read what each part does and why.</p>
 
                         <div class="layer-grid">
                             <div class="layer-card">
@@ -1589,7 +1589,7 @@
                             <div class="layer-card">
                                 <span class="layer-label">Design decision</span>
                                 <span class="layer-title">House rules for the AI</span>
-                                <p>The repo's <code>CLAUDE.md</code> holds the rules Claude works to. Among them: my words go on the site exactly as I wrote them, files are named for what they do, and every script explains in plain comments why each part exists. Where something broke, the code has a "Tripped me up" note at that spot: 109 in all.</p>
+                                <p>The repo's <code>CLAUDE.md</code> holds the rules Claude works to. Among them: my words go on the site exactly as I wrote them, files are named for what they do, and every script explains in plain comments why each part exists. Where something broke, the code has a "Tripped me up" note at that spot: 110 in all.</p>
                             </div>
                         </div>
 
@@ -1636,16 +1636,24 @@
                             </div>
 
                             <div class="devlog-entry">
-                                <span class="timestamp"><time datetime="2026-12-28">28 Dec 2026</time> — episode notes without Bluesky</span>
+                                <span class="timestamp"><time datetime="2026-12-29">29 Dec 2026</time> — episode numbers that carry on, and notes on the site twice</span>
                                 <p>
                                     <span class="tag tag-done">Done</span>
-                                    Bluesky went down while I was partway through Spy x Family Season 2, so I couldn't post my episode notes there. The /new page I post from on my phone already had my anime in its list, but it asked "What are you reading or playing?" and called the number box "Chapter", so it looked like it was for books and games. It now asks "What are you reading, playing or watching?", and the box says "Episode" for a show. My notes for Ep 30 and Ep 31 went in by hand this time. A note added there doesn't go to Bluesky, and the sync would bring in a Bluesky copy too, so a note posted in both places would show twice.
+                                    I started My Hero Academia Season 2 and the bar said 16 of 25 after my third episode. My numbers carry on from Season 1, which has 13 episodes, so Season 2 starts at Ep 14. The bar only took Season 1 off when a number was bigger than the season's 25, and 16 isn't. Now it checks against Season 1's 13 too. Above 25 always counts on. From 2 to 13, I'm counting the season from 1. In between, it counts on unless I've posted a 2 to 13 for that season. So Ep 16 becomes episode 3, and My Hero Academia's bar says 3 of 25. An Ep 1 doesn't tell it which way I'm counting: I started Spy x Family Season 2 on "Ep1" and then went to 27. My Spy x Family Ep 29 and Ep 30 had reached Bluesky after all, so once the sync caught up, both were on the site twice, once from Bluesky and once from the phone page. I kept the Bluesky versions and took the phone-page copies off.
                                 </p>
                             </div>
 
-                            <button class="devlog-toggle" onclick="toggleDevlog(this)">+ show 26 older entries</button>
+                            <button class="devlog-toggle" onclick="toggleDevlog(this)">+ show 27 older entries</button>
 
                             <div class="devlog-overflow">
+                                <div class="devlog-entry">
+                                    <span class="timestamp"><time datetime="2026-12-28">28 Dec 2026</time> — episode notes without Bluesky</span>
+                                    <p>
+                                        <span class="tag tag-done">Done</span>
+                                        Bluesky went down while I was partway through Spy x Family Season 2, so I couldn't post my episode notes there. The /new page I post from on my phone already had my anime in its list, but it asked "What are you reading or playing?" and called the number box "Chapter", so it looked like it was for books and games. It now asks "What are you reading, playing or watching?", and the box says "Episode" for a show. My notes for Ep 30 and Ep 31 went in by hand this time. A note added there doesn't go to Bluesky, and the sync would bring in a Bluesky copy too, so a note posted in both places would show twice.
+                                    </p>
+                                </div>
+
                                 <div class="devlog-entry">
                                     <span class="timestamp"><time datetime="2026-12-28">28 Dec 2026</time> — episode progress</span>
                                     <p>
