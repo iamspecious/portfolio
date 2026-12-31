@@ -1573,7 +1573,7 @@
                         <h3>Books, Tech, Films and Anime by Spec <span class="badge bg-success" style="font-size:0.65rem; vertical-align: middle;">Live</span></h3>
                         <p><strong>November 2026 – Present</strong></p>
                         <p>A live site for what I read, play and watch. I post my thoughts on Bluesky as I go, with an account each for books, games, films and anime, and log the films I watch on Letterboxd. The site files each post under the right book, game, film or show by itself, adds a cover and genres, and keeps a board of what's next on each tab. On 20 December it held 318 logs (one per title) and 428 posts.</p>
-                        <p style="margin-top: 10px;">Claude Code writes the code. I decide what gets built and set the house rules it works to. Bigger changes get a trial run on a copy of the site against my real posts, and I approve every change to the code before it goes live. That's 78 pull requests so far. The code is commented in plain English, so I can read what each part does and why.</p>
+                        <p style="margin-top: 10px;">Claude Code writes the code. I decide what gets built and set the house rules it works to. Bigger changes get a trial run on a copy of the site against my real posts, and I approve every change to the code before it goes live. That's 82 pull requests so far. The code is commented in plain English, so I can read what each part does and why.</p>
 
                         <div class="layer-grid">
                             <div class="layer-card">
@@ -1589,7 +1589,7 @@
                             <div class="layer-card">
                                 <span class="layer-label">Design decision</span>
                                 <span class="layer-title">House rules for the AI</span>
-                                <p>The repo's <code>CLAUDE.md</code> holds the rules Claude works to. Among them: my words go on the site exactly as I wrote them, files are named for what they do, and every script explains in plain comments why each part exists. Where something broke, the code has a "Tripped me up" note at that spot: 120 in all.</p>
+                                <p>The repo's <code>CLAUDE.md</code> holds the rules Claude works to. Among them: my words go on the site exactly as I wrote them, files are named for what they do, and every script explains in plain comments why each part exists. Where something broke, the code has a "Tripped me up" note at that spot: 121 in all.</p>
                             </div>
                         </div>
 
@@ -1636,16 +1636,24 @@
                             </div>
 
                             <div class="devlog-entry">
-                                <span class="timestamp"><time datetime="2026-12-30">30 Dec 2026</time> — two logs for one film</span>
+                                <span class="timestamp"><time datetime="2026-12-31">31 Dec 2026</time> — a genre for Animal Crossing</span>
                                 <p>
                                     <span class="tag tag-issue">Issue</span>
-                                    When I logged John Wick Chapter 2 on Letterboxd, it gave the site two entries 14 seconds apart: my review, and a second one with only the stars, marked as a rewatch. The first found my Bluesky log by its title, moved it to watched and gave it the Letterboxd link. The second only checked for a log named after the film's title and year, the way films from Letterboxd are named, and mine wasn't. So it started a second log for the same film, which I've folded back into the first. Letterboxd gives every film its number on TMDB, a film database, so now the site looks for that number first, whatever the log is called. The log also had no genres. Before it had that number, a search by my title found nothing, and the site never searched for the same log twice. It now searches again once Letterboxd adds the number.
+                                    I posted reviews of 8 games I've played over the years, and the site turned each into a log. Animal Crossing: New Horizons came in with no genres. Wikidata lists one genre for it, "life simulation game", and the site had nothing to match that to, so the genre was dropped. There's a Simulation genre now. It only matches game labels like "simulation game": books get genres from Open Library too, and it files some under "Computer simulation", which isn't a genre.
                                 </p>
                             </div>
 
-                            <button class="devlog-toggle" onclick="toggleDevlog(this)">+ show 32 older entries</button>
+                            <button class="devlog-toggle" onclick="toggleDevlog(this)">+ show 33 older entries</button>
 
                             <div class="devlog-overflow">
+                                <div class="devlog-entry">
+                                    <span class="timestamp"><time datetime="2026-12-30">30 Dec 2026</time> — two logs for one film</span>
+                                    <p>
+                                        <span class="tag tag-issue">Issue</span>
+                                        When I logged John Wick Chapter 2 on Letterboxd, it gave the site two entries 14 seconds apart: my review, and a second one with only the stars, marked as a rewatch. The first found my Bluesky log by its title, moved it to watched and gave it the Letterboxd link. The second only checked for a log named after the film's title and year, the way films from Letterboxd are named, and mine wasn't. So it started a second log for the same film, which I've folded back into the first. Letterboxd gives every film its number on TMDB, a film database, so now the site looks for that number first, whatever the log is called. The log also had no genres. Before it had that number, a search by my title found nothing, and the site never searched for the same log twice. It now searches again once Letterboxd adds the number.
+                                    </p>
+                                </div>
+
                                 <div class="devlog-entry">
                                     <span class="timestamp"><time datetime="2026-12-29">29 Dec 2026</time> — a film watched on Bluesky</span>
                                     <p>
